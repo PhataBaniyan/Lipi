@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -36,7 +37,7 @@ internal fun ReaderSelectionToolbar(
     onCopy: () -> Unit, onNote: () -> Unit, onSearch: () -> Unit, onShare: () -> Unit,
     onRemove: () -> Unit, onDismiss: () -> Unit,
 ) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
     var colorMenu by remember { mutableStateOf(false) }
     var underlineMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
@@ -85,7 +86,7 @@ internal fun ReaderSelectionToolbar(
         }
         Box {
             IconButton(onClick = { colorMenu = true }, modifier = Modifier.size(40.dp).testTag("reader-selection-color").semantics { contentDescription = annotationColor }) {
-                Box(Modifier.size(20.dp).background(Color(color), RoundedCornerShape(5.dp)).border(1.dp, ink.copy(alpha = .5f), RoundedCornerShape(5.dp)))
+                Box(Modifier.size(20.dp).background(Color(color), CircleShape).border(1.5.dp, ink.copy(alpha = .5f), CircleShape))
             }
             DropdownMenu(colorMenu, { colorMenu = false }) {
                 ReaderColors(color, Modifier.width(236.dp).padding(horizontal = 12.dp, vertical = 8.dp), swatch = 34) { onColor(it); colorMenu = false }

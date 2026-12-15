@@ -1,4 +1,4 @@
-@file:OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
+@file:OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 package com.allient.lipi
 
 import android.content.Intent
@@ -142,7 +142,7 @@ class ReaderActivity : AppCompatActivity() {
             catch (error: OutOfMemoryError) { AppAnalytics.recordError(error, "reader-open"); engineError = getString(R.string.reader_error_memory_open) }
             finally { engineLoading = false }
         }
-        setContent { val appStyle = HomePreferencesStore(this).read(); val accent = folioAccent(appStyle.accent); val dark = folioDark(appStyle) || themeName == "Dark"; FolioColors.dark = dark; MaterialTheme(shapes = folioShapes(appStyle.corners), colorScheme = if (dark) folioColorScheme(accent, true) else lightColorScheme(primary = FolioBrand.Ink, secondary = FolioBrand.Muted, secondaryContainer = accent.soft, onSecondaryContainer = FolioBrand.Ink, tertiary = accent.primary, surfaceContainerHigh = androidx.compose.ui.graphics.lerp(Color.White, accent.soft, .6f), surface = Color.White, onSurface = FolioBrand.Ink, surfaceContainerLow = Color.White), typography = folioTypography()) { androidx.compose.runtime.CompositionLocalProvider(LocalPenThreshold provides PenSettings.thresholdState.floatValue) { ReaderContent() } } }
+        setContent { val appStyle = HomePreferencesStore(this).read(); val accent = folioAccent(appStyle.accent); val dark = folioDark(appStyle) || themeName == "Dark"; FolioColors.dark = dark; MaterialExpressiveTheme(colorScheme = folioColorScheme(accent, dark), motionScheme = MotionScheme.expressive(), shapes = folioShapes(appStyle.corners), typography = folioTypography()) { androidx.compose.runtime.CompositionLocalProvider(LocalPenThreshold provides PenSettings.thresholdState.floatValue) { ReaderContent() } } }
     }
     // API 36+ displays may ignore app orientation requests even at phone-sized
     // window widths (for example a resized tablet). Follow the display to avoid letterboxing.
@@ -508,8 +508,8 @@ class ReaderActivity : AppCompatActivity() {
             Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().padding(top = ReaderChromeBands.PAGE_TOP_DP.dp)) {
             when {
-                    engineLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    engineError != null -> Column(Modifier.align(Alignment.Center).padding(28.dp)) { Text(stringResource(R.string.reader_error_open_title),style=MaterialTheme.typography.titleLarge); Text(engineError.orEmpty(),Modifier.padding(top=12.dp)); TextButton(onClick={finish()}) { Text(stringResource(R.string.reader_back_to_library)) } }
+                    engineLoading -> FolioLoading(Modifier.align(Alignment.Center))
+                    engineError != null -> Column(Modifier.align(Alignment.Center).padding(28.dp)) { Text(stringResource(R.string.reader_error_open_title),style=MaterialTheme.typography.titleLarge); Text(engineError.orEmpty(),Modifier.padding(top=12.dp)); FolioButton(stringResource(R.string.reader_back_to_library), onClick={finish()}, variant=FolioButtonVariant.Text) }
                     pdf != null -> {
                         val session = pdf!!
                         val records = model.annotations + listOfNotNull(selected?.let { ReaderAnnotation("selection",doc!!.id,AnnotationKind.HIGHLIGHT,it.anchor,color=0xFF76B9EF.toInt(),createdAt=0) })
@@ -840,7 +840,7 @@ class ReaderActivity : AppCompatActivity() {
                     if (next == null) finish() else switchBook(next.id)
                 }
             })
-            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = if (compactReader) 4.dp else 8.dp),verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = if (compactReader) 4.dp else 8.dp),verticalAlignment = Alignment.CenterVertically) {
                 InkToolButton(InkIcon.Previous, stringResource(R.string.reader_back_to_library), { finish() }, Modifier.actionTag("Back to library"), buttonSize = 44.dp, tint = MaterialTheme.colorScheme.onSurface)
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
                     val drawing = drawingToolbar && pdf != null && (tool == "Pen" || tool == "Eraser")
@@ -889,12 +889,12 @@ class ReaderActivity : AppCompatActivity() {
             HorizontalDivider()
             }
             if (pdf != null && ((drawingToolbar && drawingBarShown) || (laser.on && !chromeVisible) || (barHandoff && chromeVisible))) {
-                Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().testTag("reader-drawing-bar").onSizeChanged { topChromeHeight = it.height }.background(MaterialTheme.colorScheme.surface).zIndex(1f)) { topChrome() }
+                Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().testTag("reader-drawing-bar").onSizeChanged { topChromeHeight = it.height }.background(MaterialTheme.colorScheme.surfaceContainer).zIndex(1f)) { topChrome() }
             }
             if (drawingToolbar && !chromeVisible && pdf != null && drawingBarShown) {
                 drawingPopup?.let { popup ->
                     Surface(Modifier.align(Alignment.TopCenter).padding(top = with(androidx.compose.ui.platform.LocalDensity.current) { topChromeHeight.toDp() } + 8.dp, start = 16.dp, end = 16.dp).widthIn(max = 480.dp).zIndex(2f),
-                        shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline), shadowElevation = 3.dp) {
+                        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 4.dp) {
                         Column {
                             Row(Modifier.fillMaxWidth().padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.reader_eraser), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -935,7 +935,7 @@ class ReaderActivity : AppCompatActivity() {
                 }
                 if (textBounds != null) androidx.compose.ui.window.Popup(popupPositionProvider = positionProvider) {
                     Surface(Modifier.widthIn(max = (readerWidth - 24.dp).coerceAtLeast(1.dp)).zIndex(2f),
-                        shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), shadowElevation = 6.dp) {
+                        shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 5.dp) {
                         ReaderSelectionToolbar(color, pdf != null, overlapping.isNotEmpty(),
                             onEditMark = overlapping.firstOrNull()?.let { mark ->
                                 { selected = null; navigator?.clearSelection(); editingMark = mark; markKind = mark.kind; color = mark.color; chromeVisible = true }
@@ -1049,13 +1049,13 @@ class ReaderActivity : AppCompatActivity() {
                         }
                     },
                 ) {
-            if (chromeVisible) Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { topChromeHeight = it.height }.background(MaterialTheme.colorScheme.surface).zIndex(1f)) {
+            if (chromeVisible) Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { topChromeHeight = it.height }.background(MaterialTheme.colorScheme.surfaceContainer).zIndex(1f)) {
             topChrome()
             if (tool == "Select" && pdf != null && selected == null) Text(stringResource(R.string.reader_hint_select),Modifier.padding(horizontal=16.dp,vertical=4.dp),style=MaterialTheme.typography.bodySmall)
             if (chromeVisible && tool == "Pen" && !drawingToolbar && pdf != null) Text(stringResource(R.string.reader_hint_pen),Modifier.padding(horizontal=16.dp,vertical=4.dp),style=MaterialTheme.typography.bodySmall)
             if (chromeVisible) readerNotice?.let { notice -> Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically) { Text(notice,Modifier.weight(1f),style=MaterialTheme.typography.bodySmall);TextButton(onClick={readerNotice=null}){Text(stringResource(R.string.reader_dismiss))} } }
             }
-            if (chromeVisible && selected == null && readerTab != "Contents") Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = paneHeight * .65f).onSizeChanged { bottomChromeHeight = it.height }.background(MaterialTheme.colorScheme.surface).zIndex(1f)) {
+            if (chromeVisible && selected == null && readerTab != "Contents") Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = paneHeight * .65f).onSizeChanged { bottomChromeHeight = it.height }.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).zIndex(1f)) {
             HorizontalDivider()
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             if (readerTab == "Progress") {
@@ -1064,8 +1064,8 @@ class ReaderActivity : AppCompatActivity() {
             Text(doc?.title.orEmpty(), Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (pdf != null) stringResource(R.string.reader_page_of, page + 1, pdf!!.pageCount) else currentLocator?.title.orEmpty(), Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 13.sp)
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { selected = null; if (pdf != null) page = (page - if (pdfSpread) 2 else 1).coerceAtLeast(0) else nav?.goBackward(true) },
-                    enabled = if (pdf != null) page > 0 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = previousPage }) { Text("‹", fontSize = 28.sp) }
+                FilledTonalIconButton(onClick = { selected = null; if (pdf != null) page = (page - if (pdfSpread) 2 else 1).coerceAtLeast(0) else nav?.goBackward(true) },
+                    enabled = if (pdf != null) page > 0 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = previousPage }) { InkSymbol(InkIcon.Previous, Modifier.size(20.dp), MaterialTheme.colorScheme.onSecondaryContainer) }
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (pdf != null) {
                         val lastPage = (pdf!!.pageCount - 1).coerceAtLeast(1)
@@ -1079,8 +1079,8 @@ class ReaderActivity : AppCompatActivity() {
                         Text(stringResource(R.string.reader_percent_read, readerPercent(epubProgress)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
-                TextButton(onClick = { selected = null; if (pdf != null) page = (page + if (pdfSpread) 2 else 1).coerceAtMost(pdf!!.pageCount - 1) else nav?.goForward(true) },
-                    enabled = if (pdf != null) page < pdf!!.pageCount - 1 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = nextPage }) { Text("›", fontSize = 28.sp) }
+                FilledTonalIconButton(onClick = { selected = null; if (pdf != null) page = (page + if (pdfSpread) 2 else 1).coerceAtMost(pdf!!.pageCount - 1) else nav?.goForward(true) },
+                    enabled = if (pdf != null) page < pdf!!.pageCount - 1 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = nextPage }) { InkSymbol(InkIcon.Next, Modifier.size(20.dp), MaterialTheme.colorScheme.onSecondaryContainer) }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 // Search sits first in this row; Contents is one tap away in the tab bar below.
@@ -1093,11 +1093,29 @@ class ReaderActivity : AppCompatActivity() {
             when (readerTab) {
                 "Format" -> {
                     if (pdf != null) {
+                        val displayModes = listOf(
+                            "Single-page" to stringResource(R.string.reader_single_page),
+                            "Scrolling View" to stringResource(R.string.reader_scrolling_view),
+                            "LTR" to stringResource(R.string.reader_ltr),
+                            "RTL" to stringResource(R.string.reader_rtl),
+                        )
+                        val displayMode = when { pdfScroll -> "Scrolling View"; pdfSpread && pdfRtl -> "RTL"; pdfSpread -> "LTR"; else -> "Single-page" }
                         ReaderFormatRow(stringResource(R.string.reader_page_display)) {
-                            ReaderAction(InkIcon.Paper, stringResource(R.string.reader_single_page), Modifier.width(90.dp), active = !pdfScroll && !pdfSpread, tag = "Single-page") { pdfScroll = false; pdfSpread = false }
-                            ReaderAction(InkIcon.ReaderScroll, stringResource(R.string.reader_scrolling_view), Modifier.width(100.dp), active = pdfScroll, tag = "Scrolling View") { pdfScroll = true; pdfSpread = false; pdfZoom = 1f }
-                            ReaderAction(InkIcon.ReaderLtr, stringResource(R.string.reader_ltr), Modifier.width(72.dp), active = pdfSpread && !pdfRtl, tag = "LTR") { pdfRtl = false; pdfSpread = true; pdfScroll = false; pdfZoom = 1f }
-                            ReaderAction(InkIcon.ReaderRtl, stringResource(R.string.reader_rtl), Modifier.width(72.dp), active = pdfSpread && pdfRtl, tag = "RTL") { pdfRtl = true; pdfSpread = true; pdfScroll = false; pdfZoom = 1f }
+                            FolioSegmentedRow(
+                                options = displayModes,
+                                selected = displayModes.first { it.first == displayMode },
+                                onSelected = { mode ->
+                                    when (mode.first) {
+                                        "Scrolling View" -> { pdfScroll = true; pdfSpread = false; pdfZoom = 1f }
+                                        "LTR" -> { pdfRtl = false; pdfSpread = true; pdfScroll = false; pdfZoom = 1f }
+                                        "RTL" -> { pdfRtl = true; pdfSpread = true; pdfScroll = false; pdfZoom = 1f }
+                                        else -> { pdfScroll = false; pdfSpread = false }
+                                    }
+                                },
+                                label = { it.second },
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                tag = { "reader-${stableControlSlug(it.first)}" },
+                            )
                         }
                         ReaderFormatRow(stringResource(R.string.reader_zoom)) {
                             ReaderAction(InkIcon.ZoomIn, stringResource(R.string.reader_zoom_in), Modifier.width(90.dp), tag = "Zoom In") { pdfZoom = (pdfZoom + .25f).coerceAtMost(4f) }
@@ -1135,7 +1153,7 @@ class ReaderActivity : AppCompatActivity() {
                         Text(stringResource(R.string.reader_page_theme), Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.titleSmall)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
                             listOf("auto" to stringResource(R.string.reader_page_theme_auto), "off" to readerThemeLabel("Light"), "on" to readerThemeLabel("Dark")).forEach { (id, label) ->
-                                FilterChip(pdfNight == id, { pdfNight = id }, { Text(label) }, Modifier.padding(end = 8.dp).testTag("reader-page-theme-$id"))
+                                FolioChip(label, { pdfNight = id }, modifier = Modifier.padding(end = 8.dp).testTag("reader-page-theme-$id"), variant = FolioChipVariant.Filter, selected = pdfNight == id)
                             }
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1143,10 +1161,10 @@ class ReaderActivity : AppCompatActivity() {
                             Text(smoothing, Modifier.weight(1f), fontSize = 14.sp)
                             Switch(pdfSmoothing, { pdfSmoothing = it }, modifier = Modifier.testTag("reader-image-smoothing").semantics { contentDescription = smoothing })
                         }
-                        TextButton(onClick = {
+                        FolioButton(stringResource(R.string.reader_reset), onClick = {
                             pdfEmbolden = 0; pdfSharpen = 0; pdfBleach = 0; pdfDarken = 0; pdfSmoothing = true; pdfNight = "auto"
                             pdfContrast = 1f; pdfBrightness = 0f; pdfEnhancement = 0f
-                        }, Modifier.align(Alignment.End).padding(end = 16.dp).testTag("reader-reset-contrast")) { Text(stringResource(R.string.reader_reset)) }
+                        }, modifier = Modifier.align(Alignment.End).padding(end = 16.dp).testTag("reader-reset-contrast"), variant = FolioButtonVariant.Text)
                     } else {
                         Text(stringResource(R.string.reader_reading_theme), Modifier.padding(20.dp), style = MaterialTheme.typography.titleSmall)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) { listOf("Light", "Sepia", "Dark").forEach { name -> ReaderAction(InkIcon.Flip, readerThemeLabel(name), Modifier.weight(1f), active = themeName == name, tag = name) { themeName = name; applyPreferences() } } }
@@ -1185,7 +1203,7 @@ class ReaderActivity : AppCompatActivity() {
                     }
                     if (!supportsLandscapeLock()) Text(stringResource(R.string.reader_landscape_hint),
                         Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall)
-                    if (studyMode) TextButton(onClick = { studyMode = false }, Modifier.align(Alignment.End).padding(end = 16.dp)) { Text(stringResource(R.string.reader_close_split_view)) }
+                    if (studyMode) FolioButton(stringResource(R.string.reader_close_split_view), onClick = { studyMode = false }, modifier = Modifier.align(Alignment.End).padding(end = 16.dp), variant = FolioButtonVariant.Text)
                 }
             }
             }
@@ -1195,10 +1213,10 @@ class ReaderActivity : AppCompatActivity() {
                 val closeContents = stringResource(R.string.reader_close_contents)
                 Box(Modifier.fillMaxSize().zIndex(2f).clickable { readerTab = "Progress"; chromeVisible = false }
                     .semantics { contentDescription = closeContents }.testTag("reader-contents-backdrop"))
-                Surface(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(if (readerWidth >= 600.dp) .68f else .9f).zIndex(3f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Surface(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(if (readerWidth >= 600.dp) .68f else .9f).zIndex(3f), shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Column {
                         Row(Modifier.padding(start = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.reader_contents), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.reader_contents), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                             InkToolButton(InkIcon.Close, closeContents, { readerTab = "Progress" }, Modifier.actionTag("Close contents"), buttonSize = 48.dp, tint = MaterialTheme.colorScheme.onSurface)
                         }
                         HorizontalDivider()
@@ -1339,7 +1357,7 @@ class ReaderActivity : AppCompatActivity() {
                 }
             } else ReaderPane(Modifier.fillMaxSize())
         } }
-        panel?.let { active -> ModalBottomSheet(onDismissRequest={searchJob?.cancel();panel=null}, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = active == "Gestures")) {
+        panel?.let { active -> FolioBottomSheet(onDismissRequest={searchJob?.cancel();panel=null}, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = active == "Gestures")) {
             Column(Modifier.fillMaxWidth().padding(horizontal=24.dp).padding(bottom=24.dp).heightIn(max=600.dp)) {
                 Text(readerPanelTitle(active),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.padding(bottom=16.dp))
                 when(active) {
@@ -1406,7 +1424,7 @@ class ReaderActivity : AppCompatActivity() {
                         Slider(value=fontScale.toFloat(),onValueChange={fontScale=it.toDouble();applyPreferences()},valueRange=.7f..2f)
                         Text(stringResource(R.string.reader_line_spacing))
                         Slider(value=lineHeight.toFloat(),onValueChange={lineHeight=it.toDouble();applyPreferences()},valueRange=1.2f..2.2f)
-                        Row { listOf("Light","Sepia","Dark").forEach { name -> FilterChip(selected=themeName==name,onClick={themeName=name;applyPreferences()},label={Text(readerThemeLabel(name))},modifier=Modifier.padding(end=8.dp)) } }
+                        Row { listOf("Light","Sepia","Dark").forEach { name -> FolioChip(readerThemeLabel(name), { themeName=name;applyPreferences() }, modifier=Modifier.padding(end=8.dp), variant=FolioChipVariant.Filter, selected=themeName==name) } }
                         Row(verticalAlignment=Alignment.CenterVertically) { Text(stringResource(R.string.reader_continuous_scrolling),Modifier.weight(1f)); Switch(checked=scroll,onCheckedChange={scroll=it;applyPreferences()}) }
                     }
                     "Annotations" -> {
@@ -1462,7 +1480,7 @@ class ReaderActivity : AppCompatActivity() {
                             keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(imeAction=androidx.compose.ui.text.input.ImeAction.Search),
                             keyboardActions=androidx.compose.foundation.text.KeyboardActions(onSearch={ runSearch() }),
                             modifier=Modifier.fillMaxWidth())
-                        TextButton(onClick={ runSearch() },enabled=search.trim().length>=2) { Text(stringResource(if(searching) R.string.reader_restart_search else R.string.reader_find)) }
+                        FolioButton(stringResource(if(searching) R.string.reader_restart_search else R.string.reader_find), onClick={ runSearch() }, enabled=search.trim().length>=2)
                         if(searching) LinearProgressIndicator(Modifier.fillMaxWidth())
                         Text(if(results.size>=300) stringResource(R.string.reader_search_matches_capped, results.size, 300) else pluralStringResource(R.plurals.reader_search_matches, results.size, results.size),style=MaterialTheme.typography.labelSmall)
                         LazyColumn { items(results.size) { index -> val result=results[index]; Text(result.label,Modifier.fillMaxWidth().clickable { jump(result.anchor,result.quote);searchJob?.cancel();panel=null }.padding(vertical=14.dp));HorizontalDivider() } }
@@ -1470,23 +1488,36 @@ class ReaderActivity : AppCompatActivity() {
                 }
             }
         } }
-        noteAnchor?.let { anchor -> AlertDialog(onDismissRequest={noteAnchor=null},title={Text(stringResource(if(editingId==null) R.string.reader_add_reading_note else R.string.reader_edit_note))},text={Column {
-            if(noteQuote.isNotBlank())Text(noteQuote,maxLines=3,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(bottom=12.dp))
-            OutlinedTextField(value=noteDraft,onValueChange={noteDraft=it},label={Text(stringResource(R.string.reader_your_note))},minLines=3,maxLines=8)
-        }},confirmButton={TextButton(onClick={
-            val existing=model.annotations.firstOrNull { it.id==editingId }
-            if(existing!=null)model.save(existing.copy(note=noteDraft,updatedAt=System.currentTimeMillis()))
-            else model.annotate(if(noteQuote.isBlank())AnnotationKind.NOTE else AnnotationKind.HIGHLIGHT,anchor,noteQuote,noteDraft,color)
-            noteAnchor=null;selected=null;navigator?.clearSelection()
-        },enabled=noteDraft.isNotBlank()){Text(stringResource(R.string.reader_save_note))}},dismissButton={TextButton(onClick={noteAnchor=null}){Text(stringResource(R.string.reader_cancel))}}) }
+        noteAnchor?.let { anchor -> FolioDialog(onDismissRequest={noteAnchor=null}, title=stringResource(if(editingId==null) R.string.reader_add_reading_note else R.string.reader_edit_note),
+            confirmButton={FolioButton(stringResource(R.string.reader_save_note), onClick={
+                val existing=model.annotations.firstOrNull { it.id==editingId }
+                if(existing!=null)model.save(existing.copy(note=noteDraft,updatedAt=System.currentTimeMillis()))
+                else model.annotate(if(noteQuote.isBlank())AnnotationKind.NOTE else AnnotationKind.HIGHLIGHT,anchor,noteQuote,noteDraft,color)
+                noteAnchor=null;selected=null;navigator?.clearSelection()
+            }, enabled=noteDraft.isNotBlank())},
+            dismissButton={FolioButton(stringResource(R.string.reader_cancel), onClick={noteAnchor=null}, variant=FolioButtonVariant.Text)}) {
+            Column {
+                if(noteQuote.isNotBlank())Text(noteQuote,maxLines=3,overflow=TextOverflow.Ellipsis,modifier=Modifier.padding(bottom=12.dp))
+                OutlinedTextField(value=noteDraft,onValueChange={noteDraft=it},label={Text(stringResource(R.string.reader_your_note))},minLines=3,maxLines=8)
+            }
+        } }
         editingMark?.let { mark -> ReaderMarkEditor(mark, markKind, color,
             onKind = { markKind = it }, onColor = { color = it },
             onSave = { model.save(mark.copy(kind = markKind, color = color, updatedAt = System.currentTimeMillis())); editingMark = null },
             onDelete = { model.remove(mark); editingMark = null }, onCancel = { editingMark = null }) }
-        if(jumpDialog)AlertDialog(onDismissRequest={jumpDialog=false},title={Text(stringResource(R.string.reader_go_to_page))},text={OutlinedTextField(value=pageDraft,onValueChange={pageDraft=it.filter(Char::isDigit)},label={Text(stringResource(R.string.reader_page_range, pdf?.pageCount ?: 0))},singleLine=true)},confirmButton={TextButton(onClick={page=pageDraft.toInt()-1;selected=null;jumpDialog=false},enabled=pageDraft.toIntOrNull()?.let { it in 1..(pdf?.pageCount?:0) }==true){Text(stringResource(R.string.reader_go))}},dismissButton={TextButton(onClick={jumpDialog=false}){Text(stringResource(R.string.reader_cancel))}})
-        model.error?.let { message -> AlertDialog(onDismissRequest={model.error=null},title={Text(stringResource(R.string.reader_title))},text={Text(message)},confirmButton={TextButton(onClick={model.error=null}){Text(stringResource(R.string.reader_ok))}}) }
-        if(exporting)BasicAlertDialog(onDismissRequest={}) { Surface { Column(Modifier.padding(24.dp)) { Row(verticalAlignment=Alignment.CenterVertically) { CircularProgressIndicator();Text(exportProgress?.let { stringResource(R.string.reader_preparing_export_page,it.first,it.second) } ?: stringResource(R.string.reader_preparing_export),Modifier.padding(start=16.dp)) }
-            if(exportProgress!=null) TextButton(onClick={exportJob?.cancel()},modifier=Modifier.align(Alignment.End).testTag("export-cancel")) { Text(stringResource(R.string.reader_cancel_export)) } } } }
+        if(jumpDialog)FolioDialog(onDismissRequest={jumpDialog=false}, title=stringResource(R.string.reader_go_to_page),
+            confirmButton={FolioButton(stringResource(R.string.reader_go), onClick={page=pageDraft.toInt()-1;selected=null;jumpDialog=false}, enabled=pageDraft.toIntOrNull()?.let { it in 1..(pdf?.pageCount?:0) }==true)},
+            dismissButton={FolioButton(stringResource(R.string.reader_cancel), onClick={jumpDialog=false}, variant=FolioButtonVariant.Text)}) {
+            OutlinedTextField(value=pageDraft,onValueChange={pageDraft=it.filter(Char::isDigit)},label={Text(stringResource(R.string.reader_page_range, pdf?.pageCount ?: 0))},singleLine=true)
+        }
+        model.error?.let { message -> FolioDialog(onDismissRequest={model.error=null}, title=stringResource(R.string.reader_title), text=message, confirmButton={FolioButton(stringResource(R.string.reader_ok), onClick={model.error=null})}) }
+        if(exporting)FolioDialog(onDismissRequest={}) {
+            Row(verticalAlignment=Alignment.CenterVertically) { FolioLoading(Modifier.size(28.dp)); Text(exportProgress?.let { stringResource(R.string.reader_preparing_export_page,it.first,it.second) } ?: stringResource(R.string.reader_preparing_export),Modifier.padding(start=16.dp)) }
+            exportProgress?.let { progress ->
+                FolioWavyProgress(progress = { progress.first.toFloat() / progress.second.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth().padding(top=16.dp))
+                FolioButton(stringResource(R.string.reader_cancel_export), onClick={exportJob?.cancel()}, modifier=Modifier.align(Alignment.End).padding(top=8.dp).testTag("export-cancel"), variant=FolioButtonVariant.Text)
+            }
+        }
     }
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

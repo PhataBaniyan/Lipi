@@ -181,7 +181,8 @@ fun FolioChip(
 
 /**
  * One choice out of [options] as a row of connected segmented buttons (Material 3's
- * [SingleChoiceSegmentedButtonRow]). Generic over the option type; [label] names each one.
+ * [SingleChoiceSegmentedButtonRow]). Generic over the option type; [label] names each one and
+ * [tag] gives each a stable test tag.
  */
 @Composable
 fun <T> FolioSegmentedRow(
@@ -191,6 +192,7 @@ fun <T> FolioSegmentedRow(
     label: (T) -> String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    tag: ((T) -> String)? = null,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
         options.forEachIndexed { index, option ->
@@ -199,6 +201,7 @@ fun <T> FolioSegmentedRow(
                 onClick = { onSelected(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 enabled = enabled,
+                modifier = if (tag != null) Modifier.testTag(tag(option)) else Modifier,
                 label = { Text(label(option)) },
             )
         }

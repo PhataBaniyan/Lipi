@@ -85,44 +85,40 @@ internal fun ReaderMarkEditor(
     onSave: () -> Unit, onDelete: () -> Unit, onCancel: () -> Unit,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val sage = FolioColors.Sage
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         FolioDialogSurface(Modifier.padding(16.dp).widthIn(max = 380.dp).fillMaxWidth().testTag("reader-mark-editor")) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                Text(stringResource(if (kind == AnnotationKind.UNDERLINE) R.string.reader_edit_underline else R.string.reader_edit_highlight), fontSize = 20.sp, color = ink)
+                Text(stringResource(if (kind == AnnotationKind.UNDERLINE) R.string.reader_edit_underline else R.string.reader_edit_highlight), style = MaterialTheme.typography.titleLarge, color = ink)
                 // Type
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ink.copy(alpha = .06f)).padding(4.dp)) {
-                    listOf(AnnotationKind.HIGHLIGHT to (stringResource(R.string.reader_kind_highlight) to InkIcon.ReaderHighlight), AnnotationKind.UNDERLINE to (stringResource(R.string.reader_kind_underline) to InkIcon.ReaderUnderline)).forEach { (option, label) ->
-                        val chosen = kind == option
-                        Row(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(11.dp)).background(if (chosen) MaterialTheme.colorScheme.surface else Color.Transparent)
-                            .then(if (chosen) Modifier.border(1.dp, sage.copy(alpha = .5f), RoundedCornerShape(11.dp)) else Modifier)
-                            .semantics { selected = chosen }.clickable(role = Role.Tab) { onKind(option) },
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            InkSymbol(label.second, Modifier.size(20.dp), if (chosen) sage else ink.copy(alpha = .65f))
-                            Text(label.first, Modifier.padding(start = 8.dp), fontSize = 14.sp, color = if (chosen) sage else ink.copy(alpha = .75f))
-                        }
-                    }
-                }
+                val highlightLabel = stringResource(R.string.reader_kind_highlight)
+                val underlineLabel = stringResource(R.string.reader_kind_underline)
+                FolioSegmentedRow(
+                    options = listOf(AnnotationKind.HIGHLIGHT, AnnotationKind.UNDERLINE),
+                    selected = kind,
+                    onSelected = onKind,
+                    label = { if (it == AnnotationKind.UNDERLINE) underlineLabel else highlightLabel },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 // Preview
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(FolioColors.Surface).border(1.dp, ink.copy(alpha = .1f), RoundedCornerShape(14.dp)).padding(16.dp)) {
+                Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium).padding(16.dp)) {
                     val tint = Color(color)
-                    Text(stringResource(R.string.reader_mark_preview), fontSize = 17.sp, color = Color(0xFF1E2B28), fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+                    Text(stringResource(R.string.reader_mark_preview), fontSize = 17.sp, color = FolioColors.Ink, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
                         modifier = if (kind == AnnotationKind.HIGHLIGHT) Modifier.background(tint.copy(alpha = .55f), RoundedCornerShape(3.dp)).padding(horizontal = 2.dp)
                         else Modifier.drawBehind { drawLine(tint, Offset(0f, size.height), Offset(size.width, size.height), 2.5.dp.toPx()) })
                 }
                 // Colour
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.reader_color), fontSize = 13.sp, color = ink.copy(alpha = .65f))
+                    Text(stringResource(R.string.reader_color), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     ReaderColors(color, Modifier.fillMaxWidth(), onSelect = onColor)
                 }
                 // Actions
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFB3261E)), modifier = Modifier.testTag("reader-mark-delete")) {
-                        InkSymbol(InkIcon.Trash, Modifier.size(18.dp), Color(0xFFB3261E)); Text(stringResource(R.string.reader_delete), Modifier.padding(start = 6.dp))
+                    TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error), modifier = Modifier.testTag("reader-mark-delete")) {
+                        InkSymbol(InkIcon.Trash, Modifier.size(18.dp), MaterialTheme.colorScheme.error); Text(stringResource(R.string.reader_delete), Modifier.padding(start = 6.dp))
                     }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onCancel) { Text(stringResource(R.string.reader_cancel), color = ink) }
-                    Button(onClick = onSave, shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = sage), modifier = Modifier.padding(start = 6.dp).testTag("reader-mark-save")) { Text(stringResource(R.string.reader_save)) }
+                    FolioButton(stringResource(R.string.reader_cancel), onClick = onCancel, variant = FolioButtonVariant.Text)
+                    FolioButton(stringResource(R.string.reader_save), onClick = onSave, modifier = Modifier.padding(start = 6.dp).testTag("reader-mark-save"))
                 }
             }
         }

@@ -37,10 +37,10 @@ import androidx.core.content.ContextCompat
 /** [tag] is the stable English name behind the test tag; [label] is the translated text. */
 internal fun ReaderGestureToggle(label: String, checked: Boolean, enabled: Boolean = true, tag: String = label, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), fontSize = 14.sp)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Switch(checked, onChange, enabled = enabled, modifier = Modifier.testTag("reader-gesture-${stableControlSlug(tag)}").semantics { contentDescription = label })
     }
-    HorizontalDivider()
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 
@@ -67,9 +67,9 @@ internal fun ReaderStatusLine(position: String, chapter: String, modifier: Modif
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)?.let { receiver.onReceive(context, it) }
         onDispose { context.unregisterReceiver(receiver) }
     }
-    val ink = MaterialTheme.colorScheme.onSurface
-    Row(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp, vertical = 7.dp).testTag("reader-status-line"), verticalAlignment = Alignment.CenterVertically) {
-        Text(android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)), fontSize = 11.sp)
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 16.dp, vertical = 7.dp).testTag("reader-status-line"), verticalAlignment = Alignment.CenterVertically) {
+        Text(android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)), style = MaterialTheme.typography.labelSmall)
         if (battery >= 0) {
             Canvas(Modifier.padding(start = 10.dp, end = 4.dp).size(20.dp, 10.dp)) {
                 drawRect(ink, size = Size(size.width * .88f, size.height), style = Stroke(1.dp.toPx()))
@@ -78,10 +78,10 @@ internal fun ReaderStatusLine(position: String, chapter: String, modifier: Modif
             }
             val level = readerPercent(battery / 100.0)
             val description = stringResource(R.string.reader_battery, level)
-            Text(level, Modifier.semantics { contentDescription = description }, fontSize = 11.sp)
+            Text(level, Modifier.semantics { contentDescription = description }, style = MaterialTheme.typography.labelSmall)
         }
-        Text(chapter, Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 11.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Text(position, fontSize = 11.sp)
+        Text(chapter, Modifier.weight(1f).padding(horizontal = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(position, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -89,7 +89,7 @@ internal fun ReaderStatusLine(position: String, chapter: String, modifier: Modif
 @Composable
 internal fun ReaderBrightnessRow(label: String, value: Float, onChange: (Float) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.width(112.dp), fontSize = 14.sp)
+        Text(label, Modifier.width(112.dp), style = MaterialTheme.typography.bodyMedium)
         Slider(value, onChange, Modifier.weight(1f).testTag("reader-brightness").semantics { contentDescription = label }, valueRange = -PDF_BRIGHTNESS_RANGE..PDF_BRIGHTNESS_RANGE)
     }
 }
@@ -124,19 +124,19 @@ internal fun ReaderContrastRow(label: String, value: Int, maximum: Int, kind: St
             Slider(value.toFloat(), { onChange(it.toInt()) }, valueRange = 0f..maximum.toFloat(), steps = maximum - 1,
                 modifier = Modifier.weight(1f).testTag("reader-contrast-${stableControlSlug(tag)}").semantics { contentDescription = label })
             endpoint(true)
-            Text("$value", Modifier.width(32.dp), fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+            Text("$value", Modifier.width(32.dp), style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
     }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
         if (maxWidth < 440.dp) Column {
-            Text(label, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
             controls()
         } else Row(Modifier.heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(.3f), fontSize = 14.sp)
+            Text(label, Modifier.weight(.3f), style = MaterialTheme.typography.bodyMedium)
             Box(Modifier.weight(.7f)) { controls() }
         }
     }
-    HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** Deliberately quiet, high-contrast chrome, matching the paper-first reader. Compact: 50 dp tall with a 22 dp icon over a short label. */
@@ -145,15 +145,18 @@ internal fun ReaderContrastRow(label: String, value: Int, maximum: Int, kind: St
     icon: @Composable (tint: Color) -> Unit,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
+    val activeContainer = MaterialTheme.colorScheme.secondaryContainer
+    val activeContent = MaterialTheme.colorScheme.onSecondaryContainer
     Column(modifier.testTag("reader-${stableControlSlug(tag)}").heightIn(min = 50.dp).clickable(enabled, role = Role.Button, onClick = onClick)
         .semantics(mergeDescendants = true) { contentDescription = label; selected = active },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.padding(bottom = 1.dp).size(width = 38.dp, height = 28.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (active) ink else Color.Transparent), contentAlignment = Alignment.Center) {
-            icon(if (!enabled) ink.copy(alpha = .3f) else if (active) MaterialTheme.colorScheme.surface else ink)
+            .background(if (active) activeContainer else Color.Transparent), contentAlignment = Alignment.Center) {
+            icon(if (!enabled) ink.copy(alpha = .3f) else if (active) activeContent else ink)
         }
         Text(label, fontSize = 10.5.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = ink.copy(alpha = if (enabled) 1f else .3f))
+            color = when { !enabled -> ink.copy(alpha = .3f); active -> activeContent; else -> ink },
+            fontWeight = if (active) FontWeight.SemiBold else null)
     }
 }
 
@@ -171,12 +174,13 @@ internal fun ReaderContrastRow(label: String, value: Int, maximum: Int, kind: St
 /** The bottom tabs. [tab] values ("Contents", "Progress", …) are state keys and test tags, shown translated. */
 @Composable internal fun ReaderTabBar(tab: String, onTab: (String) -> Unit) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        listOf("Contents" to Lucide.TableOfContents, "Progress" to Lucide.Gauge, "Format" to Lucide.ALargeSmall,
-            "Contrast" to Lucide.Contrast, "Navigation" to Lucide.Compass, "Split View" to Lucide.Columns2).forEach { (name, icon) ->
-            Box(Modifier.weight(1f)) {
-                if (tab == name) Box(Modifier.align(Alignment.TopCenter).width(28.dp).height(2.dp).background(MaterialTheme.colorScheme.onSurface))
-                ReaderAction(icon, readerTabLabel(name), Modifier.fillMaxWidth().padding(vertical = 2.dp), active = tab == name, tag = name) { onTab(name) }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+            listOf("Contents" to Lucide.TableOfContents, "Progress" to Lucide.Gauge, "Format" to Lucide.ALargeSmall,
+                "Contrast" to Lucide.Contrast, "Navigation" to Lucide.Compass, "Split View" to Lucide.Columns2).forEach { (name, icon) ->
+                Box(Modifier.weight(1f)) {
+                    ReaderAction(icon, readerTabLabel(name), Modifier.fillMaxWidth().padding(vertical = 2.dp), active = tab == name, tag = name) { onTab(name) }
+                }
             }
         }
     }
@@ -184,13 +188,13 @@ internal fun ReaderContrastRow(label: String, value: Int, maximum: Int, kind: St
 
 @Composable internal fun ReaderSettingRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.widthIn(min = 100.dp).weight(.35f), fontSize = 14.sp)
+        Text(label, Modifier.widthIn(min = 100.dp).weight(.35f), style = MaterialTheme.typography.bodyMedium)
         InkToolButton(InkIcon.ZoomOut, stringResource(R.string.reader_decrease, label), { onChange((value - 1f).coerceAtLeast(range.start)) }, buttonSize = 48.dp, tint = MaterialTheme.colorScheme.onSurface)
         Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range, modifier = Modifier.weight(.65f))
         InkToolButton(InkIcon.ZoomIn, stringResource(R.string.reader_increase, label), { onChange((value + 1f).coerceAtMost(range.endInclusive)) }, buttonSize = 48.dp, tint = MaterialTheme.colorScheme.onSurface)
-        Text("${value.toInt()}", Modifier.width(30.dp), fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Text("${value.toInt()}", Modifier.width(30.dp), style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
-    HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 
@@ -218,15 +222,16 @@ internal fun readerBrushes(presets: List<BrushStyle>, selected: BrushStyle): Lis
     onClick: () -> Unit, onLongClick: (() -> Unit)? = null, icon: @Composable (tint: Color) -> Unit,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
+    val activeContainer = MaterialTheme.colorScheme.secondaryContainer
+    val activeContent = MaterialTheme.colorScheme.onSecondaryContainer
     Column(modifier.testTag(tag).heightIn(min = 50.dp).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
         .semantics(mergeDescendants = true) { contentDescription = description; selected = active },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.padding(bottom = 1.dp).size(width = 38.dp, height = 28.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (active) FolioBrand.Sage.copy(alpha = .16f) else Color.Transparent)
-            .then(if (active) Modifier.border(1.5.dp, FolioBrand.Sage, RoundedCornerShape(14.dp)) else Modifier),
-            contentAlignment = Alignment.Center) { icon(if (active) FolioBrand.Sage else ink) }
+            .background(if (active) activeContainer else Color.Transparent),
+            contentAlignment = Alignment.Center) { icon(if (active) activeContent else ink) }
         Text(label, fontSize = 10.5.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            color = if (active) FolioBrand.Sage else ink, fontWeight = if (active) FontWeight.SemiBold else null)
+            color = if (active) activeContent else ink, fontWeight = if (active) FontWeight.SemiBold else null)
     }
 }
 
@@ -279,7 +284,7 @@ internal fun readerBrushes(presets: List<BrushStyle>, selected: BrushStyle): Lis
 /** A thin vertical line that sets the pens section apart from the other buttons of the bar. */
 @Composable internal fun ReaderBarDivider() {
     Box(Modifier.height(50.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.width(1.dp).height(30.dp).background(ChromeLine))
+        Box(Modifier.width(1.dp).height(30.dp).background(MaterialTheme.colorScheme.outlineVariant))
     }
 }
 
@@ -292,12 +297,12 @@ internal fun readerBrushes(presets: List<BrushStyle>, selected: BrushStyle): Lis
 @Composable internal fun ReaderFormatRow(label: String, content: @Composable RowScope.() -> Unit) {
     val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        if (compact) Text(label, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge)
+        if (compact) Text(label, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.titleSmall)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (!compact) Text(label, Modifier.width(150.dp), style = MaterialTheme.typography.bodyMedium)
             Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.SpaceEvenly, content = content)
         }
-        HorizontalDivider()
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

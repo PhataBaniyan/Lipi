@@ -70,7 +70,7 @@ import java.io.File
     Column(modifier) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                error != null -> Text(error.orEmpty(), Modifier.align(Alignment.Center).padding(16.dp))
+                error != null -> Text(error.orEmpty(), Modifier.align(Alignment.Center).padding(16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 session != null -> AndroidView(factory = { PdfPageReaderView(it) }, update = { view ->
                     val pdf = session!!
                     view.show(pdf, page, annotations)
@@ -93,13 +93,17 @@ import java.io.File
                         }
                     }
                 }, modifier = Modifier.fillMaxSize())
-                else -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                else -> FolioLoading(Modifier.align(Alignment.Center))
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(enabled = session?.let { page > 0 } ?: (nav != null), onClick = { if (session != null) page-- else nav?.goBackward(true) }) { Text(stringResource(R.string.reader_previous)) }
-            Text(if (session != null) "${page + 1}/${session!!.pageCount}" else "EPUB", style = MaterialTheme.typography.labelSmall)
-            TextButton(enabled = session?.let { page < it.pageCount - 1 } ?: (nav != null), onClick = { if (session != null) page++ else nav?.goForward(true) }) { Text(stringResource(R.string.reader_next)) }
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                FilledTonalButton(enabled = session?.let { page > 0 } ?: (nav != null), onClick = { if (session != null) page-- else nav?.goBackward(true) }) { Text(stringResource(R.string.reader_previous)) }
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Text(if (session != null) "${page + 1}/${session!!.pageCount}" else "EPUB", Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelMedium)
+                }
+                FilledTonalButton(enabled = session?.let { page < it.pageCount - 1 } ?: (nav != null), onClick = { if (session != null) page++ else nav?.goForward(true) }) { Text(stringResource(R.string.reader_next)) }
+            }
         }
     }
 }
