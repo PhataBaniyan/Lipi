@@ -14,14 +14,14 @@
 </p>
 
 <p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src="apps/docs/public/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src=".github/assets/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
 </p>
 
 <table>
   <tr>
-    <td width="33%"><img src="apps/docs/src/assets/screenshots/library.png" alt="The Lipi library"></td>
-    <td width="33%"><img src="apps/docs/src/assets/screenshots/editor.png" alt="A notebook page"></td>
-    <td width="33%"><img src="apps/docs/src/assets/screenshots/reader.png" alt="The PDF reader"></td>
+    <td width="33%"><img src="docs/assets/screenshots/library.png" alt="The Lipi library"></td>
+    <td width="33%"><img src="docs/assets/screenshots/editor.png" alt="A notebook page"></td>
+    <td width="33%"><img src="docs/assets/screenshots/reader.png" alt="The PDF reader"></td>
   </tr>
   <tr>
     <td align="center">Library</td>
@@ -64,7 +64,7 @@ Lipi is made for people who think with a pen. It feels like paper, opens instant
 - Drag images straight from another app in split screen (for example Chrome) onto a page, then move, resize or rotate them. Pages keep their shape in split screen and scroll instead of shrinking.
 
 <p align="center">
-  <img src="apps/docs/src/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
+  <img src="docs/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
 </p>
 
 **Handwriting to text**
@@ -101,25 +101,23 @@ Lipi is made for people who think with a pen. It feels like paper, opens instant
 
 ## Privacy
 
-Lipi works offline and your notes and books never leave your device. There is no account and no advertising. Lipi shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note. Read the full [privacy policy](apps/docs/src/pages/privacy.astro).
+Lipi works offline and your notes and books never leave your device. There is no account and no advertising. Lipi shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note. Read the full [privacy policy](docs/privacy-policy.md).
 
 ## Get Lipi
 
-<a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src="apps/docs/public/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
+<a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src=".github/assets/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
 
 Install Lipi from [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) on your Android phone or tablet (Android 13 or later), or build it from source.
 
 ### Build from source
 
-You need [Bun](https://bun.sh) 1.4.4 or later, JDK 21 and the Android SDK (or Android Studio).
+You need JDK 21 and the Android SDK (or Android Studio).
 
 ```bash
 git clone https://github.com/PhataBaniyan/Lipi.git
 cd folio
-bun install
 
 just install-debug      # build and install on a connected device or emulator
-just docs               # run the website locally at http://localhost:4321
 ```
 
 Run `just` to list every task. To work on the app, open `apps/mobile` in Android Studio.
@@ -129,7 +127,6 @@ Run `just` to list every task. To work on the app, open `apps/mobile` in Android
 | Folder | What's inside |
 |---|---|
 | [`apps/mobile`](apps/mobile) | The app: Kotlin with Jetpack Compose, for Android phones and tablets. |
-| [`apps/docs`](apps/docs) | The website: landing page, privacy policy and developer documentation (Astro). |
 | [`packages/brand`](packages/brand) | The Lipi brand kit: logo, icons, colours and guide. |
 
 ## Contributing

@@ -21,25 +21,11 @@ vibe-clean:
 test-affected *args:
     scripts/affected-tests.sh {{ args }}
 
-# Install workspace dependencies
-install:
-    bun install
-
-# Docs site dev server (http://localhost:4321)
-docs:
-    bun run dev:docs
-
-# Build everything (docs site and debug APK)
-build:
-    bun run build
-
-# Build the docs site into apps/docs/dist
-build-docs:
-    bun run build:docs
-
 # Build the Android debug APK
+build: build-android
+
 build-android:
-    bun run build:android
+    cd {{ MOBILE }} && ./gradlew :androidApp:assembleDebug
 
 # Rebuild the offline Word/PowerPoint renderer into androidApp/src/main/assets/office (built files are committed)
 build-office-renderer:
@@ -47,7 +33,7 @@ build-office-renderer:
 
 # Unit tests of the library modules (shared and spatial)
 test:
-    bun run test:android
+    cd {{ MOBILE }} && ./gradlew :shared:test :spatial:test
 
 # Instrumented tests on a device or emulator (serial optional)
 test-device serial="":
@@ -94,10 +80,6 @@ launch serial="emulator-5554":
 # Crash and error log from one device
 crashlog serial=TABLET:
     adb -s {{ serial }} logcat -d -b crash,main -v time '*:E' | tail -200
-
-# Deploy the docs site to Cloudflare from this machine (needs `bunx wrangler login` once)
-deploy-docs: build-docs
-    cd apps/docs && bunx wrangler deploy
 
 # Signed release bundle (.aab) for Google Play; needs apps/mobile/keystore.properties
 aab:

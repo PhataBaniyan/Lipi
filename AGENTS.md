@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Engineering guide for Lipi, for human contributors and coding agents. Read it before changing code. The user-facing overview is in [README.md](README.md); in-depth notes are Markdown files in [`docs/`](docs), also published on the docs site (`just docs`).
+Engineering guide for Lipi, for human contributors and coding agents. Read it before changing code. The user-facing overview is in [README.md](README.md); in-depth notes are Markdown files in [`docs/`](docs).
 
 ## Product facts
 
@@ -16,10 +16,7 @@ Engineering guide for Lipi, for human contributors and coding agents. Read it be
 
 ## Repository map
 
-Bun workspaces and Turborepo: apps in `apps/`, shared packages in `packages/`.
-
-Use Bun 1.4.4 or later (the minimum patched version for CVE-2026-111497). The root
-`packageManager` field pins the version installed by the docs GitHub Actions workflow.
+The Android app lives in `apps/mobile` and is built with Gradle; `packages/brand` holds the brand assets.
 
 ```
 apps/mobile/                 Gradle root (Android)
@@ -28,10 +25,8 @@ apps/mobile/                 Gradle root (Android)
   spatial/                   Kotlin JVM library, no dependencies: `RTree<T>`, a port of RBush (see its README)
   fastlane/                  Google Play lanes and store listing (metadata/android/<locale>)
   artifacts/                 Demo books and local release builds (release/ is git-ignored)
-apps/docs/                   Astro + Starlight site: landing, /privacy/, developer docs; deployed to Cloudflare
 packages/brand/              Brand kit v1.0 (logo, icons, Android launcher resources, guide)
 .argent/flows/               Recorded UI automation flows
-.github/workflows/docs.yml   Docs deploy
 .github/workflows/release.yml Tag `vX.Y.Z`: signed AAB to Play (Internal) and stable GitHub Release
 justfile                     Common tasks (`just` lists them)
 ```
@@ -57,15 +52,13 @@ Key Android files (`apps/mobile/androidApp/src/main/kotlin/com/allient/lipi/`):
 
 | Task | Command |
 |---|---|
-| Install workspace deps | `bun install` |
 | Build and install debug on a device | `just install-debug [serial]` |
 | Build, sign with the debug key and install release | `just install-release <serial>` (`FOLIO_TABLET` sets the default) |
 | Lint | `cd apps/mobile && ./gradlew :androidApp:lintDebug` |
-| Library tests | `bun run test:android` (`:shared:test :spatial:test`) |
+| Library tests | `cd apps/mobile && ./gradlew :shared:test :spatial:test` |
 | Device tests | `just test-device [serial]` (`:androidApp:connectedDebugAndroidTest`) |
 | Crash log | `just crashlog <serial>` |
 | Mirror a tablet | `just mirror` (scrcpy) |
-| Docs site | `just docs`, `just build-docs`, `just deploy-docs` |
 | Signed release bundle | `just aab` |
 | Play uploads | `just play-internal`, `just play-beta`, `just play-production`, `just play-promote`, `just play-metadata` |
 
@@ -162,7 +155,7 @@ With several devices connected, pass the serial (`adb -s <serial> …`).
 - A pixel-erased filled shape becomes `fill-cut-v1` polygons, painted in one colour: when its border and fill differ it is stored as two (the fill, then the border). Their contours are wound by nesting so holes stay holes.
 - Stroke engines are versioned (`jetpack-ink-v1`, `jetpack-ink-v2`, `shape-v1`, `fill-cut-v1`, …). Old ink must render unchanged; add a new version rather than changing an old one. `jetpack-ink-v5` (current) draws translucent single-coat strokes in passes split at direction reversals (`InkPassSplitter`, shared), so a marker darkens where it crosses itself, live and saved alike; v4 and earlier stay flat.
 - Notebook saves go through `NotebookWriter` → `NotebookStorage.saveChanges`: only what that model changed is written, conflicts become copies, and a row is deleted only for an item the model saw in Trash. Never call the whole-library `NotebookStorage.save` from the app (tests only), and never read a library over unsaved changes. See `docs/architecture/local-storage.md`.
-- `.folio` archives: ZIP with `manifest.json` and Zstandard-compressed JSON, format ID `application/vnd.folio.archive+zip`. Legacy `.knotes` archives and `Knotes-Backup-*.knotes` files must keep importing. JSON schemas are in `apps/docs/public/schemas`.
+- `.folio` archives: ZIP with `manifest.json` and Zstandard-compressed JSON, format ID `application/vnd.folio.archive+zip`. Legacy `.knotes` archives and `Knotes-Backup-*.knotes` files must keep importing. JSON schemas are in `docs/schemas`.
 - The smart backup reads `NotebookStorage.openBackupSnapshot`, a private copy of `knotes.db` whose notebooks load each page on every access: go through `pages` as few times as possible and never keep them. Don't load the whole library or hold a transaction on the live database for a backup, and never open a connection that attaches it with Android's default error handler (it deletes the database on corruption). A new table or column must be added to `copyDatabase`.
 - Backups and restores stream notebook JSON a page at a time (`NotebookStorage.writeNotebookJson` and `readNotebook`, limits in `BackupLimits`); never build a whole notebook or library as one `JSONObject`, string or byte array. A library backup counts only after `NotebookFiles.verifyLibraryBackup` reads it back. A new element that holds a file path must be added to `assetPaths` and to the path rewriting in `NotebookFiles`. Don't change the ZIP deflate level between entries: it corrupts archives on Android. A restore check that can refuse an archive belongs in the helpers verification shares (`requireLibraryManifest`, `libraryFolderIds`, `requireReaderFolders`, `requireUniquePageIds`). Long loops call `checkActive`. Temporary files in the cache are claimed in `ScratchFiles`, which removes a killed process's leftovers. A failed manual export deletes only a document the picker made for it (`NotebookFiles.saveBackup`).
 - Imports must reject unsafe archive paths (zip-slip) and must never erase existing data.
@@ -178,7 +171,6 @@ With several devices connected, pass the serial (`adb -s <serial> …`).
 - **Analytics rules:** log through `AppAnalytics` only. Event parameters are short identifiers (`kind=pdf`), never user text: no note or book content, titles, file names or search text. The advertising ID and Privacy Sandbox ad permissions are removed in the manifest; keep it that way. Any new kind of collected data needs the privacy policy updated first. The Play Data safety form is reviewed only when the data does not fit what it already declares (analytics events with a fixed label, such as the chosen field, fit the declared app-interaction data); say so in the pull request.
 - **Two apps on one device:** debug = `com.allient.lipi.dev` (`applicationIdSuffix`, name in `src/debug/res`), release = `com.allient.lipi`. Different IDs mean different signing keys never clash. Dev builds never use Firebase (no Analytics or Crashlytics), whatever `google-services.json` contains. Code that needs the ID uses `context.packageName` / `${applicationId}`, never a hard-coded string.
 - **Firebase config:** `androidApp/google-services.json` comes from the Firebase console and is git-ignored. The Google Services and Crashlytics plugins are applied only when it exists, so builds without it work and Firebase stays inactive. Analytics and Crashlytics share one user switch (`AppAnalytics`); report handled errors with `AppAnalytics.recordError(error, where)` (no user text), or `recordFailure` when the message may hold a file name or other user text (only the type and stack are sent). `firebase-crashlytics-ndk` makes native crashes (render thread, Pdfium, Ink) reach Crashlytics too; every crash carries the keys `screen` (`library`, `notebook`, `canvas`, `reader`, `live_boards`: what `AppAnalytics.screen` last reported for the activity in front) and `window` (`multi` in split screen or a freeform window, else `full`). Keys are short identifiers, never user text. They were added for a render-thread crash (`SkiaPipeline::renderFrame` with a null `SkSurface`, HONOR tablets on Android 16) whose Play Console report shows no app frame.
-- **Website analytics:** Cloudflare Web Analytics (cookieless), enabled when `PUBLIC_CF_BEACON_TOKEN` is set at build time (repository variable or secret `CF_BEACON_TOKEN`; the bare token or the whole snippet both work).
 - **Permissions:** after adding a dependency, check the merged release manifest (`build/intermediates/merged_manifest/release/`) for new permissions or exported components.
 - **Stale Gradle outputs** from the project's old folder name can break dex merging. `./gradlew clean` fixes it.
 - **Office renderer fonts (`OfficeFonts.kt`, `office-renderer/src/main.js`):** the slide engine shapes text only with the faces it is given, and `exportSlideSvg` positions every character, which breaks Indic, Thai, Hebrew and Arabic shaping in the browser. Keep both halves: `OfficeFonts` hands the renderer a Noto font per script the document uses (phone `/system/fonts`, else Downloadable Fonts from Google Fonts via Play services, else the bundled Noto Sans Devanagari), and `shapeRuns` keeps one `x` per shaped run. Details in `office-renderer/README.md`.
@@ -207,18 +199,15 @@ Builds and uploads run with fastlane, on the maintainer's machine or from the ta
 - First-time setup (Play Console forms, data safety, service account, first manual upload): `docs/publishing/google-play.md`.
 - Builds from before 2026-10-19 used `com.example.knotes` and install as a separate app.
 
-## Website and CI
+## CI
 
-- `apps/docs` is deployed to Cloudflare Workers Static Assets (`apps/docs/wrangler.jsonc`, one environment, observability on) by `.github/workflows/docs.yml` on pushes to `main`. Pull requests only build. Each run posts to Slack `#eventos`.
-- Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SLACK_WEBHOOK_URL`. Secrets of the `production` environment (release workflow only, loaded by the maintainer, never by an agent): `FOLIO_UPLOAD_KEYSTORE_BASE64`, `FOLIO_UPLOAD_KEYSTORE_PASSWORD`, `FOLIO_UPLOAD_KEY_ALIAS`, `FOLIO_UPLOAD_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, `GOOGLE_SERVICES_JSON`.
+- Secrets of the `production` environment (release workflow only, loaded by the maintainer, never by an agent): `FOLIO_UPLOAD_KEYSTORE_BASE64`, `FOLIO_UPLOAD_KEYSTORE_PASSWORD`, `FOLIO_UPLOAD_KEY_ALIAS`, `FOLIO_UPLOAD_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, `GOOGLE_SERVICES_JSON`.
 - Actions in workflows are pinned to a full commit SHA.
-- **SEO and agent discovery:** shared facts (keywords, FAQ, crawler policy) live in `apps/docs/src/site.ts`. The build writes `robots.txt` (with Content Signals and AI crawler groups), `sitemap.xml`, `/.well-known/ai-catalog.json`, and, in `scripts/agent-files.mjs`, a Markdown copy of every page, `llms.txt`, `llms-full.txt` and the agent skills index (with SHA-256 digests). `worker/index.ts` runs in front of the assets: it returns the Markdown for `Accept: text/markdown`, adds Link headers and allows cross-origin reads of the agent files. `public/webmcp.js` registers WebMCP tools. Give every doc a `description` in its frontmatter (it becomes the meta description and the llms.txt line). Agent skills go in `public/.well-known/agent-skills/<name>/SKILL.md`.
-- The privacy policy at `/privacy/` (`src/pages/privacy.astro`) is linked from the Play listing. Update it whenever permissions or data handling change.
-- Landing page layout primitives live in `apps/docs/src/components/ui` (`Box`, `Stack`, `Grid`, `Container`, `Tablet`); design tokens in `src/styles/tokens.css`.
+- The privacy policy is `docs/privacy-policy.md`; it is linked from the Play listing. Update it whenever permissions or data handling change.
 
 ## Documentation index
 
-Sources: [`docs/`](docs). Each file needs a `title` in its frontmatter; the website builds them under the same paths.
+Sources: [`docs/`](docs). Each file needs a `title` in its frontmatter.
 
 | Document | Topic |
 |---|---|
@@ -246,6 +235,7 @@ Sources: [`docs/`](docs). Each file needs a `title` in its frontmatter; the webs
 | `publishing/google-play.md` | Play Store setup and release process |
 | `publishing/play-console-answers.md` | Copy-ready listing text and every Play Console form answer |
 | `brand.md` | Brand kit and where the app uses it |
+| `privacy-policy.md` | The privacy policy published for Google Play |
 
 ## Conventions
 

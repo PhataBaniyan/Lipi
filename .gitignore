@@ -14,7 +14,6 @@ keystore.properties
 **/fastlane/README.md
 **/play-service-account.json
 vendor/bundle/
-.wrangler/
 *.env
 .env.*
 .argent/secrets.env
@@ -52,10 +51,10 @@ artifacts/release/
 *.log
 node_modules/
 
-# Bun, Turborepo and Astro
-.turbo/
+# Build output
 dist/
-.astro/
+
+# Agent and editor settings
 .claude/settings.local.json
 
 # Screenshots of other apps stay local

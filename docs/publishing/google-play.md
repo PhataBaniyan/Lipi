@@ -5,7 +5,7 @@ description: Step-by-step guide to publishing Lipi on Google Play, from the firs
 
 This guide takes Lipi from the repository to Google Play. Copy-ready listing text and every form answer are in [Play Console answers](play-console-answers.md). Part 1 is done once. Part 2 is the routine for every new version.
 
-Every step runs on your own computer. GitHub Actions only deploys the website.
+Every step runs on your own computer. GitHub Actions only builds and publishes releases.
 
 ## What's already in the repository
 
@@ -19,7 +19,7 @@ Every step runs on your own computer. GitHub Actions only deploys the website.
 | Phone screenshots (4, 9:16) | `…/en-US/images/phoneScreenshots/` |
 | 7-inch and 10-inch tablet screenshots (7 each, 9:16) | `…/en-US/images/sevenInchScreenshots/`, `tenInchScreenshots/` |
 | Release notes | `…/<locale>/changelogs/default.txt` |
-| Privacy policy | `https://<your-docs-domain>/privacy/` (source: `apps/docs/src/pages/privacy.astro`) |
+| Privacy policy | Your public policy URL (source: `docs/privacy-policy.md`) |
 | Release signing | Reads `apps/mobile/keystore.properties` |
 | Release lanes | `apps/mobile/fastlane/Fastfile`, run through `just` |
 | In-app updates | `AppUpdates.kt` |
@@ -33,7 +33,7 @@ brew install fastlane          # or: cd apps/mobile && bundle install, then pref
 java -version                  # JDK 21
 ```
 
-You also need the Android SDK (Android Studio installs it) and Bun (`bun install` at the repository root).
+You also need the Android SDK (Android Studio installs it).
 
 ### Step 2: Create the upload key
 
@@ -74,16 +74,9 @@ Lipi sends anonymous usage statistics through Google Analytics for Firebase (`Ap
 5. In Firebase → **Crashlytics**, click **Enable**. Release builds upload their R8 mapping file automatically, so stack traces are readable.
 6. Check events in Firebase → Analytics → **DebugView**: install a release build (`just install-release <serial>`), then run `adb shell setprop debug.firebase.analytics.app com.allient.lipi`. Dev builds (`com.allient.lipi.dev`) never use Firebase.
 
-### Step 3: Publish the website
+### Step 3: Publish the privacy policy
 
-The Play listing needs a public privacy policy URL.
-
-1. Add the repository secrets in GitHub → Settings → Secrets and variables → Actions:
-   - `CLOUDFLARE_API_TOKEN`: create it in Cloudflare → My Profile → API Tokens, from the **Edit Cloudflare Workers** template.
-   - `CLOUDFLARE_ACCOUNT_ID`: shown in Cloudflare → Workers & Pages.
-   - `SLACK_WEBHOOK_URL`: optional; for deploy messages in `#eventos`.
-2. Push to `main`, or run `just deploy-docs` locally after `bunx wrangler login`.
-3. Open `https://folio-docs.<your-subdomain>.workers.dev/privacy/`. You can attach a custom domain in Cloudflare → Workers & Pages → folio-docs → Settings → Domains.
+The Play listing needs a public privacy policy URL. The policy text lives in [`docs/privacy-policy.md`](../privacy-policy.md): publish it wherever you keep your public pages (GitHub Pages, your own site, a gist) and keep that URL in the Play Console. Update it whenever permissions or data handling change.
 
 ### Step 4: Create the app in Play Console
 
@@ -100,7 +93,7 @@ Under **Dashboard → Set up your app**, Play Console lists the required forms. 
 
 | Form | Answer |
 |---|---|
-| Privacy policy | Your `/privacy/` URL |
+| Privacy policy | The public URL of your privacy policy |
 | App access | All functionality is available without special access |
 | Ads | No, the app doesn't contain ads |
 | Content rating | Fill in the IARC questionnaire. Category: *Utility, Productivity, Communication, or Other*. Answer **No** to violence, sexual content, profanity, drugs, gambling, user-to-user interaction and location sharing. Expected rating: Everyone / PEGI 3 |
@@ -111,7 +104,7 @@ Under **Dashboard → Set up your app**, Play Console lists the required forms. 
 | Financial features | None |
 | Health | None |
 | App category | **Productivity**. Tags: Note taking, Productivity, Education |
-| Contact details | A support email (required and shown publicly); website: your docs URL |
+| Contact details | A support email (required and shown publicly); website: optional |
 
 ### Data safety answers
 

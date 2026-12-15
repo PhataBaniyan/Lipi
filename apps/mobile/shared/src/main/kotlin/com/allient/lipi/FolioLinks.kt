@@ -2,7 +2,7 @@ package com.allient.lipi
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** Public addresses shown in About and used by the docs site (`apps/docs/src/site.ts` holds the same site and GitHub URLs). */
+/** Public addresses shown in About. */
 object FolioLinks {
     const val SITE = "https://folio.allient.io"
     const val GITHUB = "https://github.com/PhataBaniyan/Lipi"

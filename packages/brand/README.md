@@ -1,6 +1,6 @@
 # Lipi brand kit
 
-Version 1.0, October 2026. The full guide is in Spanish: [`docs/GUIA_DE_MARCA.md`](docs/GUIA_DE_MARCA.md) and [`docs/Folio_Guia_de_Marca.pdf`](docs/Folio_Guia_de_Marca.pdf). An English summary is on the docs site ([Brand](../../docs/brand.md)).
+Version 1.0, October 2026. The full guide is in Spanish: [`docs/GUIA_DE_MARCA.md`](docs/GUIA_DE_MARCA.md) and [`docs/Folio_Guia_de_Marca.pdf`](docs/Folio_Guia_de_Marca.pdf). An English summary is in the developer docs ([Brand](../../docs/brand.md)).
 
 ![Variants](preview/Folio_Brand_Preview.png)
 
@@ -38,6 +38,5 @@ The Lipi mark on cream is the icon to publish: `svg/lipi-icon-primary.svg` (or `
 - **Launcher icon:** the Lipi mark. The adaptive background is cream; the foreground is the mark centred in the 72 dp visible area, and the monochrome layer (Android 13 themed icons) is the same mark in one colour. The legacy mipmaps are rendered from the rounded-square SVG (square) and a circular variant (round).
 - **In-app marks:** `apps/mobile/shared/src/main/res/drawable/folio_symbol.xml` (sidebar) and `folio_icon_primary.xml` (About), drawn from the file names the code already expects (`folio_*`).
 - **Colours and type:** `FolioBrand` and `folioTypography()` in `apps/mobile/shared/src/main/kotlin/com/allient/lipi/FolioBrand.kt` (the class names kept their old spelling).
-- **Docs site:** `apps/docs/src/styles/brand.css`, logo `folio-icon-primary.svg`, favicon `folio-symbol-sage.svg`.
 
 When the kit changes, copy the new files here, then repeat the steps above.

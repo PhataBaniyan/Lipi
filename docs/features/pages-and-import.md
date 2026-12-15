@@ -81,7 +81,7 @@ With Lipi and another app in split screen, long-press an image in the other app 
 
 In split screen a page keeps the shape it has full screen and scrolls (two fingers, the Pan tool, or one finger with finger drawing off) instead of being squashed into the smaller window.
 
-![Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page](../../apps/docs/src/assets/screenshots/drag-and-drop.png)
+![Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page](../assets/screenshots/drag-and-drop.png)
 
 Code: `InkCanvasView.handleImageDrag` (drop target), `NotebookViewModel.mergeEditorImport` (placement), `ViewUtils.isReducedWindow` and `InkCanvasView.documentAspect` (page shape in split screen).
 

@@ -1,6 +1,6 @@
 # Lipi developer documentation
 
-These Markdown files are the project's developer documentation. They read well on GitHub and are also built into the website (`just docs`, then open http://localhost:4321). Start with [AGENTS.md](../AGENTS.md) for the engineering standards.
+These Markdown files are the project's developer documentation. They read well on GitHub. Start with [AGENTS.md](../AGENTS.md) for the engineering standards.
 
 Lipi is on [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) and its source is on [GitHub](https://github.com/PhataBaniyan/Lipi).
 
@@ -8,6 +8,10 @@ Lipi is on [Google Play](https://play.google.com/store/apps/details?id=com.allie
 
 - [Publish on Google Play](publishing/google-play.md): first release and routine updates, step by step
 - [Play Console answers](publishing/play-console-answers.md): copy-ready listing text and every form answer
+
+## Legal
+
+- [Privacy policy](privacy-policy.md): the policy published for Google Play
 
 ## Architecture
 
@@ -58,4 +62,4 @@ description: One sentence about it.
 ---
 ```
 
-The website builds it automatically under the same path. Add it to this index.
+Add it to this index.

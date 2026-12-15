@@ -151,8 +151,8 @@ Grow users → Store presence → **Store settings**.
 | Category | **Productivity** |
 | Tags (up to 5) | Note taking · Drawing (or Art & design) · PDF / Document viewer · E-book reader · Productivity (or Education) |
 | Email | Your public support email |
-| Website | Your docs site URL |
-| Privacy policy | `https://<your-docs-domain>/privacy/` |
+| Website | Your public website URL (optional) |
+| Privacy policy | Your public privacy policy URL (source: `docs/privacy-policy.md`) |
 
 Don't use tags for things Lipi doesn't do (audio recorder, audiobook, handwriting recognition).
 
@@ -160,7 +160,7 @@ Don't use tags for things Lipi doesn't do (audio recorder, audiobook, handwritin
 
 ### Privacy policy
 
-`https://<your-docs-domain>/privacy/`
+Your public privacy policy URL (the policy text is in `docs/privacy-policy.md`).
 
 ### Ads
 
@@ -226,7 +226,7 @@ Leave everything else unticked, including **Audio files → Voice or sound recor
 ## Keep it in sync
 
 If the app starts collecting something new, or stops, update in this order:
-1. `apps/docs/src/pages/privacy.astro`
+1. `docs/privacy-policy.md`
 2. The Data safety form, using this page
 3. The store description (`fastlane/metadata/android/*/full_description.txt`)
 4. This page

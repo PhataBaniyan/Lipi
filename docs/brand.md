@@ -5,7 +5,7 @@ description: Lipi logo, colours, type and how the app uses them.
 
 Brand kit v1.0 (October 2026). Source files and the full Spanish guide are in [`packages/brand`](https://github.com/PhataBaniyan/Lipi/tree/main/packages/brand).
 
-![Primary, dark and simplified icons](../apps/docs/src/assets/brand/folio-brand-preview.png)
+![Primary, dark and simplified icons](assets/brand/folio-brand-preview.png)
 
 ## Concept
 
@@ -61,7 +61,6 @@ Stretch or rotate the F, separate the dot, add strong shadows, change the sage, 
 | Google Play app icon (512×512) | `packages/brand/png/folio-store-primary-512.png` (full bleed, opaque, no rounded corners: Play applies its own mask) |
 | App Store icon (1024×1024) | `packages/brand/png/folio-store-primary-1024.png` |
 | In the app (About) | `folio_icon_primary.xml` |
-| Website | Landing logo and Starlight logo use `folio-icon-primary.svg`; the favicon is the one-colour symbol |
 
 The flat icon stays in the kit for places where the fold cannot read, below about 64 px: tiny favicons, notification icons and watermarks. The kit's own `folio-play-store-512.png` and `svg/folio-play-store-full-bleed.svg` are the flat version and are not used for the store.
 

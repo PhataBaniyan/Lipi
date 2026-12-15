@@ -7,12 +7,12 @@ description: "The open .folio notebook format: a ZIP archive with Zstandard-comp
 
 ## Version 1 archive
 
-Every new archive contains `manifest.json` validated by `apps/docs/public/schemas/folio-archive-manifest-v1.schema.json`.
+Every new archive contains `manifest.json` validated by `docs/schemas/folio-archive-manifest-v1.schema.json`.
 
 - Notebook archive: `notebook.json.zst` plus `assets/`.
 - Library archive: `library.json.zst`, `notebooks/<notebook-id>/notebook.json.zst`, and `assets/`.
-- After Zstandard decompression, notebook JSON uses the version 2 model described by `apps/docs/public/schemas/folio-notebook-v2.schema.json`.
-- Library index uses the version 1 schema in `apps/docs/public/schemas/folio-library-v1.schema.json` and preserves folders and the template selection list.
+- After Zstandard decompression, notebook JSON uses the version 2 model described by `docs/schemas/folio-notebook-v2.schema.json`.
+- Library index uses the version 1 schema in `docs/schemas/folio-library-v1.schema.json` and preserves folders and the template selection list.
 - Asset paths inside JSON are relative archive paths. They never contain device-private absolute paths.
 - The importer continues to accept legacy ZIP backups that contain only `notebook.json` and `assets/`.
 
@@ -42,7 +42,7 @@ A text box names a built-in `font` (`Sans`, `Serif` or `Mono`) and may also carr
 
 ## Legacy `.knotes` archives
 
-Before the rename, archives were written as `.knotes` with the format ID `application/vnd.knotes.archive+zip` and schema IDs `urn:knotes:schema:…`. The content is identical. Lipi imports them through the same path (`FolioFormat.archiveFormats` accepts both IDs), and the smart backup folder still lists and prunes `Knotes-Backup-*.knotes` files. Their schemas are kept in `apps/docs/public/schemas/legacy/`.
+Before the rename, archives were written as `.knotes` with the format ID `application/vnd.knotes.archive+zip` and schema IDs `urn:knotes:schema:…`. The content is identical. Lipi imports them through the same path (`FolioFormat.archiveFormats` accepts both IDs), and the smart backup folder still lists and prunes `Knotes-Backup-*.knotes` files. Their schemas are kept in `docs/schemas/legacy/`.
 
 ## Vector shapes and erasing
 
