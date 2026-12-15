@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -205,7 +206,7 @@ internal fun BrushPresetBar(
 private fun ScrollHint(symbol: String, label: String, enabled: Boolean, onClick: () -> Unit) {
     Box(Modifier.width(18.dp).height(36.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
-        Text(symbol, fontSize = 20.sp, color = if (enabled) ChromeInk else Color(0xFFCCCCCC))
+        Text(symbol, fontSize = 20.sp, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = .38f))
     }
 }
 

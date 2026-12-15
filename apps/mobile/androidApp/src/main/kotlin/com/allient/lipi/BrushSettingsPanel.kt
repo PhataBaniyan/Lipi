@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -75,9 +76,9 @@ internal fun BrushSettings(brush: BrushStyle, presets: List<BrushStyle>, onChang
                         val chosen = brush.name == type.name
                         val typeName = brushTypeLabel(type.name)
                         val typeDescription = stringResource(R.string.brush_type_description, typeName)
-                        Column(Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(6.dp))
-                            .background(if (chosen) FolioColors.AccentSoft else FolioColors.SurfaceRaised)
-                            .border(if (chosen) 2.dp else 1.dp, if (chosen) FolioColors.SageStrong else ChromeLine, RoundedCornerShape(6.dp))
+                        Column(Modifier.weight(1f).height(48.dp).clip(MaterialTheme.shapes.medium)
+                            .background(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
+                            .border(if (chosen) 2.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
                             .selectable(selected = chosen, role = Role.RadioButton,
                                 onClick = { onChange(BrushCatalog.default(type.name).copy(presetId = brush.presetId)) })
                             .semantics { contentDescription = typeDescription }.padding(4.dp),
@@ -97,7 +98,7 @@ internal fun BrushSettings(brush: BrushStyle, presets: List<BrushStyle>, onChang
                 val presetDescription = stringResource(R.string.brush_preset_description, presetLabel)
                 Surface(Modifier.width(118.dp).clickable { onChange(preset.copy(presetId = brush.presetId)) }
                     .semantics { contentDescription = presetDescription; selected = brush.variant == preset.variant },
-                    shape = RoundedCornerShape(8.dp), border = androidx.compose.foundation.BorderStroke(if (brush.variant == preset.variant) 2.dp else 1.dp, if (brush.variant == preset.variant) FolioColors.SageStrong else ChromeLine)) {
+                    shape = MaterialTheme.shapes.medium, border = androidx.compose.foundation.BorderStroke(if (brush.variant == preset.variant) 2.dp else 1.dp, if (brush.variant == preset.variant) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
                     Column(Modifier.padding(6.dp)) {
                         BrushPreview(preset)
                         Text(presetLabel, fontSize = 9.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -106,7 +107,7 @@ internal fun BrushSettings(brush: BrushStyle, presets: List<BrushStyle>, onChang
                 }
             }
         }
-        HorizontalDivider(color = ChromeLine)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         BrushPreview(brush)
         val range = BrushCatalog.widthRange(brush.name)
         val step = BrushCatalog.widthStep(brush.name)
@@ -147,21 +148,21 @@ internal fun BrushSettings(brush: BrushStyle, presets: List<BrushStyle>, onChang
             }
         }
         Text(stringResource(R.string.brush_sizes_note), fontSize = 10.sp, lineHeight = 12.sp, color = ChromeMuted)
-        HorizontalDivider(color = ChromeLine)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row { Text(stringResource(R.string.tools_colors), fontSize = 12.sp, modifier = Modifier.weight(1f)); Text(String.format(Locale.US, "#%08X", brush.color), fontSize = 11.sp, color = ChromeMuted) }
         palette.chunked(8).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             row.forEach { value ->
                 val ink = (value.toInt() and 0x00FFFFFF) or (brush.color and 0xFF000000.toInt())
                 val inkDescription = stringResource(R.string.brush_ink_color, String.format(Locale.US, "#%06X", value and 0xFFFFFF))
                 Box(Modifier.size(30.dp).clip(CircleShape).background(Color(value))
-                    .border(if (brush.color == ink) 3.dp else 1.dp, if (brush.color == ink) ChromeInk else Color(0xFFBBBBBB), CircleShape)
+                    .border(if (brush.color == ink) 3.dp else 1.dp, if (brush.color == ink) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                     .clickable { onChange(brush.copy(color = ink)) }
                     .semantics { contentDescription = inkDescription })
             }
         } }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { showColorPicker = true }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                Box(Modifier.size(14.dp).clip(CircleShape).background(Color(brush.color or 0xFF000000.toInt())).border(1.dp, ChromeLine, CircleShape))
+                Box(Modifier.size(14.dp).clip(CircleShape).background(Color(brush.color or 0xFF000000.toInt())).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
                 Spacer(Modifier.width(5.dp)); Text(stringResource(R.string.tools_custom_color), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onPickFromPage != null) OutlinedButton(onClick = { onPickFromPage { onChange(brush.copy(color = (brush.color and 0xFF000000.toInt()) or (it and 0xFFFFFF))) } }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {

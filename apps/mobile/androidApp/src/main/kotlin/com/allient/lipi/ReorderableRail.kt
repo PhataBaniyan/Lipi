@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -157,13 +158,13 @@ internal fun ColumnScope.ReorderableRail(order: List<String>, items: List<RailIt
                             if (lifted) { translationY = fingerY + scroll.value - (index * itemPx + itemPx / 2); scaleX = 1.08f; scaleY = 1.08f }
                         }
                         .then(if (!arranging) Modifier else Modifier.padding(1.dp)
-                            .background(if (lifted) FolioColors.AccentSoft else FolioColors.SurfaceRaised, RoundedCornerShape(8.dp))
-                            .border(1.dp, if (lifted) FolioColors.SageStrong else FolioColors.ChromeLine, RoundedCornerShape(8.dp)))) {
+                            .background(if (lifted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(8.dp))
+                            .border(1.dp, if (lifted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)))) {
                         // In reorder mode the button only moves; its own tap is covered.
                         Box(if (arranging) Modifier.height(RailItemHeight - 2.dp).wrapContentHeight(unbounded = true) else Modifier) { item.content() }
                         if (arranging) {
                             Box(Modifier.matchParentSize().clickable(interactionSource = null, indication = null) {})
-                            Text("⠿", Modifier.align(Alignment.TopEnd).padding(end = 2.dp), color = FolioColors.SageStrong, fontSize = 12.sp)
+                            Text("⠿", Modifier.align(Alignment.TopEnd).padding(end = 2.dp), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
                         }
                     }
                 }
@@ -171,10 +172,10 @@ internal fun ColumnScope.ReorderableRail(order: List<String>, items: List<RailIt
         }
     }
     // A line between the scrolling tools and the pinned More (or Done) button.
-    Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(ChromeLine))
-    if (arranging) Box(Modifier.testTag("rail-reorder-done").width(48.dp).height(RailItemHeight).background(FolioColors.SageStrong)
+    Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+    if (arranging) Box(Modifier.testTag("rail-reorder-done").width(48.dp).height(RailItemHeight).background(MaterialTheme.colorScheme.primary)
         .clickable(role = Role.Button) { arranging = false }, contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.editor_reorder_done), color = Color.White, fontSize = 11.sp, maxLines = 1)
+        Text(stringResource(R.string.editor_reorder_done), color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, maxLines = 1)
     } else footer()
 }
 

@@ -90,6 +90,7 @@ private fun dockAt(finger: Offset, area: Offset, zone: Float): ToolbarDock? = li
 ).minBy { it.second }.takeIf { it.second < zone }?.first
 
 /** Canvas input is never captured by the toolbar's drag handle. Positions stay within the viewport. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun NoteToolbox(
     brushes: List<BrushStyle>, selected: BrushStyle, onBrush: (BrushStyle) -> Unit,
@@ -175,16 +176,17 @@ internal fun NoteToolbox(
             Box(Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .size(with(density) { width.toDp() }, with(density) { height.toDp() })
                 .graphicsLayer { alpha = pulse }
-                .background(Color(0x40287463), RoundedCornerShape(24.dp))
+                .background(FolioColors.SageStrong.copy(alpha = .25f), RoundedCornerShape(24.dp))
                 .border(2.dp, FolioColors.SageStrong, RoundedCornerShape(24.dp)))
         }
         val resting = placed().let { IntOffset(it.x.roundToInt(), it.y.roundToInt()) }
         // Follows the finger exactly while dragging, and glides into place when dropped.
         val settled by animateIntOffsetAsState(resting, if (moving) snap() else spring(dampingRatio = .75f, stiffness = 500f), label = "toolbar dock")
-        Surface(Modifier.offset { if (moving) resting else settled }
-            .then(if (vertical) Modifier.heightIn(max = maxHeight) else Modifier.widthIn(max = maxWidth)).onSizeChanged { barWidth = it.width; barHeight = it.height },
-            shape = RoundedCornerShape(if (vertical) 24.dp else 28.dp), color = FolioColors.Surface, shadowElevation = 4.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, ChromeLine)) {
+        val toolbarModifier = Modifier.offset { if (moving) resting else settled }
+            .then(if (vertical) Modifier.heightIn(max = maxHeight) else Modifier.widthIn(max = maxWidth))
+            .onSizeChanged { barWidth = it.width; barHeight = it.height }
+        // One content for the floating toolbar, whichever way it lies.
+        val toolbarContent: @Composable () -> Unit = {
             ToolboxBar(vertical) {
                 val dragDescription = stringResource(R.string.tools_drag_toolbar)
                 Box(Modifier.then(if (vertical) Modifier.width(44.dp).height(24.dp) else Modifier.width(24.dp).height(44.dp)).semantics { contentDescription = dragDescription }
@@ -305,13 +307,17 @@ internal fun NoteToolbox(
                 }
             }
         }
+        if (vertical) VerticalFloatingToolbar(expanded = true, modifier = toolbarModifier) { toolbarContent() }
+        else HorizontalFloatingToolbar(expanded = true, modifier = toolbarModifier) { toolbarContent() }
     }
     if (panel == "brush") ToolDialog(stringResource(R.string.tools_brush_options), { panel = null }, expanded = true, tag = "Brush options") { brushSettings() }
-    if (panel == "new") AlertDialog(onDismissRequest = { panel = null }, title = { Text(stringResource(R.string.tools_save_toolbox)) }, text = {
-        OutlinedTextField(newName, { newName = it }, label = { Text(stringResource(R.string.tools_name)) }, singleLine = true)
-    }, confirmButton = { TextButton(enabled = newName.trim().isNotEmpty() && newName.trim() !in names, onClick = {
-        scenario = newName.trim(); saveBrushes(scenario); names = names + scenario; prefs.edit().putStringSet("names", names.toSet()).apply(); persist(); panel = null
-    }) { Text(stringResource(R.string.tools_save)) } }, dismissButton = { TextButton(onClick = { panel = null }) { Text(stringResource(R.string.tools_cancel)) } })
+    if (panel == "new") FolioDialog(onDismissRequest = { panel = null }, title = stringResource(R.string.tools_save_toolbox),
+        confirmButton = { FolioButton(stringResource(R.string.tools_save), enabled = newName.trim().isNotEmpty() && newName.trim() !in names, onClick = {
+            scenario = newName.trim(); saveBrushes(scenario); names = names + scenario; prefs.edit().putStringSet("names", names.toSet()).apply(); persist(); panel = null
+        }) },
+        dismissButton = { FolioButton(stringResource(R.string.tools_cancel), { panel = null }, variant = FolioButtonVariant.Text) }) {
+        OutlinedTextField(newName, { newName = it }, label = { Text(stringResource(R.string.tools_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    }
     if (panel == "customize") AlertDialog(onDismissRequest = { panel = null }, title = { Text(stringResource(R.string.tools_customize_toolbar_named, toolboxName(scenario))) }, text = {
         Column(Modifier.heightIn(max = 520.dp).verticalScrollCompat()) {
             Text(stringResource(R.string.tools_size), fontSize = 13.sp)

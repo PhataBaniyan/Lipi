@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,15 +49,15 @@ internal fun ToolDialog(title: String, onDismiss: () -> Unit, expanded: Boolean 
                 .then(if (expanded || flush) Modifier.fillMaxWidth(.94f).height(availableHeight)
                     else if (fixedHeight != null) Modifier.height(minOf(fixedHeight, availableHeight))
                     else Modifier.heightIn(max = minOf(720.dp, availableHeight)))) {
-                Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     InkToolButton(InkIcon.Close, stringResource(R.string.tools_close_named, title), onDismiss, tag = "Close $tag")
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(ChromeLine))
-                Column(Modifier.weight(1f, fill = expanded || flush || fixedHeight != null).fillMaxWidth().then(if (flush) Modifier else if (fixedHeight != null) Modifier.padding(18.dp) else Modifier.verticalScroll(rememberScrollState()).padding(18.dp)), verticalArrangement = Arrangement.spacedBy(if (flush) 0.dp else 12.dp), content = content)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Column(Modifier.weight(1f, fill = expanded || flush || fixedHeight != null).fillMaxWidth().then(if (flush) Modifier else if (fixedHeight != null) Modifier.padding(20.dp) else Modifier.verticalScroll(rememberScrollState()).padding(20.dp)), verticalArrangement = Arrangement.spacedBy(if (flush) 0.dp else 12.dp), content = content)
                 footer?.let {
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(ChromeLine))
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) { it() }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 20.dp, vertical = 12.dp)) { it() }
                 }
             }
         }
@@ -64,23 +66,27 @@ internal fun ToolDialog(title: String, onDismiss: () -> Unit, expanded: Boolean 
 
 @Composable
 internal fun ToolAction(icon: InkIcon, label: String, description: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        InkSymbol(icon)
-        Column(Modifier.padding(start = 14.dp).weight(1f)) {
-            Text(label, fontSize = 14.sp, color = ChromeInk)
-            description?.let { Text(it, fontSize = 11.sp, color = ChromeMuted, modifier = Modifier.padding(top = 3.dp)) }
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            InkSymbol(icon, Modifier.size(20.dp))
         }
-        InkSymbol(InkIcon.Next, Modifier.size(16.dp), ChromeMuted)
+        Column(Modifier.padding(start = 14.dp).weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp)) }
+        }
+        InkSymbol(InkIcon.Next, Modifier.size(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 /** A square-ish action: icon over its name, for panels where several short actions sit side by side. */
 @Composable
 internal fun ToolTile(icon: InkIcon, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Column(modifier.height(76.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).border(1.dp, ChromeLine, RoundedCornerShape(14.dp))
+    Column(modifier.height(76.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)) {
         InkSymbol(icon)
-        Text(label, fontSize = 11.sp, lineHeight = 13.sp, color = ChromeInk, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelMedium, lineHeight = 13.sp, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

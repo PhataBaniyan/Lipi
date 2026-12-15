@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -253,13 +254,20 @@ internal fun InkToolButton(
     // Test tags stay English: pass the English label here when [label] is translated.
     tag: String = label,
 ) {
+    // An expressive pill: the selected tool sits on the accent's soft container, never on a hard grey box.
     Box(
-        modifier.testTag("action-${stableControlSlug(tag)}").size(buttonSize).clip(RoundedCornerShape(4.dp))
-            .background(if (selected) FolioColors.ChromeLine else Color.Transparent)
+        modifier.testTag("action-${stableControlSlug(tag)}").size(buttonSize).clip(RoundedCornerShape(percent = 50))
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label; this.selected = selected },
         contentAlignment = Alignment.Center,
-    ) { InkSymbol(icon, Modifier.size(iconSize), color = if (enabled) tint else Color(0xFFCCCCCC)) }
+    ) {
+        InkSymbol(icon, Modifier.size(iconSize), color = when {
+            !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
+            selected -> MaterialTheme.colorScheme.onSecondaryContainer
+            else -> tint
+        })
+    }
 }
 
 /** Runs after a rail tool is tapped: the More panel, which shows the tools not on the bar, uses it to close itself. */
@@ -278,23 +286,26 @@ internal fun InkRailButton(icon: InkIcon, label: String, onClick: () -> Unit, se
         Box(Modifier.fillMaxWidth().testTag(icon.railTag())) { ToolAction(icon, label) { onClick(); after() } }
         return
     }
+    // A light rail: no box around a resting tool, a soft accent pill around the one in use.
     Column(
         Modifier.testTag(icon.railTag()).width(48.dp).height(51.dp)
-            .background(if (selected) FolioColors.ChromeLine else Color.Transparent)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Button) { onClick(); after() }
             .semantics(mergeDescendants = true) { contentDescription = label; this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        InkSymbol(icon)
+        InkSymbol(icon, Modifier.size(20.dp), color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else ChromeInk)
         // A tight line height keeps the label right under the icon.
-        Text(label, color = ChromeInk, fontSize = 9.sp, lineHeight = 10.sp, maxLines = 1)
+        Text(label, color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else ChromeMuted,
+            fontSize = 8.5.sp, lineHeight = 9.sp, maxLines = 1)
     }
 }
 
 @Composable
 internal fun ChromeDivider() {
-    Box(Modifier.padding(horizontal = 3.dp).width(1.dp).height(24.dp).background(ChromeLine))
+    Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
 @Composable
@@ -322,9 +333,9 @@ internal fun BrushPreset(name: String, width: Float, color: Int, selected: Boole
                 onDragCancel = { dragging = false; currentEnd(); if (moved < viewConfiguration.touchSlop) currentLongPress?.invoke() },
             ) { change, drag -> change.consume(); moved += drag.getDistance(); currentDrag(draggedId, if (verticalDrag) drag.y else drag.x) } })
             .graphicsLayer { scaleX = lift; scaleY = lift }
-            .background(if (raised) FolioColors.AccentSoft else if (selected) FolioColors.ChromeLine else Color.Transparent)
+            .background(if (raised) MaterialTheme.colorScheme.primaryContainer else if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             // No shadow: drawn after the clip it stayed inside the button and showed as a dark square around the pen.
-            .then(if (raised) Modifier.border(1.5.dp, FolioColors.SageStrong, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (raised) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)) else Modifier)
             .then(modifier)
             // No press/hover/focus overlay: it could stay on a pen and look like a second selection.
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = { if (!raised) currentClick() })
@@ -332,10 +343,10 @@ internal fun BrushPreset(name: String, width: Float, color: Int, selected: Boole
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterVertically)) {
-            Text(widthText, fontSize = 7.sp, lineHeight = 8.sp, color = ChromeMuted)
+            Text(widthText, fontSize = 7.sp, lineHeight = 8.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             BrushGlyph(glyph, color, Modifier.width((17 * scale).dp).height((19 * scale).dp))
         }
-        if (raised) Text(if (verticalDrag) "⇅" else "⇆", Modifier.align(Alignment.TopEnd).padding(end = 1.dp), color = FolioColors.SageStrong, fontSize = 9.sp)
+        if (raised) Text(if (verticalDrag) "⇅" else "⇆", Modifier.align(Alignment.TopEnd).padding(end = 1.dp), color = MaterialTheme.colorScheme.primary, fontSize = 9.sp)
     }
 }
 

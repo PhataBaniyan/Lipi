@@ -70,7 +70,7 @@ internal fun InkColorOptions(color: Int, onChange: (Int) -> Unit, onPickFromPage
         repeat(columns - row.size) { Spacer(Modifier.size(30.dp)) }
     } }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { custom = true }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.tools_custom_color), fontSize = 11.sp) }
+        FolioButton(stringResource(R.string.tools_custom_color), { custom = true }, Modifier.weight(1f), variant = FolioButtonVariant.Outlined)
         OutlinedButton(onClick = pick, modifier = Modifier.weight(1f)) { InkSymbol(InkIcon.Eyedropper, Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)); Text(stringResource(R.string.tools_pick_from_page), fontSize = 11.sp) }
     }
 }
@@ -83,13 +83,13 @@ internal fun DrawingChoice(label: String, selected: Boolean, onClick: () -> Unit
                            symbol: @Composable () -> Unit) {
     Surface(onClick = onClick, modifier = modifier.testTag("drawing-${stableControlSlug(tag)}").heightIn(min = 76.dp)
         .semantics(mergeDescendants = true) { contentDescription = label; this.selected = selected },
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) FolioColors.AccentSoft else FolioColors.SurfaceRaised,
-        border = BorderStroke(1.dp, if (selected) Color(0xFF537363) else ChromeLine)) {
+        shape = MaterialTheme.shapes.large,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(horizontal = 6.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
             symbol()
-            Text(label, fontSize = 11.sp, color = ChromeInk)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -101,8 +101,8 @@ internal fun ShapeChoices(kind: ShapeKind, onChange: (ShapeKind) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ShapeLibrary.groups.forEachIndexed { i, (title, _) ->
-                FilterChip(selected = tab == i, onClick = { tab = i }, label = { Text(stringResource(shapeGroupLabel(title)), fontSize = 12.sp) },
-                    modifier = Modifier.testTag("shape-tab-${stableControlSlug(title)}"))
+                FolioChip(stringResource(shapeGroupLabel(title)), { tab = i }, modifier = Modifier.testTag("shape-tab-${stableControlSlug(title)}"),
+                    variant = FolioChipVariant.Filter, selected = tab == i)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -120,8 +120,8 @@ internal fun ShapeChoices(kind: ShapeKind, onChange: (ShapeKind) -> Unit) {
 private fun ShapeCell(shape: ShapeKind, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(shape.labelRes)
     Surface(onClick = onClick, modifier = modifier.height(42.dp).semantics(mergeDescendants = true) { contentDescription = label; this.selected = selected },
-        shape = RoundedCornerShape(10.dp), color = if (selected) FolioColors.AccentSoft else FolioColors.SurfaceRaised,
-        border = BorderStroke(1.dp, if (selected) Color(0xFF357568) else ChromeLine)) {
+        shape = MaterialTheme.shapes.medium, color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(26.dp, 22.dp)) {
                 val points = ShapeGeometry.coded(shape, Offset(.1f, .1f), Offset(.9f, .9f), size.width, size.height, arrowHeadSize = size.minDimension * .35f)
@@ -329,7 +329,8 @@ internal fun ShapeLineStyleChoices(selectedStyle: String, onChange: (ShapeLineSt
             val chosen = selectedStyle == style.name.lowercase()
             val label = stringResource(style.labelRes)
             Surface(onClick = { onChange(style) }, modifier = Modifier.size(60.dp, 40.dp).semantics { contentDescription = label; selected = chosen },
-                shape = RoundedCornerShape(12.dp), color = if (chosen) FolioColors.AccentSoft else FolioColors.SurfaceRaised, border = BorderStroke(1.dp, if (chosen) FolioColors.SageStrong else ChromeLine)) {
+                shape = MaterialTheme.shapes.medium, color = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)) {
                 Canvas(Modifier.fillMaxSize().padding(10.dp)) {
                     val effect = when (style) {
                         ShapeLineStyle.Dotted -> androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1.dp.toPx(), 4.dp.toPx()))
