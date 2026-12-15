@@ -18,10 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,13 +37,32 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.selection.toggleable
+import com.allient.lipi.FolioListRow
+import com.allient.lipi.FolioSegmentedRow
+import com.allient.lipi.FolioTopAppBar
+import com.allient.lipi.LucideGlyph
+import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.Bug
+import com.composables.icons.lucide.Compass
 import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.Gauge
 import com.composables.icons.lucide.Github
 import com.composables.icons.lucide.Globe
+import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Maximize2
+import com.composables.icons.lucide.Moon
+import com.composables.icons.lucide.Palette
+import com.composables.icons.lucide.PenLine
+import com.composables.icons.lucide.Pipette
 import com.composables.icons.lucide.Scale
+import com.composables.icons.lucide.Search
+import com.composables.icons.lucide.Shapes
 import com.composables.icons.lucide.Shield
+import com.composables.icons.lucide.SlidersHorizontal
+import com.composables.icons.lucide.Smartphone
+import com.composables.icons.lucide.Sun
+import com.composables.icons.lucide.Trash2
 
 @Composable
 private fun ScreenHeader(title: String, onBack: () -> Unit, trailing: @Composable RowScope.() -> Unit = {}) {
@@ -117,29 +139,44 @@ internal fun TrashScreen(
         dismissButton = { TextButton(onClick = { confirmEmpty = false }) { Text(stringResource(R.string.home_cancel)) } })
 }
 
-/** A titled group of settings rows on one white panel, rows separated by hairlines. */
+/** A titled group of settings rows on one tonal card, rows separated by hairlines. */
 @Composable
 internal fun PreferenceGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    val style = LocalHomeStyle.current
-    Text(title, Modifier.padding(start = 4.dp, top = 28.dp, bottom = 8.dp), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = HomeMuted)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(style.card)).background(com.allient.lipi.FolioColors.Surface).border(1.dp, HomeHairline, RoundedCornerShape(style.card)), content = content)
+    Column(Modifier.fillMaxWidth().padding(top = 26.dp)) {
+        Text(title, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp), style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary)
+        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(content = content)
+        }
+    }
 }
 
 @Composable
-internal fun PreferenceDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), color = HomeHairline)
+internal fun PreferenceDivider() = HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+/** The leading mark of a settings row: a soft tile in the accent's container colour with the row's glyph. */
+@Composable
+internal fun PreferenceIcon(icon: ImageVector) {
+    Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center) {
+        LucideGlyph(icon, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
 
 /**
- * One setting: its name and a short explanation on the left, its control on the right. [below] is shown under the text
- * across the full width (the accent swatches).
+ * One setting: an optional leading mark, its name and a short explanation, and its control on the right.
+ * [below] is shown under the text across the full width (the accent swatches, a segmented choice).
  */
 @Composable
 internal fun PreferenceRow(title: String, detail: String? = null, modifier: Modifier = Modifier, below: (@Composable () -> Unit)? = null,
-                          trailing: @Composable () -> Unit = {}) {
+                          leading: (@Composable () -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
     Column(modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            leading?.invoke()
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = HomeInk)
-                if (detail != null) Text(detail, Modifier.padding(top = 3.dp), fontSize = 12.sp, lineHeight = 17.sp, color = HomeMuted)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (detail != null) Text(detail, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             trailing()
         }
@@ -154,25 +191,25 @@ internal fun PreferenceRow(title: String, detail: String? = null, modifier: Modi
 @Composable
 internal fun <T> PreferenceSelect(options: List<Pair<T, String>>, selected: T, tag: String, optionTag: String,
                                   leading: (@Composable (T) -> Unit)? = null, onSelect: (T) -> Unit) {
-    val style = LocalHomeStyle.current
     var open by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.first == selected }?.second.orEmpty()
     Box {
-        Row(Modifier.widthIn(min = 120.dp, max = 240.dp).heightIn(min = 40.dp).clip(RoundedCornerShape(style.item))
-            .border(1.dp, HomeLine, RoundedCornerShape(style.item)).background(HomeBackground)
-            .clickable(role = Role.DropdownList, onClickLabel = current) { open = true }.padding(start = 14.dp, end = 10.dp).testTag(tag),
+        Row(Modifier.widthIn(min = 96.dp, max = 220.dp).heightIn(min = 48.dp).clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .clickable(role = Role.DropdownList, onClickLabel = current) { open = true }.padding(start = 12.dp, end = 10.dp, top = 6.dp, bottom = 6.dp).testTag(tag),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             leading?.invoke(selected)
-            Text(current, Modifier.weight(1f, fill = false), fontSize = 14.sp, color = HomeInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            HomeSymbol(Symbol.ChevronDown, Modifier.size(16.dp))
+            Text(current, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            HomeSymbol(Symbol.ChevronDown, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(open, { open = false }, containerColor = com.allient.lipi.FolioColors.Surface) {
+        DropdownMenu(open, { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             options.forEach { (id, label) ->
                 val chosen = id == selected
-                DropdownMenuItem(text = { Text(label, fontSize = 14.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal, color = HomeInk) },
+                DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal) },
                     onClick = { open = false; if (!chosen) onSelect(id) },
                     leadingIcon = leading?.let { { it(id) } },
-                    trailingIcon = { if (chosen) HomeSymbol(Symbol.Check, Modifier.size(16.dp), tint = style.accent) else Spacer(Modifier.size(16.dp)) },
+                    trailingIcon = { if (chosen) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) else Spacer(Modifier.size(18.dp)) },
                     modifier = Modifier.testTag("$optionTag-$id").semantics { this.selected = chosen })
             }
         }
@@ -189,23 +226,24 @@ private fun LanguageMark(tag: String) {
 
 @Composable
 internal fun PreferenceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
-    val style = LocalHomeStyle.current
-    Switch(checked, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = style.accent, checkedThumbColor = Color.White,
-        uncheckedTrackColor = HomeHairline, uncheckedBorderColor = HomeLine, uncheckedThumbColor = Color.White))
+    Switch(checked, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary,
+        checkedThumbColor = MaterialTheme.colorScheme.onPrimary, uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        uncheckedBorderColor = MaterialTheme.colorScheme.outline, uncheckedThumbColor = MaterialTheme.colorScheme.outline))
 }
 
-/** The accent colours as round swatches; the chosen one has a ring in its own colour. */
+/** The accent colours as round swatches; the chosen one has a ring in its own colour and a check. */
 @Composable
 private fun AccentSwatches(selected: String, onSelect: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         AccentPresets.forEach { preset ->
             val chosen = preset.id == selected
             val name = accentName(preset)
-            Box(Modifier.size(44.dp).clip(CircleShape).border(if (chosen) 2.dp else 0.dp, if (chosen) preset.primary else Color.Transparent, CircleShape)
+            Box(Modifier.size(48.dp).clip(CircleShape)
+                .border(if (chosen) 2.dp else 1.dp, if (chosen) preset.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 .selectable(chosen, role = Role.RadioButton) { onSelect(preset.id) }.padding(5.dp).testTag("accent-${preset.id}")
                 .semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxSize().clip(CircleShape).background(preset.primary), contentAlignment = Alignment.Center) {
-                    if (chosen) HomeSymbol(Symbol.Check, Modifier.size(16.dp), tint = Color.White)
+                    if (chosen) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = Color.White)
                 }
             }
         }
@@ -214,81 +252,97 @@ private fun AccentSwatches(selected: String, onSelect: (String) -> Unit) {
 
 @Composable
 internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreferences) -> Unit, onBack: () -> Unit, onOpenBackup: () -> Unit, onOpenPen: (() -> Unit)? = null) {
-    val style = LocalHomeStyle.current
     var confirmReset by remember { mutableStateOf(false) }
+    // Resolved here, in a composable body: the segmented rows take plain label lambdas.
+    val themeLabels = HashMap<String, String>()
+    for (mode in ThemeModes) themeLabels[mode] = themeName(mode)
+    val cornerLabels = HashMap<String, String>()
+    for ((id, _) in CornerStyles) cornerLabels[id] = cornerStyleName(id)
     Column(Modifier.fillMaxSize().background(HomeBackground).testTag("preferences-screen")) {
-        ScreenHeader(stringResource(R.string.prefs_title), onBack)
+        FolioTopAppBar(title = stringResource(R.string.prefs_title),
+            navigationIcon = { HomeIconButton(Symbol.Back, stringResource(R.string.home_back_to_library), false, onBack, tag = "back-to-library") })
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                 PreferenceGroup(stringResource(R.string.prefs_group_general)) {
                     val languages = listOf("" to stringResource(R.string.pref_language_system)) + com.allient.lipi.AppLanguages.supported.map { it.tag to it.nativeName }
-                    PreferenceRow(stringResource(R.string.pref_language_title), stringResource(R.string.pref_language_detail)) {
+                    PreferenceRow(stringResource(R.string.pref_language_title), stringResource(R.string.pref_language_detail), leading = { PreferenceIcon(Lucide.Globe) }) {
                         // A flag beside each language and a phone for "Device language" make the list quick to scan.
                         PreferenceSelect(languages, value.language, "pref-language", "language", leading = { tag -> LanguageMark(tag) }) { onChange(value.copy(language = it)) }
                     }
                     PreferenceDivider()
-                    PreferenceRow(stringResource(R.string.profession_pref_title), stringResource(R.string.profession_pref_detail)) {
+                    PreferenceRow(stringResource(R.string.profession_pref_title), stringResource(R.string.profession_pref_detail), leading = { PreferenceIcon(Lucide.Compass) }) {
                         val choices = (if (value.profession == com.allient.lipi.Professions.UNSET) listOf(com.allient.lipi.Professions.UNSET) else emptyList()) + com.allient.lipi.Professions.ids
                         PreferenceSelect(choices.map { it to professionName(it) }, value.profession, "pref-profession", "profession") { onChange(value.copy(profession = it)) }
                     }
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_fullscreen_title), stringResource(R.string.prefs_fullscreen_detail),
-                        Modifier.toggleable(value.startFullscreen, role = Role.Switch) { onChange(value.copy(startFullscreen = it)) }.testTag("pref-start-fullscreen")) {
+                        Modifier.toggleable(value.startFullscreen, role = Role.Switch) { onChange(value.copy(startFullscreen = it)) }.testTag("pref-start-fullscreen"),
+                        leading = { PreferenceIcon(Lucide.Maximize2) }) {
                         PreferenceSwitch(value.startFullscreen) { onChange(value.copy(startFullscreen = it)) }
                     }
                 }
                 PreferenceGroup(stringResource(R.string.prefs_group_library)) {
-                    PreferenceRow(stringResource(R.string.prefs_view_title), stringResource(R.string.prefs_view_detail)) {
+                    PreferenceRow(stringResource(R.string.prefs_view_title), stringResource(R.string.prefs_view_detail), leading = { PreferenceIcon(Lucide.LayoutGrid) }) {
                         PreferenceSelect(listOf("grid" to stringResource(R.string.home_view_grid), "list" to stringResource(R.string.home_view_list)),
                             value.viewMode, "pref-view", "view") { onChange(value.copy(viewMode = it)) }
                     }
                     PreferenceDivider()
-                    PreferenceRow(stringResource(R.string.prefs_sort_title), stringResource(R.string.prefs_sort_detail)) {
+                    PreferenceRow(stringResource(R.string.prefs_sort_title), stringResource(R.string.prefs_sort_detail), leading = { PreferenceIcon(Lucide.SlidersHorizontal) }) {
                         PreferenceSelect(HomeSort.all.map { (id, _) -> id to sortName(id) }, value.sort, "pref-sort", "sort") { onChange(value.copy(sort = it)) }
                     }
                     PreferenceDivider()
-                    PreferenceRow(stringResource(R.string.prefs_trash_title), stringResource(R.string.prefs_trash_detail)) {
+                    PreferenceRow(stringResource(R.string.prefs_trash_title), stringResource(R.string.prefs_trash_detail), leading = { PreferenceIcon(Lucide.Trash2) }) {
                         PreferenceSelect(TrashRules.retentionOptions.map { (days, _) -> days to retentionName(days) }, value.trashRetentionDays, "pref-retention", "retention") {
                             onChange(value.copy(trashRetentionDays = it))
                         }
                     }
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_ink_search_title), stringResource(R.string.prefs_ink_search_detail),
-                        Modifier.toggleable(value.searchHandwriting, role = Role.Switch) { onChange(value.copy(searchHandwriting = it)) }.testTag("pref-ink-search")) {
+                        Modifier.toggleable(value.searchHandwriting, role = Role.Switch) { onChange(value.copy(searchHandwriting = it)) }.testTag("pref-ink-search"),
+                        leading = { PreferenceIcon(Lucide.Search) }) {
                         PreferenceSwitch(value.searchHandwriting) { onChange(value.copy(searchHandwriting = it)) }
                     }
                 }
                 PreferenceGroup(stringResource(R.string.prefs_group_appearance)) {
-                    PreferenceRow(stringResource(R.string.prefs_theme_title), stringResource(R.string.prefs_theme_detail)) {
-                        PreferenceSelect(ThemeModes.map { it to themeName(it) }, value.theme, "pref-theme", "theme", leading = { id ->
+                    PreferenceRow(stringResource(R.string.prefs_theme_title), stringResource(R.string.prefs_theme_detail),
+                        leading = { PreferenceIcon(Lucide.Palette) }, below = {
                             // The phone stands for "Device setting", as in the language list.
-                            HomeSymbol(when (id) { "light" -> Symbol.Sun; "dark" -> Symbol.Moon; else -> Symbol.Smartphone }, Modifier.size(18.dp))
-                        }) { onChange(value.copy(theme = it)) }
-                    }
+                            FolioSegmentedRow(options = ThemeModes, selected = value.theme, onSelected = { if (it != value.theme) onChange(value.copy(theme = it)) },
+                                label = { themeLabels[it] ?: it }, icon = { id -> when (id) { "light" -> Lucide.Sun; "dark" -> Lucide.Moon; else -> Lucide.Smartphone } },
+                                tag = { "theme-$it" }, modifier = Modifier.fillMaxWidth().testTag("pref-theme"))
+                        })
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_accent_title), stringResource(R.string.prefs_accent_detail),
-                        below = { AccentSwatches(value.accent) { onChange(value.copy(accent = it)) } })
+                        leading = { PreferenceIcon(Lucide.Pipette) }, below = { AccentSwatches(value.accent) { onChange(value.copy(accent = it)) } })
                     PreferenceDivider()
-                    PreferenceRow(stringResource(R.string.prefs_corners_title), stringResource(R.string.prefs_corners_detail)) {
-                        PreferenceSelect(CornerStyles.map { (id, _) -> id to cornerStyleName(id) }, value.corners, "pref-corners", "corners") { onChange(value.copy(corners = it)) }
-                    }
+                    PreferenceRow(stringResource(R.string.prefs_corners_title), stringResource(R.string.prefs_corners_detail),
+                        leading = { PreferenceIcon(Lucide.Shapes) }, below = {
+                            FolioSegmentedRow(options = CornerStyles.map { it.first }, selected = value.corners, onSelected = { if (it != value.corners) onChange(value.copy(corners = it)) },
+                                label = { cornerLabels[it] ?: it }, tag = { "corners-$it" }, modifier = Modifier.fillMaxWidth().testTag("pref-corners"))
+                        })
                 }
                 if (onOpenPen != null) PreferenceGroup(stringResource(R.string.prefs_pen_title)) {
                     PreferenceRow(stringResource(R.string.prefs_pen_pressure_title), stringResource(R.string.prefs_pen_pressure_detail),
-                        Modifier.clickable(onClick = onOpenPen).testTag("pref-pen-pressure")) { HomeSymbol(Symbol.ChevronRight, Modifier.size(16.dp)) }
+                        Modifier.clickable(onClick = onOpenPen).testTag("pref-pen-pressure"), leading = { PreferenceIcon(Lucide.PenLine) }) {
+                        HomeSymbol(Symbol.ChevronRight, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 PreferenceGroup(stringResource(R.string.prefs_backup_title)) {
                     PreferenceRow(stringResource(R.string.backup_settings_title), stringResource(R.string.prefs_backup_detail),
-                        Modifier.clickable(onClick = onOpenBackup).testTag("pref-backup-settings")) { HomeSymbol(Symbol.ChevronRight, Modifier.size(16.dp)) }
+                        Modifier.clickable(onClick = onOpenBackup).testTag("pref-backup-settings"), leading = { PreferenceIcon(Lucide.ArchiveRestore) }) {
+                        HomeSymbol(Symbol.ChevronRight, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 PreferenceGroup(stringResource(R.string.prefs_privacy_title)) {
                     PreferenceRow(stringResource(R.string.prefs_usage_title), stringResource(R.string.prefs_usage_detail),
-                        Modifier.toggleable(value.shareUsageStats, role = Role.Switch) { onChange(value.copy(shareUsageStats = it)) }.testTag("pref-usage-stats")) {
+                        Modifier.toggleable(value.shareUsageStats, role = Role.Switch) { onChange(value.copy(shareUsageStats = it)) }.testTag("pref-usage-stats"),
+                        leading = { PreferenceIcon(Lucide.Gauge) }) {
                         PreferenceSwitch(value.shareUsageStats) { onChange(value.copy(shareUsageStats = it)) }
                     }
                 }
-                TextButton(onClick = { confirmReset = true }, modifier = Modifier.padding(top = 24.dp).heightIn(min = 48.dp).testTag("pref-reset"),
-                    shape = RoundedCornerShape(style.item)) { Text(stringResource(R.string.prefs_reset), color = HomeDanger) }
+                TextButton(onClick = { confirmReset = true }, modifier = Modifier.padding(top = 24.dp).heightIn(min = 48.dp).testTag("pref-reset"), shape = MaterialTheme.shapes.small) {
+                    Text(stringResource(R.string.prefs_reset), color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
@@ -302,10 +356,10 @@ private data class AboutLink(val tag: String, val icon: androidx.compose.ui.grap
 
 @Composable
 internal fun AboutScreen(version: String, onBack: () -> Unit) {
-    val style = LocalHomeStyle.current
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val inAppBrowser = com.allient.lipi.LocalInAppBrowser.current
     val penButtonTest = com.allient.lipi.LocalPenButtonTest.current
+    var librariesOpen by rememberSaveable { mutableStateOf(false) }
     fun openAllient() { inAppBrowser?.invoke(com.allient.lipi.FolioLinks.ALLIENT) ?: uriHandler.openUri(com.allient.lipi.FolioLinks.ALLIENT) }
     val links = listOf(
         AboutLink("website", Lucide.Globe, stringResource(R.string.about_link_docs), "folio.allient.io", com.allient.lipi.FolioLinks.SITE),
@@ -319,15 +373,13 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
         "RBush, quickselect" to stringResource(R.string.about_lib_rbush),
         "Lucide" to stringResource(R.string.about_lib_lucide), "Geist" to stringResource(R.string.about_lib_geist),
         "Excalifont, Caveat, Kalam…" to stringResource(R.string.about_lib_hand_fonts), "Unicode CLDR" to stringResource(R.string.about_lib_cldr))
-    @Composable fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-        Text(title, Modifier.padding(top = 28.dp, bottom = 10.dp), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = HomeInk)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(style.card)).background(com.allient.lipi.FolioColors.Surface).border(1.dp, HomeHairline, RoundedCornerShape(style.card)), content = content)
-    }
     Column(Modifier.fillMaxSize().background(HomeBackground).testTag("about-screen")) {
-        ScreenHeader(stringResource(R.string.about_title), onBack)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        FolioTopAppBar(title = stringResource(R.string.about_title),
+            navigationIcon = { HomeIconButton(Symbol.Back, stringResource(R.string.home_back_to_library), false, onBack, tag = "back-to-library") })
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 680.dp).fillMaxWidth()) {
                 // Small "Made at Allient" badge, like the one in the README; opens allient.io inside the app.
+                // It is a fixed brand mark (like the wordmark beside it), so its greys do not follow the theme.
                 val openAllientLabel = stringResource(R.string.about_open_allient)
                 val madeAtAllient = stringResource(R.string.about_made_at_allient)
                 @Composable fun MadeAtAllient(modifier: Modifier) {
@@ -346,54 +398,71 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val compact = maxWidth < 460.dp
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 18.dp)) {
-                        com.allient.lipi.FolioIcon(Modifier.size(if (compact) 64.dp else 84.dp))
+                        Box(Modifier.size(if (compact) 64.dp else 84.dp).clip(MaterialTheme.shapes.extraLarge)
+                            .background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                            com.allient.lipi.FolioSymbol(Modifier.size(if (compact) 36.dp else 48.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
                         Column(Modifier.weight(1f)) {
-                            Text("Lipi", fontSize = if (compact) 26.sp else 30.sp, fontWeight = FontWeight.SemiBold, color = HomeInk, letterSpacing = (-.5).sp)
-                            Text(stringResource(R.string.about_tagline), Modifier.padding(top = 2.dp), fontSize = 15.sp, color = com.allient.lipi.FolioBrand.Sage)
-                            Text(stringResource(R.string.about_version, version), Modifier.padding(top = 10.dp).clip(RoundedCornerShape(style.pill)).background(style.soft).padding(horizontal = 12.dp, vertical = 4.dp).testTag("about-version")
+                            Text("Lipi", style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+                                color = MaterialTheme.colorScheme.onSurface, letterSpacing = (-.5).sp)
+                            Text(stringResource(R.string.about_tagline), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.about_version, version), Modifier.padding(top = 10.dp).clip(MaterialTheme.shapes.small)
+                                .background(MaterialTheme.colorScheme.secondaryContainer).padding(horizontal = 12.dp, vertical = 4.dp).testTag("about-version")
                                 .then(if (penButtonTest != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { penButtonTest() }) } else Modifier),
-                                fontSize = 13.sp, color = HomeInk, maxLines = 1)
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1)
                             if (compact) MadeAtAllient(Modifier.padding(top = 10.dp))
                         }
                         if (!compact) MadeAtAllient(Modifier.align(Alignment.Top).padding(top = 6.dp))
                     }
                 }
-                Column(Modifier.padding(top = 24.dp).fillMaxWidth().clip(RoundedCornerShape(style.card)).background(style.soft.copy(alpha = .5f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.about_privacy_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = HomeInk)
-                    Text(stringResource(R.string.about_privacy_body),
-                        fontSize = 14.sp, lineHeight = 21.sp, color = HomeInk)
-                    Text(stringResource(R.string.about_privacy_internet),
-                        fontSize = 13.sp, lineHeight = 19.sp, color = HomeMuted)
+                Surface(Modifier.padding(top = 24.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            LucideGlyph(Lucide.Shield, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                            Text(stringResource(R.string.about_privacy_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                        Text(stringResource(R.string.about_privacy_body), style = MaterialTheme.typography.bodyMedium, lineHeight = 21.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(R.string.about_privacy_internet), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .82f))
+                    }
                 }
-                Section(stringResource(R.string.about_links)) {
+                PreferenceGroup(stringResource(R.string.about_links)) {
                     links.forEachIndexed { index, link ->
-                        val openLabel = stringResource(R.string.home_open_item, link.title)
-                        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClickLabel = openLabel) { uriHandler.openUri(link.url) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp).testTag("about-link-${link.tag}").semantics { contentDescription = "${link.title}, ${link.subtitle}" },
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(style.item)).background(style.soft), contentAlignment = Alignment.Center) {
-                                com.allient.lipi.LucideGlyph(link.icon, Modifier.size(20.dp), style.accent)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(link.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = HomeInk)
-                                Text(link.subtitle, fontSize = 13.sp, color = HomeMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            com.allient.lipi.LucideGlyph(Lucide.ExternalLink, Modifier.size(18.dp), HomeMuted)
-                        }
-                        if (index < links.lastIndex) HorizontalDivider(Modifier.padding(start = 68.dp), color = HomeHairline)
+                        FolioListRow(title = link.title, supportingText = link.subtitle,
+                            leadingContent = { PreferenceIcon(link.icon) },
+                            onClick = { uriHandler.openUri(link.url) },
+                            modifier = Modifier.testTag("about-link-${link.tag}").semantics { contentDescription = "${link.title}, ${link.subtitle}" },
+                            trailingContent = { LucideGlyph(Lucide.ExternalLink, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) })
+                        if (index < links.lastIndex) PreferenceDivider()
                     }
                 }
-                Section(stringResource(R.string.about_libraries)) {
-                    libraries.forEachIndexed { index, (name, use) ->
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(name, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = HomeInk)
-                            Text(use, Modifier.weight(1.3f), fontSize = 13.sp, color = HomeMuted, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                // Closed by default: the credits are long on a phone, and the header opens them.
+                Column(Modifier.padding(top = 26.dp).fillMaxWidth()) {
+                    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Column {
+                            Row(Modifier.fillMaxWidth().clickable { librariesOpen = !librariesOpen }.padding(horizontal = 16.dp, vertical = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(R.string.about_libraries), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary)
+                                HomeSymbol(Symbol.ChevronDown, Modifier.size(18.dp).rotate(if (librariesOpen) 180f else 0f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (librariesOpen) {
+                                PreferenceDivider()
+                                libraries.forEachIndexed { index, (name, use) ->
+                                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                                        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(use, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (index < libraries.lastIndex) PreferenceDivider()
+                                }
+                            }
                         }
-                        if (index < libraries.lastIndex) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = HomeHairline)
                     }
                 }
-                Text(stringResource(R.string.about_footer), Modifier.padding(top = 24.dp, bottom = 8.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.about_open_allient)) { openAllient() }.testTag("about-allient").fillMaxWidth(),
-                    fontSize = 13.sp, color = HomeMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(R.string.about_footer), Modifier.padding(top = 24.dp, bottom = 8.dp).clickable(role = Role.Button, onClickLabel = openAllientLabel) { openAllient() }.testTag("about-allient").fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }

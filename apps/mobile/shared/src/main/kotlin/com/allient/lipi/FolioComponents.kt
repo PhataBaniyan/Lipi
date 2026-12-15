@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -35,6 +36,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -121,6 +123,7 @@ enum class FolioButtonVariant { Filled, Tonal, Outlined, Text }
 /**
  * A Material 3 Expressive button: its rounded shape morphs to a squarer one while pressed
  * ([ButtonDefaults.shapes]). [leadingIcon] is decorative; the [text] labels the action.
+ * [loading] swaps the icon for a small spinner while the action runs.
  */
 @Composable
 fun FolioButton(
@@ -130,9 +133,13 @@ fun FolioButton(
     variant: FolioButtonVariant = FolioButtonVariant.Filled,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    loading: Boolean = false,
 ) {
     val content: @Composable RowScope.() -> Unit = {
-        if (leadingIcon != null) {
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(ButtonDefaults.IconSize), color = LocalContentColor.current, strokeWidth = 2.dp)
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        } else if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
@@ -181,8 +188,8 @@ fun FolioChip(
 
 /**
  * One choice out of [options] as a row of connected segmented buttons (Material 3's
- * [SingleChoiceSegmentedButtonRow]). Generic over the option type; [label] names each one and
- * [tag] gives each a stable test tag.
+ * [SingleChoiceSegmentedButtonRow]). Generic over the option type; [label] names each one,
+ * [icon] optionally draws a leading glyph and [tag] gives each a stable test tag.
  */
 @Composable
 fun <T> FolioSegmentedRow(
@@ -192,6 +199,7 @@ fun <T> FolioSegmentedRow(
     label: (T) -> String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ((T) -> ImageVector)? = null,
     tag: ((T) -> String)? = null,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier) {
@@ -202,6 +210,11 @@ fun <T> FolioSegmentedRow(
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 enabled = enabled,
                 modifier = if (tag != null) Modifier.testTag(tag(option)) else Modifier,
+                icon = if (icon != null) {
+                    { Icon(icon(option), contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) }
+                } else {
+                    { SegmentedButtonDefaults.Icon(option == selected) }
+                },
                 label = { Text(label(option)) },
             )
         }
