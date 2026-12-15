@@ -2,7 +2,10 @@ package com.allient.lipi
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -70,12 +73,35 @@ fun folioDark(preferences: HomePreferences): Boolean = when (preferences.theme) 
     else -> isSystemInDarkTheme()
 }
 
+/**
+ * The shape scale for a corner style, on the Material 3 Expressive tokens: the five classic sizes plus the
+ * increased ones components use when they grow. "sharp" keeps tight corners, "soft" very round ones, and the
+ * stored default ("rounded") sits between them.
+ */
 fun folioShapes(corners: String): Shapes = when (corners) {
-    "sharp" -> Shapes(RoundedCornerShape(2.dp), RoundedCornerShape(3.dp), RoundedCornerShape(4.dp), RoundedCornerShape(6.dp), RoundedCornerShape(6.dp))
-    "soft" -> Shapes(RoundedCornerShape(12.dp), RoundedCornerShape(18.dp), RoundedCornerShape(24.dp), RoundedCornerShape(30.dp), RoundedCornerShape(34.dp))
-    else -> Shapes(RoundedCornerShape(8.dp), RoundedCornerShape(12.dp), RoundedCornerShape(16.dp), RoundedCornerShape(24.dp), RoundedCornerShape(28.dp))
+    "sharp" -> Shapes(
+        extraSmall = RoundedCornerShape(4.dp), small = RoundedCornerShape(6.dp), medium = RoundedCornerShape(8.dp),
+        large = RoundedCornerShape(12.dp), extraLarge = RoundedCornerShape(16.dp),
+        largeIncreased = RoundedCornerShape(14.dp), extraLargeIncreased = RoundedCornerShape(18.dp), extraExtraLarge = RoundedCornerShape(22.dp),
+    )
+    "soft" -> Shapes(
+        extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(18.dp), medium = RoundedCornerShape(26.dp),
+        large = RoundedCornerShape(34.dp), extraLarge = RoundedCornerShape(44.dp),
+        largeIncreased = RoundedCornerShape(38.dp), extraLargeIncreased = RoundedCornerShape(48.dp), extraExtraLarge = RoundedCornerShape(56.dp),
+    )
+    else -> Shapes(
+        extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(16.dp),
+        large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(32.dp),
+        largeIncreased = RoundedCornerShape(28.dp), extraLargeIncreased = RoundedCornerShape(36.dp), extraExtraLarge = RoundedCornerShape(44.dp),
+    )
 }
 
+/**
+ * The app theme: the brand colour scheme ([folioColorScheme]), the Geist type scale ([folioTypography]), the
+ * corner style's shapes ([folioShapes]) and Material 3's expressive motion. Colours are the brand's own;
+ * expressive changes shape, motion and component behaviour, never the palette.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FolioTheme(preferences: HomePreferences, content: @Composable () -> Unit) {
     val accent = folioAccent(preferences.accent)
@@ -83,7 +109,12 @@ fun FolioTheme(preferences: HomePreferences, content: @Composable () -> Unit) {
     // Set before the content reads it, so the first frame is already in the right theme; kept in step afterwards.
     remember(dark) { FolioColors.dark = dark }
     SideEffect { if (FolioColors.dark != dark) FolioColors.dark = dark }
-    MaterialTheme(colorScheme = folioColorScheme(accent, dark), shapes = folioShapes(preferences.corners), typography = folioTypography()) {
+    MaterialExpressiveTheme(
+        colorScheme = folioColorScheme(accent, dark),
+        motionScheme = MotionScheme.expressive(),
+        shapes = folioShapes(preferences.corners),
+        typography = folioTypography(),
+    ) {
         CompositionLocalProvider(LocalHomeStyle provides homeStyle(preferences, dark), content = content)
     }
 }

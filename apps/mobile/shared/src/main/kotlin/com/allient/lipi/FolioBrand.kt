@@ -41,18 +41,23 @@ fun folioFontFamily(): FontFamily = FontFamily(
     Font(R.font.geist_bold, FontWeight.Bold),
 )
 
+/**
+ * Geist on Material 3's type scale, with an expressive hierarchy: display and headlines bold, titles
+ * semibold, labels medium and body regular. Sizes come from the Material defaults; the family and the
+ * weights are Folio's.
+ */
 @Composable
 fun folioTypography(): Typography {
     val family = folioFontFamily()
     return remember(family) {
         val base = Typography()
-        fun TextStyle.geist() = copy(fontFamily = family)
+        fun TextStyle.geist(weight: FontWeight) = copy(fontFamily = family, fontWeight = weight)
         Typography(
-            displayLarge = base.displayLarge.geist(), displayMedium = base.displayMedium.geist(), displaySmall = base.displaySmall.geist(),
-            headlineLarge = base.headlineLarge.geist(), headlineMedium = base.headlineMedium.geist(), headlineSmall = base.headlineSmall.geist(),
-            titleLarge = base.titleLarge.geist(), titleMedium = base.titleMedium.geist(), titleSmall = base.titleSmall.geist(),
-            bodyLarge = base.bodyLarge.geist(), bodyMedium = base.bodyMedium.geist(), bodySmall = base.bodySmall.geist(),
-            labelLarge = base.labelLarge.geist(), labelMedium = base.labelMedium.geist(), labelSmall = base.labelSmall.geist(),
+            displayLarge = base.displayLarge.geist(FontWeight.Bold), displayMedium = base.displayMedium.geist(FontWeight.Bold), displaySmall = base.displaySmall.geist(FontWeight.Bold),
+            headlineLarge = base.headlineLarge.geist(FontWeight.Bold), headlineMedium = base.headlineMedium.geist(FontWeight.Bold), headlineSmall = base.headlineSmall.geist(FontWeight.Bold),
+            titleLarge = base.titleLarge.geist(FontWeight.SemiBold), titleMedium = base.titleMedium.geist(FontWeight.SemiBold), titleSmall = base.titleSmall.geist(FontWeight.SemiBold),
+            bodyLarge = base.bodyLarge.geist(FontWeight.Normal), bodyMedium = base.bodyMedium.geist(FontWeight.Normal), bodySmall = base.bodySmall.geist(FontWeight.Normal),
+            labelLarge = base.labelLarge.geist(FontWeight.Medium), labelMedium = base.labelMedium.geist(FontWeight.Medium), labelSmall = base.labelSmall.geist(FontWeight.Medium),
         )
     }
 }

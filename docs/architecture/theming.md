@@ -37,6 +37,15 @@ The theme changes only the chrome around a page. Page paper, templates, ink and 
 - Do not cache a token in a `val` at file level or in `remember` without the theme as a key: use a getter.
 - `FolioColorsTest` checks that light keeps the brand colours, that dark surfaces are dark, that text keeps its contrast (7:1 for ink, 4.5:1 for muted text) and that every token changes with the theme. Add new surface and text tokens to it.
 
+## Expressive foundation
+
+The theme is Material 3 Expressive: `FolioTheme` (`shared/.../FolioTheme.kt`) calls `MaterialExpressiveTheme` with the brand colour scheme, `MotionScheme.expressive()` (spring-based motion), the Geist type scale and the shapes of the corner style. This changes shape, motion and component behaviour; the palette stays the brand's own.
+
+- **Shapes** (`folioShapes`): the five classic Material sizes plus the increased ones, per corner style. Default/rounded: 8/12/16/24/32 dp (increased 28/36, extra-extra-large 44). Soft: 12/18/26/34/44 (38/48/56). Sharp: 4/6/8/12/16 (14/18/22).
+- **Type** (`folioTypography` in `FolioBrand.kt`): Geist with an expressive hierarchy: bold display/headlines, semibold titles, medium labels, regular body.
+- **Components** (`shared/.../FolioComponents.kt`): the shared layer every screen uses: `FolioTopAppBar` (small and large), `FolioButton` (filled, tonal, outlined, text), `FolioChip` (assist and filter), `FolioSegmentedRow`, `FolioButtonGroup`, `FolioBottomSheet`, `FolioDialog`, `FolioSearchField`, `FolioListRow`, `FolioLoading`, `FolioWavyProgress` and `FolioFabMenu`. They read only theme tokens, take a `Modifier` and keep accessibility descriptions on icon-only content.
+- **Rule:** when a screen needs one of these, it uses the `FolioComponents` wrapper, not the raw Material component, so expressive behaviour and brand styling stay in one place. New shared components go there too. Material's experimental APIs (Expressive components, top app bars, sheets, dialogs) are opted into in that file, never scattered through screens.
+
 ## System bars and launch
 
 `values-night/themes.xml` (and `values-night-v31`) give the window a dark background when the device is in dark mode, so the first frame is not cream. If the preference differs from the device, the first frame can show the device's colour for a moment before Compose draws.
