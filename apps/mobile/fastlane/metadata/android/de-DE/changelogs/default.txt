@@ -1,0 +1,4 @@
+Folio 1.0.40
+- Neues dunkles Design: Einstellungen → Darstellung → Design (Geräteeinstellung, Hell oder Dunkel), im Grün von Folio.
+- PDF-Reader: Kontrast → Seitendesign macht die Seiten dunkel.
+- Im dunklen Design beginnen neue Notizbücher auf dunklem Papier.

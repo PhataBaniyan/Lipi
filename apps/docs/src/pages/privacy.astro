@@ -1,0 +1,94 @@
+---
+import Landing from '../layouts/Landing.astro';
+import { Box, Container, Stack } from '../components/ui';
+
+const github = 'https://github.com/allient/folio';
+const updated = 'December 12, 2026';
+---
+
+<Landing title="Privacy policy · Folio" description="How Folio handles your notes, books and recordings: everything stays on your device.">
+	<Box as="section" py={{ base: 6, md: 10 }}>
+		<Container size="sm">
+			<Stack gap={3} class="policy">
+				<h1>Privacy policy</h1>
+				<p class="policy__meta">Folio: Handwritten Notes &amp; eReader · Last updated {updated}</p>
+
+				<p>Folio is a note-taking and reading app for Android. It is built to work offline. This policy explains what the app does with your information. The short version: <strong>your notes and books never leave your device. Folio collects anonymous usage statistics to improve the app, never sells data, and you can turn the statistics off.</strong></p>
+
+				<h2>What stays on your device</h2>
+				<p>Notebooks, drawings, typed text, images, attachments, voice notes, books (PDF and EPUB) and their highlights and notes are stored in the app's private storage on your device. They are not uploaded to us or to any third party. Folio has no account and no sign-in.</p>
+
+				<h2>Usage statistics (Google Analytics)</h2>
+				<p>Folio uses Google Analytics for Firebase to learn which screens and features are used, so we can improve the app. It collects:</p>
+				<ul>
+					<li>Screens opened (library, notebook, reader) and features used (for example creating a notebook, exporting, running text recognition), with simple labels such as "pdf" or "canvas".</li>
+					<li>The field you pick when Folio asks what you use it for (for example "student" or "medicine"), only as one of a fixed list of labels. It is used to see which tools people need, and you can skip it.</li>
+					<li>Technical data Google Analytics collects automatically: an app instance ID, device model, Android version, app version, language, approximate country (from the IP address, which Google does not store), session length and first-open time.</li>
+				</ul>
+				<p><strong>It never collects</strong> the content of your notes or books, titles, file names, search text, recordings or images. Folio does not use the advertising ID, does not show ads and does not use the data for advertising or personalization.</p>
+				<p><strong>Your choice:</strong> turn it off any time in <em>Preferences › Privacy › Share anonymous usage statistics</em>. In the European Economic Area, the United Kingdom and Switzerland, Folio asks first and sends nothing unless you allow it. Google processes this data as described in <a href="https://policies.google.com/privacy">Google's privacy policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from apps</a>. Analytics data is kept for 14 months.</p>
+				<h2>Crash reports (Firebase Crashlytics)</h2>
+				<p>When Folio crashes or hits a serious error, it sends a crash report through Firebase Crashlytics: the error and the code location, the kind of screen you were on (library, notebook, canvas, reader or live board) and whether Folio shared the screen with another app, app version, device model, Android version, free memory and disk space, and the same anonymous app instance ID. Crash reports never include your notes, books, titles or file names. The same switch in <em>Preferences › Privacy</em> turns crash reports off, and in the EEA, UK and Switzerland they are sent only after you allow it. Crash reports are kept for 90 days.</p>
+				<p>Apart from these statistics, crash reports, live boards, the update check and the font downloads below, Folio works fully offline. It has no advertising and no account. Text recognition (OCR), handwriting to text and the detection of the converted text's language run on the device; the first time you convert handwriting in a language, Folio downloads that language model from Google.</p>
+
+				<h2>Permissions</h2>
+				<ul>
+					<li><strong>Microphone</strong> (optional): used only when you record a voice note. The recording is saved inside the notebook on your device. You can deny this permission and use the rest of the app.</li>
+				</ul>
+
+				<h2>Files you choose</h2>
+				<p>When you open a book, import a backup, export a PDF or PNG, share a page, or pick a folder for smart backups, Folio reads or writes only the files and folders you select through Android's system file picker. Backups go only to the folder you choose. Anything you share with another app is then handled by that app's own policy.</p>
+
+				<h2>Live boards</h2>
+				<p>Live boards run <a href="https://excalidraw.com">Excalidraw</a> inside Folio, so opening a board loads excalidraw.com. Your boards are saved on your device. If you start or join a live session, the drawing is sent through Excalidraw's servers so others in the session can see it; it is end-to-end encrypted, and the link you share is the key. See <a href="https://plus.excalidraw.com/privacy">Excalidraw's privacy policy</a>. Notebooks and books are never part of a live board.</p>
+
+				<h2>Fonts for imported documents</h2>
+				<p>When you import a Word or PowerPoint file written in a language whose letters Folio's built-in fonts don't have (for example Hindi, Bengali, Tamil or Thai), Folio first uses the fonts already on your phone. If the phone lacks one, Folio asks you first; only if you choose Download does it ask Google Play services for the free Noto font for that writing system from Google Fonts. Google receives only the font's name, never the document, its text or its file name. Play services keeps the font on the phone for later imports. If you choose Import without, or have no connection, the document is imported with the fonts available. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+
+				<h2>App updates</h2>
+				<p>Folio asks Google Play whether a newer version is available so it can offer an update. This check goes through the Google Play Store app on your device and does not send any of your content. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+
+				<h2>This website</h2>
+				<p>This website uses Cloudflare Web Analytics to count visits. It sets no cookies and doesn't track you across sites. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+				<h2>Android backup</h2>
+				<p>Android's automatic cloud backup is turned off for Folio, so your notes are not copied to Google Drive by the system.</p>
+
+				<h2>Deleting your data</h2>
+				<p>Delete notebooks and books in the app (they go to Trash and are removed after the period you choose), or clear everything by uninstalling Folio or using <em>Settings › Apps › Folio › Storage › Clear storage</em>. To stop usage statistics, turn them off in Preferences. To ask for statistics already collected to be deleted, contact us with the date you installed Folio; they are anonymous and not linked to your name.</p>
+
+				<h2>Children</h2>
+				<p>Folio does not knowingly collect information from anyone, including children under 13.</p>
+
+				<h2>Changes</h2>
+				<p>If this policy changes, the new version will be published on this page with a new date.</p>
+
+				<h2>Contact</h2>
+				<p>Questions: open an issue at <a href={`${github}/issues`}>github.com/allient/folio/issues</a>.</p>
+			</Stack>
+		</Container>
+	</Box>
+</Landing>
+
+<style>
+	.policy h1 {
+		font-size: var(--text-4xl);
+		letter-spacing: -0.03em;
+	}
+	.policy h2 {
+		font-size: var(--text-xl);
+		margin-top: 1rem;
+	}
+	.policy p,
+	.policy li {
+		line-height: 1.6;
+	}
+	.policy ul {
+		padding-left: 1.2rem;
+		margin: 0;
+	}
+	.policy__meta {
+		color: var(--folio-muted);
+		font-size: var(--text-sm);
+	}
+</style>

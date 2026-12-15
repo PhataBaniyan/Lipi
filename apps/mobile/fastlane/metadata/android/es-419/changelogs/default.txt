@@ -1,0 +1,4 @@
+Folio 1.0.40
+- Nuevo tema oscuro: Preferencias → Apariencia → Tema (Ajuste del dispositivo, Claro u Oscuro), en el verde de Folio.
+- Lector de PDF: Contraste → Tema de la página oscurece las páginas.
+- En el tema oscuro, los cuadernos nuevos empiezan con papel oscuro.

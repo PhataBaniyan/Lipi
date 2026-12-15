@@ -1,0 +1,4 @@
+Folio 1.0.40
+- New dark theme: Preferences → Appearance → Theme (Device setting, Light or Dark), in Folio's own green.
+- PDF reader: Contrast → Page theme turns the pages dark.
+- In the dark theme, new notebooks start on dark paper.

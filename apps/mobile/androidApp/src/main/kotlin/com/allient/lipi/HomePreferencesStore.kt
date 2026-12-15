@@ -1,0 +1,53 @@
+package com.allient.lipi
+
+import android.content.Context
+import com.allient.lipi.home.AccentPresets
+import com.allient.lipi.home.CornerStyles
+import com.allient.lipi.home.HomePreferences
+import com.allient.lipi.home.HomeSort
+import com.allient.lipi.home.ThemeModes
+
+/** App-private preferences `home-preferences`. Unknown stored values fall back to the defaults. */
+internal class HomePreferencesStore(private val context: Context) {
+    private val preferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+
+    fun read(): HomePreferences {
+        val defaults = HomePreferences()
+        return HomePreferences(
+            accent = preferences.getString(ACCENT, null)?.takeIf { id -> AccentPresets.any { it.id == id } } ?: defaults.accent,
+            corners = preferences.getString(CORNERS, null)?.takeIf { id -> CornerStyles.any { it.first == id } } ?: defaults.corners,
+            viewMode = preferences.getString(VIEW, null)?.takeIf { it in setOf("grid", "list") } ?: defaults.viewMode,
+            sort = preferences.getString(SORT, null)?.takeIf { id -> HomeSort.all.any { it.first == id } } ?: defaults.sort,
+            startFullscreen = preferences.getBoolean(FULLSCREEN, defaults.startFullscreen),
+            searchHandwriting = preferences.getBoolean(INK_SEARCH, defaults.searchHandwriting),
+            trashRetentionDays = preferences.getInt(RETENTION, defaults.trashRetentionDays).takeIf { it in setOf(0, 7, 30) } ?: defaults.trashRetentionDays,
+            // The language lives with the platform (AppLocales), so Android 13's per-app setting and this one stay the same.
+            language = AppLocales.choice(context),
+            profession = Professions.stored(preferences.getString(PROFESSION, null)),
+            theme = preferences.getString(THEME, null)?.takeIf { it in ThemeModes } ?: defaults.theme,
+        )
+    }
+
+    fun write(value: HomePreferences) {
+        preferences.edit().putString(ACCENT, value.accent).putString(CORNERS, value.corners).putString(VIEW, value.viewMode)
+            .putString(SORT, value.sort).putBoolean(FULLSCREEN, value.startFullscreen).putBoolean(INK_SEARCH, value.searchHandwriting).putInt(RETENTION, value.trashRetentionDays)
+            .putString(PROFESSION, value.profession).putString(THEME, value.theme).apply()
+    }
+
+    companion object {
+        const val NAME = "home-preferences"
+        const val ACCENT = "accent"
+        const val CORNERS = "corners"
+        const val VIEW = "view_mode"
+        const val SORT = "sort"
+        const val FULLSCREEN = "start_fullscreen"
+        private const val INK_SEARCH = "search-handwriting"
+        const val RETENTION = "trash_retention_days"
+        const val PROFESSION = "profession"
+        const val THEME = "theme"
+
+        /** What the person uses Folio for, for the editor's stamps and symbols. */
+        fun profession(context: Context): String =
+            Professions.stored(context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getString(PROFESSION, null))
+    }
+}
