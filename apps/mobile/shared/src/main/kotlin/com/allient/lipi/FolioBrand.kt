@@ -60,11 +60,11 @@ fun folioTypography(): Typography {
 /** The «F.» symbol alone. Its box is 325:364. */
 @Composable
 fun FolioSymbol(modifier: Modifier = Modifier, color: Color = FolioBrand.Sage) =
-    Image(painterResource(R.drawable.folio_symbol), "Folio", modifier, colorFilter = ColorFilter.tint(color))
+    Image(painterResource(R.drawable.folio_symbol), "Lipi", modifier, colorFilter = ColorFilter.tint(color))
 
 /** Primary app icon: sage F on cream paper with the folded corner. Use 64 dp or larger so the fold reads. */
 @Composable
-fun FolioIcon(modifier: Modifier = Modifier) = Image(painterResource(R.drawable.folio_icon_primary), "Folio", modifier)
+fun FolioIcon(modifier: Modifier = Modifier) = Image(painterResource(R.drawable.folio_icon_primary), "Lipi", modifier)
 
 /** Allient wordmark (the company that maintains Folio), as shown in About. */
 @Composable

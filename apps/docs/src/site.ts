@@ -1,14 +1,14 @@
 // Facts about the site that several pages, endpoints and the agent files must agree on.
 export const SITE = 'https://folio.allient.io';
-export const GITHUB = 'https://github.com/allient/folio';
+export const GITHUB = 'https://github.com/PhataBaniyan/Lipi';
 export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.allient.lipi';
-export const NAME = 'Folio';
+export const NAME = 'Lipi';
 export const TAGLINE = 'Handwritten notes, PDF annotation and an eReader for Android tablets';
 export const DESCRIPTION =
-	'Folio is a free, open source note-taking app for Android tablets and pens: handwriting with pressure-sensitive brushes, an infinite canvas, PDF and EPUB annotation, handwriting to text and live whiteboards. Offline, no account, your notes stay on your device.';
+	'Lipi is a free, open source note-taking app for Android tablets and pens: handwriting with pressure-sensitive brushes, an infinite canvas, PDF and EPUB annotation, handwriting to text and live whiteboards. Offline, no account, your notes stay on your device.';
 export const OG_IMAGE = `${SITE}/og.png`;
 
-// Searches people type when they look for an app like Folio. Used in page copy, the FAQ and meta tags.
+// Searches people type when they look for an app like Lipi. Used in page copy, the FAQ and meta tags.
 export const KEYWORDS = [
 	'handwriting notes app for Android',
 	'note taking app for Android tablet',
@@ -27,44 +27,44 @@ export const KEYWORDS = [
 // Answers for the landing page FAQ and its FAQPage structured data (Google and AI assistants read both).
 export const FAQ = [
 	{
-		q: 'What is Folio?',
-		a: 'Folio is a free, open source note-taking app for Android tablets and pens. You write by hand with pressure-sensitive brushes, sketch on an infinite canvas, and read and annotate PDFs and EPUBs, all in one library.',
+		q: 'What is Lipi?',
+		a: 'Lipi is a free, open source note-taking app for Android tablets and pens. You write by hand with pressure-sensitive brushes, sketch on an infinite canvas, and read and annotate PDFs and EPUBs, all in one library.',
 	},
 	{
-		q: 'Does Folio work on Android tablets with a stylus?',
-		a: 'Yes. Folio is made for Android tablets and pen displays, with pressure, tilt and a pressure threshold that ignores a worn pen tip. It also works on Android phones.',
+		q: 'Does Lipi work on Android tablets with a stylus?',
+		a: 'Yes. Lipi is made for Android tablets and pen displays, with pressure, tilt and a pressure threshold that ignores a worn pen tip. It also works on Android phones.',
 	},
 	{
-		q: 'Can I annotate PDFs in Folio?',
+		q: 'Can I annotate PDFs in Lipi?',
 		a: 'Yes. Open a PDF or EPUB, then highlight, underline, write in the margins and add bookmarks. Search works on the text, scanned pages are read with on-device text recognition (OCR), and you can export the annotated PDF.',
 	},
 	{
-		q: 'Can Folio convert handwriting to text?',
+		q: 'Can Lipi convert handwriting to text?',
 		a: 'Yes. Select your handwriting with the lasso and choose Convert to text. Recognition runs on the device, supports more than 300 languages, can detect the language of your text and offers handwritten-style fonts. You can also write with the pen straight into text fields on Android 14 and later.',
 	},
 	{
-		q: 'Which languages is Folio available in?',
-		a: 'English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Folio follows your device language and uses English otherwise; you can also pick a language in Preferences → Language.',
+		q: 'Which languages is Lipi available in?',
+		a: 'English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Lipi follows your device language and uses English otherwise; you can also pick a language in Preferences → Language.',
 	},
 	{
-		q: 'Is Folio free? Does it need an account?',
-		a: 'Folio is free and open source under the Apache 2.0 license. There is no account, no subscription and no ads.',
+		q: 'Is Lipi free? Does it need an account?',
+		a: 'Lipi is free and open source under the Apache 2.0 license. There is no account, no subscription and no ads.',
 	},
 	{
 		q: 'Where are my notes stored?',
-		a: 'On your device. Folio works offline and has no cloud. Smart backups go to a folder you choose, and notebooks export as PDF, PNG or editable .folio files with a documented format.',
+		a: 'On your device. Lipi works offline and has no cloud. Smart backups go to a folder you choose, and notebooks export as PDF, PNG or editable .folio files with a documented format.',
 	},
 	{
-		q: 'Can I use Folio as a whiteboard in a video call?',
-		a: 'Yes. Live boards are whiteboards built on Excalidraw. Write with your pen using Folio’s pressure settings, start a live session and share the link; people in your call watch and draw from any browser.',
+		q: 'Can I use Lipi as a whiteboard in a video call?',
+		a: 'Yes. Live boards are whiteboards built on Excalidraw. Write with your pen using Lipi’s pressure settings, start a live session and share the link; people in your call watch and draw from any browser.',
 	},
 	{
-		q: 'Is Folio on Google Play?',
-		a: 'Yes. Folio is free on Google Play for Android phones and tablets. You can also read the source code and build it yourself from GitHub.',
+		q: 'Is Lipi on Google Play?',
+		a: 'Yes. Lipi is free on Google Play for Android phones and tablets. You can also read the source code and build it yourself from GitHub.',
 	},
 ];
 
-// Crawlers named in robots.txt. Folio's site is public marketing and developer docs, so all of them are welcome.
+// Crawlers named in robots.txt. Lipi's site is public marketing and developer docs, so all of them are welcome.
 export const AI_SEARCH_BOTS = ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'ChatGPT-User', 'Claude-User', 'Perplexity-User'];
 export const AI_TRAINING_BOTS = ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Amazonbot', 'Bytespider', 'meta-externalagent'];
 // search: search results; ai-input: grounding AI answers; ai-train: model training (https://contentsignals.org).

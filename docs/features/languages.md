@@ -1,9 +1,9 @@
 ---
 title: Languages
-description: Which languages Folio is translated into, how it picks one, the language picker, and how to add a new language.
+description: Which languages Lipi is translated into, how it picks one, the language picker, and how to add a new language.
 ---
 
-Folio is translated into seven languages. It follows the device language, falls back to English, and can be set to a fixed language in **Preferences → Language**.
+Lipi is translated into seven languages. It follows the device language, falls back to English, and can be set to a fixed language in **Preferences → Language**.
 
 | Language | Picker | Resource folder |
 |---|---|---|
@@ -15,11 +15,11 @@ Folio is translated into seven languages. It follows the device language, falls 
 | Hindi | 🇮🇳 हिन्दी | `values-hi` |
 | Simplified Chinese | 🇨🇳 简体中文 | `values-zh` |
 
-## How Folio picks the language
+## How Lipi picks the language
 
-- **Device language (default).** Folio uses the first of the device's preferred languages that it is translated into; if there is none, English (`AppLanguages.resolve`, shared code). A device set to French (Canada) gets French; Italian gets English. Every Chinese locale, Traditional included, gets Simplified Chinese.
+- **Device language (default).** Lipi uses the first of the device's preferred languages that it is translated into; if there is none, English (`AppLanguages.resolve`, shared code). A device set to French (Canada) gets French; Italian gets English. Every Chinese locale, Traditional included, gets Simplified Chinese.
 - **A fixed language.** Preferences → Language lists "Device language" (phone icon) and each language in its own name with a flag. The flag is decoration only: screen readers read the name.
-- **The choice:** Android's per-app language (`LocaleManager`), the same setting as Settings → Apps → Folio → Language. Changing either changes both. Folio requires Android 13 or later, so there is no older preference.
+- **The choice:** Android's per-app language (`LocaleManager`), the same setting as Settings → Apps → Lipi → Language. Changing either changes both. Lipi requires Android 13 or later, so there is no older preference.
 
 Dates, numbers and plurals follow the chosen language. Notebook titles, typed text, OCR results and anything else you wrote are never translated.
 
@@ -33,7 +33,7 @@ Rules the translations follow:
 - Placeholders (`%1$s`, `%2$d`) instead of joining translated pieces; counts use `<plurals>` with the quantities each language needs (French, Spanish and Portuguese `one`/`many`/`other`, German and Hindi `one`/`other`, Chinese `other`).
 - Stored values (preference values, brush names, toolbox tool ids, layer names, template and accent ids) stay English and get a translated label when shown, so changing language never changes saved data.
 - Test tags stay English: components that build their tag from a label take a separate English `tag`.
-- Brand and file-format names stay as they are (Folio, PDF, EPUB, OCR, Excalidraw, Google Play).
+- Brand and file-format names stay as they are (Lipi, PDF, EPUB, OCR, Excalidraw, Google Play).
 
 Play installs carry every language (`bundle.language.enableSplit = false` in `androidApp/build.gradle.kts`), so a language picked in Preferences always has its text.
 

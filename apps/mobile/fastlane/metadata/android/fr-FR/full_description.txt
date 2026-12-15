@@ -1,4 +1,4 @@
-Folio est un carnet calme et concentré pour votre stylet. Écrivez à la main, dessinez sur un canevas infini et lisez des PDF et des EPUB stylet en main. Vos notes et vos livres restent sur votre appareil : pas de compte, pas de publicité, et tout fonctionne hors ligne.
+Lipi est un carnet calme et concentré pour votre stylet. Écrivez à la main, dessinez sur un canevas infini et lisez des PDF et des EPUB stylet en main. Vos notes et vos livres restent sur votre appareil : pas de compte, pas de publicité, et tout fonctionne hors ligne.
 
 <b>Une encre qui se comporte comme de l'encre</b>
 • Douze pinceaux : stylo bille, feutre fin, stylo gel, marqueur, stylo plume, stylo pinceau, calligraphie, surligneur, crayons 2H à 6B, craie, aérosol et pinceau à poils
@@ -30,6 +30,6 @@ Folio est un carnet calme et concentré pour votre stylet. Écrivez à la main, 
 • Anglais, espagnol, portugais, français, allemand, hindi et chinois
 
 <b>Confidentiel par conception</b>
-Folio fonctionne entièrement hors ligne. Vos notes et vos livres ne quittent jamais votre appareil, sauf si vous les exportez ou les partagez vous-même. Folio envoie des statistiques d'utilisation anonymes (écrans et fonctions utilisés) pour améliorer l'appli ; vous pouvez les désactiver dans Préférences. Le micro n'est utilisé que lorsque vous enregistrez une note vocale.
+Lipi fonctionne entièrement hors ligne. Vos notes et vos livres ne quittent jamais votre appareil, sauf si vous les exportez ou les partagez vous-même. Lipi envoie des statistiques d'utilisation anonymes (écrans et fonctions utilisés) pour améliorer l'appli ; vous pouvez les désactiver dans Préférences. Le micro n'est utilisé que lorsque vous enregistrez une note vocale.
 
 Conçu pour les tablettes Android et les écrans à stylet, et fonctionne aussi sur téléphone.

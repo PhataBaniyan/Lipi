@@ -1,9 +1,9 @@
 ---
 title: "Theming and colours"
-description: "How Folio's light and dark themes work, where every interface colour is defined, and the rules for using them."
+description: "How Lipi's light and dark themes work, where every interface colour is defined, and the rules for using them."
 ---
 
-Folio has a Theme preference (Preferences → Appearance): **Device setting** (default), **Light** and **Dark**. It applies to the whole app at once: library, sheets, dialogs, the notebook editor chrome, the reader and live boards.
+Lipi has a Theme preference (Preferences → Appearance): **Device setting** (default), **Light** and **Dark**. It applies to the whole app at once: library, sheets, dialogs, the notebook editor chrome, the reader and live boards.
 
 ## One palette
 
@@ -48,5 +48,5 @@ The reader's own Light, Sepia and Dark settings still style the book's pages. It
 ## Reader pages and new notebooks
 
 - **PDF page theme** (reader → Contrast → Page theme, `pdfNight` in `reader-preferences`: `auto`, `off`, `on`): `auto` follows the app theme. Dark pages draw the page through a colour matrix that inverts lightness and turns the hue back (`NIGHT_PAGES` in `ReaderImageAdjustments.kt`), so text is light and colours keep their hue. Display only: the PDF, exports and marks are untouched. The EPUB reader keeps its own Light, Sepia and Dark themes.
-- **New notebooks in the dark theme** start on Folio's ink-green paper (`#1E2B28`, a custom page colour, so no format change) when no other colour was chosen before. Templates already derive their lines from the paper (`PagePaper.ruleColour`), so they have a dark look on it. Notebooks and canvases are not inverted: the live ink layer cannot be filtered without losing low latency.
+- **New notebooks in the dark theme** start on Lipi's ink-green paper (`#1E2B28`, a custom page colour, so no format change) when no other colour was chosen before. Templates already derive their lines from the paper (`PagePaper.ruleColour`), so they have a dark look on it. Notebooks and canvases are not inverted: the live ink layer cannot be filtered without losing low latency.
 - **Theme select** (Preferences → Appearance): each option has an icon (phone for Device setting, sun, moon). There is no separate quick toggle button in the library or the Preferences header.

@@ -1,5 +1,5 @@
 {
-  "name": "@folio/docs",
+  "name": "@lipi/docs",
   "private": true,
   "type": "module",
   "scripts": {

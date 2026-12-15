@@ -1,5 +1,5 @@
 ---
-title: "Folio portable format"
+title: "Lipi portable format"
 description: "The open .folio notebook format: a ZIP archive with Zstandard-compressed JSON, its schemas, assets and legacy .knotes support."
 ---
 
@@ -24,9 +24,9 @@ The app can import either a single-notebook archive or a full-library archive. I
 
 ## Size limits
 
-Folio writes and reads notebook JSON one page at a time, and `library.json` one reader book or annotation at a time. An archive may hold up to 2 GiB of uncompressed JSON and assets; one page up to 128 MiB; a notebook's fields without its pages, and `library.json` without its reader annotations, up to 32 MiB each; one reader annotation up to 16 Mi characters and one reader book's own fields up to 4 Mi; each asset up to 128 MiB; and 20,000 entries. Reader annotations count only towards the 2 GiB total.
+Lipi writes and reads notebook JSON one page at a time, and `library.json` one reader book or annotation at a time. An archive may hold up to 2 GiB of uncompressed JSON and assets; one page up to 128 MiB; a notebook's fields without its pages, and `library.json` without its reader annotations, up to 32 MiB each; one reader annotation up to 16 Mi characters and one reader book's own fields up to 4 Mi; each asset up to 128 MiB; and 20,000 entries. Reader annotations count only towards the 2 GiB total.
 
-The layout is the same as before. Folio 1.0.24 and earlier refuse archives whose notebook JSON and `library.json` together exceed 32 MiB, so those restore only on 1.0.25 or later.
+The layout is the same as before. Lipi 1.0.24 and earlier refuse archives whose notebook JSON and `library.json` together exceed 32 MiB, so those restore only on 1.0.25 or later.
 
 ## Object transforms and stacking order
 
@@ -36,19 +36,19 @@ Images, text boxes and blocks (tables, sticky notes) may carry `rotation` (degre
 
 A notebook imported from a landscape document has wide pages: `pageAspect` (page height / width, 0.25–1) gives every page that shape, and stroke, text and image coordinates are fractions of it as usual. It is written only for such notebooks; a reader that doesn't know it shows the pages in its normal portrait shape, stretching their content.
 
-A page may have a colour: `paperColor`, `beige`, `dark` or a custom `#RRGGBB` (six hex digits, any case, written upper case), written only when set (absent means white). Any other value reads as white. A reader that doesn't know a value, including older Folio, shows the page white and drops the field when it saves the note.
+A page may have a colour: `paperColor`, `beige`, `dark` or a custom `#RRGGBB` (six hex digits, any case, written upper case), written only when set (absent means white). Any other value reads as white. A reader that doesn't know a value, including older Lipi, shows the page white and drops the field when it saves the note.
 
 A text box names a built-in `font` (`Sans`, `Serif` or `Mono`) and may also carry `fonts`: a list of `{"path": "assets/…"}` font files (`.ttf`/`.otf`), primary face first, then fallbacks for characters it lacks. Word and PowerPoint imports use it so text keeps the document's fonts and line breaks. The files travel in the archive like images and are remapped on import. On the device they live in the app's media folder, shared between notebooks. A file that is missing when a notebook is read is dropped, and the text draws with `font`; older readers ignore `fonts` and do the same.
 
 ## Legacy `.knotes` archives
 
-Before the rename, archives were written as `.knotes` with the format ID `application/vnd.knotes.archive+zip` and schema IDs `urn:knotes:schema:…`. The content is identical. Folio imports them through the same path (`FolioFormat.archiveFormats` accepts both IDs), and the smart backup folder still lists and prunes `Knotes-Backup-*.knotes` files. Their schemas are kept in `apps/docs/public/schemas/legacy/`.
+Before the rename, archives were written as `.knotes` with the format ID `application/vnd.knotes.archive+zip` and schema IDs `urn:knotes:schema:…`. The content is identical. Lipi imports them through the same path (`FolioFormat.archiveFormats` accepts both IDs), and the smart backup folder still lists and prunes `Knotes-Backup-*.knotes` files. Their schemas are kept in `apps/docs/public/schemas/legacy/`.
 
 ## Vector shapes and erasing
 
 The existing notebook v2 `engine`, `filled` and `points` properties also represent drawing-tool output. `shape-v1` uses a constant-width vector outline, optionally filled. For 3D solids (cube, cuboid, pyramid, prism, cone, cylinder, frustum, sphere, hemisphere) each point's `pressure` is a code for the segment that reaches it: `1` visible edge, `0.5` hidden edge drawn dashed, `0` pen lift, `0.25` a silhouette point that only shapes the fill. Other shapes keep `1` everywhere. `fill-cut-v1` represents the remaining solid area after vector subtraction: closed contours retain their winding and are connected with zero-area bridges. It is rendered as fill only, keeping erased holes visible in the editor, thumbnails, PNG and PDF. These identifiers add rendering semantics to the existing extensible engine field; no SQLite migration or additional JSON property is needed.
 
-Current Folio preserves those vectors through backup/import and selection transformations. Older builds may not reproduce the appearance of new engine identifiers exactly. PDF and PNG are the interoperable visual exports for other applications; `.folio` preserves editable Folio data.
+Current Lipi preserves those vectors through backup/import and selection transformations. Older builds may not reproduce the appearance of new engine identifiers exactly. PDF and PNG are the interoperable visual exports for other applications; `.folio` preserves editable Lipi data.
 
 ## Security TODO
 

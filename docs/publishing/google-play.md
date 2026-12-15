@@ -1,9 +1,9 @@
 ---
 title: Publish on Google Play
-description: Step-by-step guide to publishing Folio on Google Play, from the first upload to routine releases.
+description: Step-by-step guide to publishing Lipi on Google Play, from the first upload to routine releases.
 ---
 
-This guide takes Folio from the repository to Google Play. Copy-ready listing text and every form answer are in [Play Console answers](play-console-answers.md). Part 1 is done once. Part 2 is the routine for every new version.
+This guide takes Lipi from the repository to Google Play. Copy-ready listing text and every form answer are in [Play Console answers](play-console-answers.md). Part 1 is done once. Part 2 is the routine for every new version.
 
 Every step runs on your own computer. GitHub Actions only deploys the website.
 
@@ -12,7 +12,7 @@ Every step runs on your own computer. GitHub Actions only deploys the website.
 | Item | Location |
 |---|---|
 | Application ID | `com.allient.lipi` |
-| Store title (25 of 30 characters) | `Folio: Notes & PDF Reader` |
+| Store title (25 of 30 characters) | `Lipi: Notes & PDF Reader` |
 | Short and full description, English and Spanish (Latin America) | `apps/mobile/fastlane/metadata/android/en-US/` and `es-419/` |
 | App icon, 512×512 | `…/en-US/images/icon.png` |
 | Feature graphic, 1024×500 | `…/en-US/images/featureGraphic.png` |
@@ -65,10 +65,10 @@ The command must finish and print the path of a signed `androidApp-release.aab`.
 
 ### Step 2b: Connect Google Analytics (Firebase)
 
-Folio sends anonymous usage statistics through Google Analytics for Firebase (`AppAnalytics.kt`). Until the config file exists, analytics stays inactive and builds still work.
+Lipi sends anonymous usage statistics through Google Analytics for Firebase (`AppAnalytics.kt`). Until the config file exists, analytics stays inactive and builds still work.
 
-1. Open the [Firebase console](https://console.firebase.google.com) → **Add project** → name it `Folio`. When asked, **enable Google Analytics** and pick or create a Google Analytics account.
-2. In the project, choose **Add app → Android**. Package name: `com.allient.lipi`. App nickname: `Folio`. You can skip the SHA-1.
+1. Open the [Firebase console](https://console.firebase.google.com) → **Add project** → name it `Lipi`. When asked, **enable Google Analytics** and pick or create a Google Analytics account.
+2. In the project, choose **Add app → Android**. Package name: `com.allient.lipi`. App nickname: `Lipi`. You can skip the SHA-1.
 3. Download `google-services.json` and save it as `apps/mobile/androidApp/google-services.json`. It's git-ignored: it isn't a secret, but forks of this open-source repository must not send data to your project. Keep a copy in your password manager.
 4. In Google Analytics (Admin → Data collection and modification → **Data retention**), set event data retention to **14 months**, as the privacy policy says. Leave **Google signals off**.
 5. In Firebase → **Crashlytics**, click **Enable**. Release builds upload their R8 mapping file automatically, so stack traces are readable.
@@ -89,14 +89,14 @@ The Play listing needs a public privacy policy URL.
 
 In [Play Console](https://play.google.com/console), choose **Create app**:
 
-- App name: `Folio: Notes & PDF Reader`
+- App name: `Lipi: Notes & PDF Reader`
 - Default language: English (United States), `en-US`
 - App or game: **App**. Free or paid: **Free**
 - Accept the declarations.
 
 ### Step 5: Complete the setup forms
 
-Under **Dashboard → Set up your app**, Play Console lists the required forms. Folio's answers:
+Under **Dashboard → Set up your app**, Play Console lists the required forms. Lipi's answers:
 
 | Form | Answer |
 |---|---|
@@ -104,7 +104,7 @@ Under **Dashboard → Set up your app**, Play Console lists the required forms. 
 | App access | All functionality is available without special access |
 | Ads | No, the app doesn't contain ads |
 | Content rating | Fill in the IARC questionnaire. Category: *Utility, Productivity, Communication, or Other*. Answer **No** to violence, sexual content, profanity, drugs, gambling, user-to-user interaction and location sharing. Expected rating: Everyone / PEGI 3 |
-| Target audience | 13 and over. Choosing under 13 brings Families policy requirements Folio doesn't need |
+| Target audience | 13 and over. Choosing under 13 brings Families policy requirements Lipi doesn't need |
 | News app | No |
 | Data safety | See [Data safety answers](#data-safety-answers) below |
 | Government app | No |
@@ -131,9 +131,9 @@ Data types. Declare **only** these, all *Collected*, **not Shared**, *Processed 
 | App info and performance | **Crash logs** (Crashlytics) and **Diagnostics** (app version, device model, OS version) |
 | Device or other IDs | **Device or other IDs** (the Firebase app instance ID) |
 
-Don't declare personal info, location, files and docs, audio, photos or messages. Folio's notes, books, recordings and files stay on the device and aren't collected.
+Don't declare personal info, location, files and docs, audio, photos or messages. Lipi's notes, books, recordings and files stay on the device and aren't collected.
 
-Also answer the **Advertising ID** question (App content → Advertising ID): **No**, Folio doesn't use the advertising ID (the permission is removed in the manifest).
+Also answer the **Advertising ID** question (App content → Advertising ID): **No**, Lipi doesn't use the advertising ID (the permission is removed in the manifest).
 
 ### Step 6: Store listing
 
@@ -146,7 +146,7 @@ Go to **Grow users → Store presence → Main store listing**. Either:
 
 1. In [Google Cloud Console](https://console.cloud.google.com), create a project (or reuse one) and enable the **Google Play Android Developer API**.
 2. Go to **IAM & Admin → Service accounts → Create service account**, then **Keys → Add key → JSON**. Save the file as `apps/mobile/play-service-account.json` (git-ignored), or keep it elsewhere and set `PLAY_JSON_KEY=/path/to/key.json`.
-3. In Play Console → **Users and permissions → Invite new users**, enter the service account's email. For the Folio app, grant: *View app information*, *Release to testing tracks*, *Release to production*, *Manage store presence*.
+3. In Play Console → **Users and permissions → Invite new users**, enter the service account's email. For the Lipi app, grant: *View app information*, *Release to testing tracks*, *Release to production*, *Manage store presence*.
 4. Test it:
 
    ```bash
@@ -165,7 +165,7 @@ Google's API can't upload to an app that has never had a build, so the first one
 5. Release name: `1.0.0`. Release notes: copy from `changelogs/default.txt`.
 6. **Testers** tab: create an email list with your own account and share the opt-in link.
 7. **Save → Review release → Start rollout to Internal testing**.
-8. Install Folio from the opt-in link on a phone and a tablet and check the main flows: library, writing, PDF (search, highlight, OCR), EPUB, export, backup.
+8. Install Lipi from the opt-in link on a phone and a tablet and check the main flows: library, writing, PDF (search, highlight, OCR), EPUB, export, backup.
 
 ### Step 9: Closed testing (new personal accounts only)
 
@@ -237,24 +237,24 @@ The APK is left at `apps/mobile/androidApp/build/outputs/apk/release/androidApp-
 1. **Environment.** Settings → Environments → New environment `production`. Add yourself as **Required reviewer**, and under *Deployment branches and tags* choose *Selected branches and tags* and add the tag rule `v*`. Or with the CLI (replace `<your-user-id>` with your numeric GitHub user id, `gh api user --jq .id`):
 
    ```bash
-   gh api -X PUT repos/allient/folio/environments/production \
+   gh api -X PUT repos/PhataBaniyan/Lipi/environments/production \
      --input - <<'JSON'
    {"reviewers":[{"type":"User","id":<your-user-id>}],
     "deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
    JSON
-   gh api -X POST repos/allient/folio/environments/production/deployment-branch-policies \
+   gh api -X POST repos/PhataBaniyan/Lipi/environments/production/deployment-branch-policies \
      -f name='v*' -f type=tag
    ```
 
 2. **Secrets, stored in the `production` environment only** (not repository secrets). Run these yourself in your terminal; the passwords are asked at a prompt, so they never appear in the command line or the shell history:
 
    ```bash
-   base64 < apps/mobile/folio-upload.jks | gh secret set FOLIO_UPLOAD_KEYSTORE_BASE64 --env production --repo allient/folio
-   gh secret set FOLIO_UPLOAD_KEYSTORE_PASSWORD --env production --repo allient/folio
-   gh secret set FOLIO_UPLOAD_KEY_ALIAS --env production --repo allient/folio
-   gh secret set FOLIO_UPLOAD_KEY_PASSWORD --env production --repo allient/folio
-   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env production --repo allient/folio < play-service-account.json
-   gh secret set GOOGLE_SERVICES_JSON --env production --repo allient/folio < apps/mobile/androidApp/google-services.json
+   base64 < apps/mobile/folio-upload.jks | gh secret set FOLIO_UPLOAD_KEYSTORE_BASE64 --env production --repo PhataBaniyan/Lipi
+   gh secret set FOLIO_UPLOAD_KEYSTORE_PASSWORD --env production --repo PhataBaniyan/Lipi
+   gh secret set FOLIO_UPLOAD_KEY_ALIAS --env production --repo PhataBaniyan/Lipi
+   gh secret set FOLIO_UPLOAD_KEY_PASSWORD --env production --repo PhataBaniyan/Lipi
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON --env production --repo PhataBaniyan/Lipi < play-service-account.json
+   gh secret set GOOGLE_SERVICES_JSON --env production --repo PhataBaniyan/Lipi < apps/mobile/androidApp/google-services.json
    ```
 
    `google-services.json` is git-ignored, so without that last secret a CI release would ship with Analytics and Crashlytics inactive (and no Crashlytics mapping upload). The workflow refuses to build a release without it.
@@ -268,7 +268,7 @@ The APK is left at `apps/mobile/androidApp/build/outputs/apk/release/androidApp-
 2. Tag and push:
 
    ```bash
-   git tag -a vX.Y.Z -m "Folio X.Y.Z" && git push origin vX.Y.Z
+   git tag -a vX.Y.Z -m "Lipi X.Y.Z" && git push origin vX.Y.Z
    ```
 
 3. Open the run in the **Actions** tab and approve the `production` deployment. When it ends, the build is in Internal testing; test it and run `just play-promote`.
@@ -285,10 +285,10 @@ The workflow has not been run on GitHub: the environment approval, the secret ha
 
 ## In-app updates
 
-When Folio starts, it asks Google Play whether a newer version exists:
+When Lipi starts, it asks Google Play whether a newer version exists:
 
 - **Priority 4–5, or a version more than 30 days old:** a full-screen update the user must complete.
-- **Anything else:** the update downloads in the background, then a bar offers **Restart**. If the user taps *Later*, Folio asks again after 3 days.
+- **Anything else:** the update downloads in the background, then a bar offers **Restart**. If the user taps *Later*, Lipi asks again after 3 days.
 
 Set the priority when uploading, for example for an important fix: `UPDATE_PRIORITY=5 just play-production`. It can't be changed after upload.
 
@@ -301,7 +301,7 @@ To test it, upload two versions through **Internal app sharing** and install the
 | `The AAB is not signed` | `keystore.properties` is missing or its paths and passwords are wrong |
 | `Only releases with status draft may be created on draft app` | The app isn't published yet: `RELEASE_STATUS=draft just play-internal`, then roll out in Play Console |
 | `Package not found: com.allient.lipi` | Do the first upload by hand (Step 8) |
-| `The caller does not have permission` | The service account lacks Play Console permissions for Folio (Step 7.3); new invites can take up to a day to apply |
+| `The caller does not have permission` | The service account lacks Play Console permissions for Lipi (Step 7.3); new invites can take up to a day to apply |
 | `Version code N has already been used` | Upload again; fastlane picks a higher code. If an upload was rejected, set `FOLIO_VERSION_CODE` explicitly |
 | A feature works in debug but not in release | R8 removed something. Add a keep rule in `apps/mobile/androidApp/proguard-rules.pro` and test with `just install-release <serial>` |
 | A dependency added a permission | Check the merged release manifest; remove unneeded ones with `tools:node="remove"` and update the privacy policy and Data safety form if data handling changes |

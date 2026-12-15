@@ -1,8 +1,8 @@
-# Folio developer documentation
+# Lipi developer documentation
 
 These Markdown files are the project's developer documentation. They read well on GitHub and are also built into the website (`just docs`, then open http://localhost:4321). Start with [AGENTS.md](../AGENTS.md) for the engineering standards.
 
-Folio is on [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) and its source is on [GitHub](https://github.com/allient/folio).
+Lipi is on [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) and its source is on [GitHub](https://github.com/PhataBaniyan/Lipi).
 
 ## Publishing
 
@@ -26,7 +26,7 @@ Folio is on [Google Play](https://play.google.com/store/apps/details?id=com.alli
 - [Tables, stickers and sticky notes](features/tables-stickers-notes.md)
 - [Pages, page turning and PDF/EPUB import](features/pages-and-import.md): swipe to turn or add a page, the page manager, importing a book as a notebook
 - [Reader pens, selection and marks](features/reader-writing-and-marks.md): notebook pens in the reader, word and stylus selection, the highlight editor
-- [Live boards](features/live-boards.md): Excalidraw boards with Folio's pen filter and live sessions for calls
+- [Live boards](features/live-boards.md): Excalidraw boards with Lipi's pen filter and live sessions for calls
 - [Languages](features/languages.md): the seven languages, the language picker and how to add a language
 
 ## Investigations

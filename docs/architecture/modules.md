@@ -1,16 +1,16 @@
 ---
 title: Modules
-description: How Folio's code is split across its Gradle modules and the rules that keep it organised.
+description: How Lipi's code is split across its Gradle modules and the rules that keep it organised.
 ---
 
-Folio ships on Android only. `apps/mobile` is one Gradle build with three modules: `shared` (an Android library with the library UI and pure logic), `spatial` (a plain Kotlin JVM library) and `androidApp` (the application).
+Lipi ships on Android only. `apps/mobile` is one Gradle build with three modules: `shared` (an Android library with the library UI and pure logic), `spatial` (a plain Kotlin JVM library) and `androidApp` (the application).
 
 ## Today
 
 | Module | Type | What lives there | May import |
 |---|---|---|---|
 | `shared` | Android library (`com.android.library`, Jetpack Compose) | Home screens, folder editor, backup settings UI, templates, reader models, brand (`FolioBrand`), pure utils (`TextUtils.kt`), its strings and fonts (`src/main/res`) | Kotlin stdlib, AndroidX Compose and lifecycle, `android.*` only where the UI needs it |
-| `spatial` | Kotlin JVM library (`org.jetbrains.kotlin.jvm`) | `RTree<T>`, a dynamic R-tree for 2D boxes (port of RBush, MIT); nothing Folio-specific | Kotlin stdlib only |
+| `spatial` | Kotlin JVM library (`org.jetbrains.kotlin.jvm`) | `RTree<T>`, a dynamic R-tree for 2D boxes (port of RBush, MIT); nothing Lipi-specific | Kotlin stdlib only |
 | `androidApp` | Android application | Activities, editor, ink engine, storage (SQLite + `org.json`), files and backups, PDF/EPUB engines, OCR, in-app updates | Anything |
 
 `shared` is a library, so it can use Android APIs, but its models and helpers stay plain Kotlin: only the Compose UI touches `android.*`. `spatial` has no Android dependency at all, so it stays reusable outside the app.

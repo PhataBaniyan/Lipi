@@ -1,11 +1,11 @@
 ---
 name: folio-archive
-description: Open, inspect, convert or create Folio .folio notebook archives (ZIP with Zstandard-compressed JSON). Use when a user shares a .folio or legacy .knotes file, or asks to extract, search, summarize or generate Folio notebooks.
+description: Open, inspect, convert or create Lipi .folio notebook archives (ZIP with Zstandard-compressed JSON). Use when a user shares a .folio or legacy .knotes file, or asks to extract, search, summarize or generate Lipi notebooks.
 ---
 
-# Folio archives (.folio)
+# Lipi archives (.folio)
 
-[Folio](https://folio.allient.io) is an Android note-taking app. It exports notebooks and full-library backups as `.folio` files. The format is open and documented.
+[Lipi](https://folio.allient.io) is an Android note-taking app. It exports notebooks and full-library backups as `.folio` files. The format is open and documented.
 
 ## Container
 
@@ -47,10 +47,10 @@ The notebook JSON (version 2) follows <https://folio.allient.io/schemas/folio-no
 1. Build JSON that validates against the schemas. Use new UUIDs for every ID.
 2. Compress each JSON document with Zstandard and add it as a ZIP entry; add `manifest.json` uncompressed.
 3. Put media under `assets/` and reference it by relative path.
-4. Folio imports archives as **new copies**; importing never overwrites existing notebooks.
+4. Lipi imports archives as **new copies**; importing never overwrites existing notebooks.
 
 ## Rules
 
-- Tolerate unknown properties; Folio adds optional fields over time.
+- Tolerate unknown properties; Lipi adds optional fields over time.
 - Never extract entries whose paths escape the target folder (zip-slip).
 - Format reference: <https://folio.allient.io/architecture/portable-format/>.

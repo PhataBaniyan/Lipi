@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:folio:schema:notebook:2",
-  "title": "Folio Notebook document v2",
-  "description": "Portable editable notebook content stored as UTF-8 JSON inside a Folio archive.",
+  "title": "Lipi Notebook document v2",
+  "description": "Portable editable notebook content stored as UTF-8 JSON inside a Lipi archive.",
   "type": "object",
   "required": ["version", "id", "title", "updatedAt", "pages"],
   "properties": {

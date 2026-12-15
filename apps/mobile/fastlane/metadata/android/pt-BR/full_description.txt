@@ -1,4 +1,4 @@
-O Folio é um caderno calmo e focado para a sua caneta stylus. Escreva à mão, desenhe em uma tela infinita e leia PDFs e EPUBs com a caneta na mão. Suas notas e livros ficam no seu dispositivo: sem conta, sem anúncios, e tudo funciona offline.
+O Lipi é um caderno calmo e focado para a sua caneta stylus. Escreva à mão, desenhe em uma tela infinita e leia PDFs e EPUBs com a caneta na mão. Suas notas e livros ficam no seu dispositivo: sem conta, sem anúncios, e tudo funciona offline.
 
 <b>Tinta que se comporta como tinta</b>
 • Doze pincéis: esferográfica, fineliner, caneta gel, marcador, caneta-tinteiro, caneta-pincel, caligrafia, marca-texto, lápis 2H–6B, giz, spray e um pincel de cerdas
@@ -30,6 +30,6 @@ O Folio é um caderno calmo e focado para a sua caneta stylus. Escreva à mão, 
 • Inglês, espanhol, português, francês, alemão, hindi e chinês
 
 <b>Privado por design</b>
-O Folio funciona totalmente offline. Suas notas e livros nunca saem do seu dispositivo, a menos que você mesmo os exporte ou compartilhe. O Folio envia estatísticas de uso anônimas (quais telas e recursos são usados) para melhorar o app; você pode desativar isso em Preferências. O microfone é usado só quando você grava uma nota de voz.
+O Lipi funciona totalmente offline. Suas notas e livros nunca saem do seu dispositivo, a menos que você mesmo os exporte ou compartilhe. O Lipi envia estatísticas de uso anônimas (quais telas e recursos são usados) para melhorar o app; você pode desativar isso em Preferências. O microfone é usado só quando você grava uma nota de voz.
 
 Feito para tablets Android e mesas digitalizadoras com tela, e funciona também em celulares.

@@ -309,7 +309,7 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
     fun openAllient() { inAppBrowser?.invoke(com.allient.lipi.FolioLinks.ALLIENT) ?: uriHandler.openUri(com.allient.lipi.FolioLinks.ALLIENT) }
     val links = listOf(
         AboutLink("website", Lucide.Globe, stringResource(R.string.about_link_docs), "folio.allient.io", com.allient.lipi.FolioLinks.SITE),
-        AboutLink("github", Lucide.Github, stringResource(R.string.about_link_star), "github.com/allient/folio", com.allient.lipi.FolioLinks.GITHUB),
+        AboutLink("github", Lucide.Github, stringResource(R.string.about_link_star), "github.com/PhataBaniyan/Lipi", com.allient.lipi.FolioLinks.GITHUB),
         AboutLink("issues", Lucide.Bug, stringResource(R.string.about_link_issues), stringResource(R.string.about_link_issues_detail), com.allient.lipi.FolioLinks.ISSUES),
         AboutLink("privacy", Lucide.Shield, stringResource(R.string.about_link_privacy), "folio.allient.io/privacy", com.allient.lipi.FolioLinks.PRIVACY),
         AboutLink("license", Lucide.Scale, stringResource(R.string.about_link_license), "Apache License 2.0", com.allient.lipi.FolioLinks.LICENSE),
@@ -348,7 +348,7 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 18.dp)) {
                         com.allient.lipi.FolioIcon(Modifier.size(if (compact) 64.dp else 84.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Folio", fontSize = if (compact) 26.sp else 30.sp, fontWeight = FontWeight.SemiBold, color = HomeInk, letterSpacing = (-.5).sp)
+                            Text("Lipi", fontSize = if (compact) 26.sp else 30.sp, fontWeight = FontWeight.SemiBold, color = HomeInk, letterSpacing = (-.5).sp)
                             Text(stringResource(R.string.about_tagline), Modifier.padding(top = 2.dp), fontSize = 15.sp, color = com.allient.lipi.FolioBrand.Sage)
                             Text(stringResource(R.string.about_version, version), Modifier.padding(top = 10.dp).clip(RoundedCornerShape(style.pill)).background(style.soft).padding(horizontal = 12.dp, vertical = 4.dp).testTag("about-version")
                                 .then(if (penButtonTest != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { penButtonTest() }) } else Modifier),

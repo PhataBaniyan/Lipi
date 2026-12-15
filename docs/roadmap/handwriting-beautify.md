@@ -14,7 +14,7 @@ A second style that kept the writer's ink and tidied it with geometry (smoothing
 ## TODO: learn the writer's style (Apple Smart Script approach)
 
 Not started. Apple describes an on-device model that learns the writer's hand and smooths and levels it.
-Folio would need its own model, so these come first:
+Lipi would need its own model, so these come first:
 
 1. Check a licence-compatible model or dataset can run on device at an acceptable size and speed.
 2. Know which strokes make which letter. [character-queries](https://github.com/jungomi/character-queries) (MIT, Python) segments online handwriting; running it on Android is unverified.
@@ -29,4 +29,4 @@ From search results and project pages; no app or project was run.
 - Goodnotes says it straightens, aligns, resizes and reflows ([Goodnotes](https://www.goodnotes.com/blog/goodnotes-vs-freenotes)).
 - Freenotes beautifies in real time with fonts ([App Store](https://apps.apple.com/us/app/freenotes-ai-notes-taking/id6464237904)).
 - No ready open-source library tidies a writer's own ink for this app. [sanenotes](https://github.com/swiftsaneai/sanenotes/issues/1154) has only a plan, with no licence.
-- [ink-stroke-modeler](https://github.com/google/ink-stroke-modeler) only smooths input and is not needed: Folio's brushes use Jetpack Ink's `SlidingWindowModel` (20 ms, 180 Hz).
+- [ink-stroke-modeler](https://github.com/google/ink-stroke-modeler) only smooths input and is not needed: Lipi's brushes use Jetpack Ink's `SlidingWindowModel` (20 ms, 180 Hz).

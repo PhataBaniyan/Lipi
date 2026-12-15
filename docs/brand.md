@@ -1,15 +1,15 @@
 ---
 title: Brand
-description: Folio logo, colours, type and how the app uses them.
+description: Lipi logo, colours, type and how the app uses them.
 ---
 
-Brand kit v1.0 (October 2026). Source files and the full Spanish guide are in [`packages/brand`](https://github.com/allient/folio/tree/main/packages/brand).
+Brand kit v1.0 (October 2026). Source files and the full Spanish guide are in [`packages/brand`](https://github.com/PhataBaniyan/Lipi/tree/main/packages/brand).
 
 ![Primary, dark and simplified icons](../apps/docs/src/assets/brand/folio-brand-preview.png)
 
 ## Concept
 
-**Writing meets reading.** The «F.» keeps Folio's calligraphic gesture: the flowing F is spontaneous handwriting, the dot is the pen touching the page, and the folded corner is a book becoming a personal notebook.
+**Writing meets reading.** The «F.» keeps Lipi's calligraphic gesture: the flowing F is spontaneous handwriting, the dot is the pen touching the page, and the folded corner is a book becoming a personal notebook.
 
 Personality: calm, human, focused, warm, smart, tactile and contemporary. Avoid a childish look, excess detail and visual technicality.
 
@@ -38,7 +38,7 @@ Brand colours do not replace a WCAG contrast check for small text.
 
 ## Type
 
-**Geist** (Medium or SemiBold) for the word «Folio» and the app interface; **Inter** is the alternative. Semibold titles, regular text, generous spacing.
+**Geist** (Medium or SemiBold) for the word «Lipi» and the app interface; **Inter** is the alternative. Semibold titles, regular text, generous spacing.
 
 ## Size and clear space
 
@@ -51,7 +51,7 @@ Brand colours do not replace a WCAG contrast check for small text.
 
 Stretch or rotate the F, separate the dot, add strong shadows, change the sage, add arbitrary gradients, or put a second book or pencil icon on top. Do not place the cream version on light backgrounds without a border or enough separation.
 
-## Decision: the primary icon is Folio's icon
+## Decision: the primary icon is Lipi's icon
 
 2026-10-19. The owner prefers the primary icon (sage F on cream paper with the folded corner) over the flat one (white F on sage). It is now the app's icon everywhere it is shown, including the store listings:
 
@@ -74,7 +74,7 @@ Source: `packages/brand/svg/folio-store-primary-full-bleed.svg`. Re-export with 
 | Launcher | Primary icon (sage F on cream with the fold) and an Android 13 themed (monochrome) layer |
 | Launch screen (Android 12+) | Primary icon on cream |
 | Library | Cream paper background, white cards, sage accent (default), Geist type |
-| Sidebar | Sage «F.» symbol and the «Folio» wordmark in Geist SemiBold |
+| Sidebar | Sage «F.» symbol and the «Lipi» wordmark in Geist SemiBold |
 | About | Primary icon, name and «Handwritten Notes & eReader» |
 | Editor and reader | Ink `#1E2B28` chrome on white paper |
 

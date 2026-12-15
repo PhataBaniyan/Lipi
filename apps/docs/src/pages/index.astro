@@ -16,7 +16,7 @@ const features = [
 		body: 'Twelve brushes, from ballpoint and fountain pen to 2H–6B pencils, chalk, spray and a bristle paint brush. Shape how pressure, speed and tilt change each stroke with curves you edit by hand.',
 		points: ['Low-latency drawing with Jetpack Ink', 'Pencil grain that stays on the paper as you zoom', 'Pressure threshold that ignores a worn pen tip'],
 		image: 'brushes',
-		alt: 'Folio brush panel with pens, pencils and paint brushes',
+		alt: 'Lipi brush panel with pens, pencils and paint brushes',
 	},
 	{
 		id: 'canvas',
@@ -32,12 +32,12 @@ const features = [
 		body: 'Open PDFs and EPUBs next to your notes. Highlight, underline, write in the margins and keep a notebook beside the book in study view.',
 		points: ['The notebook\'s pens, with pressure, on PDF pages', 'Select a word with a long press, finger or stylus, and pick from 11 highlight colors or your own', 'Search, bookmarks and on-device text recognition', 'Export the annotated PDF or your notes as Markdown'],
 		image: 'reader',
-		alt: 'A PDF open in the Folio reader with a highlighted passage',
+		alt: 'A PDF open in the Lipi reader with a highlighted passage',
 	},
 ];
 
 const details = [
-	{ title: 'Smart backups', body: 'A few minutes after you close a note, Folio saves a verified copy to a folder you choose and keeps daily, weekly and monthly versions.' },
+	{ title: 'Smart backups', body: 'A few minutes after you close a note, Lipi saves a verified copy to a folder you choose and keeps daily, weekly and monthly versions.' },
 	{ title: 'Trash you can undo', body: 'Deleted notebooks, folders and books wait in Trash for 7 or 30 days before they go.' },
 	{ title: 'Folders with character', body: 'Six colours and four folder styles, with drag and drop between them.' },
 	{ title: 'Find anything', body: 'Search notebook names, typed text, tags, outlines, book titles and authors.' },
@@ -56,7 +56,7 @@ const jsonLd = [
 		'@context': 'https://schema.org',
 		'@type': 'SoftwareApplication',
 		name: NAME,
-		alternateName: 'Folio: Notes & PDF Reader',
+		alternateName: 'Lipi: Notes & PDF Reader',
 		description: DESCRIPTION,
 		url: SITE,
 		image: OG_IMAGE,
@@ -90,7 +90,7 @@ const jsonLd = [
 ];
 
 const gallery = [
-	{ image: 'library', alt: 'The Folio library with folders, notebooks and an infinite canvas', caption: 'Folders, notebooks and canvases in one library.' },
+	{ image: 'library', alt: 'The Lipi library with folders, notebooks and an infinite canvas', caption: 'Folders, notebooks and canvases in one library.' },
 	{ image: 'editor', alt: 'A notebook page with handwritten notes and a diagram', caption: 'A page of notes, written with the pen.' },
 	{ image: 'pressure', alt: 'Pressure, velocity and tilt curve editor', caption: 'Pressure, velocity and tilt curves.' },
 	{ image: 'sidebar', alt: 'The library sidebar with folders, recent, favorites and trash', caption: 'Folders, recent, favorites and trash.' },
@@ -98,7 +98,7 @@ const gallery = [
 ---
 
 <Landing
-	title="Folio: Handwriting Notes & PDF Annotation App for Android Tablets"
+	title="Lipi: Handwriting Notes & PDF Annotation App for Android Tablets"
 	description="Free, open source note-taking app for Android tablets and pens. Write by hand with pressure-sensitive brushes, annotate PDFs and EPUBs, convert handwriting to text. Offline, no account."
 	jsonLd={jsonLd}
 >
@@ -109,7 +109,7 @@ const gallery = [
 					<InkMark class="hero__mark" />
 					<h1>Handwritten notes and books, on one tablet.</h1>
 					<p class="hero__lede">
-						Folio is a free handwriting notes app and eReader for Android tablets and pens. Write with brushes that answer to pressure, sketch on an infinite canvas, annotate your PDFs and EPUBs, and turn handwriting into text. Everything stays on your device.
+						Lipi is a free handwriting notes app and eReader for Android tablets and pens. Write with brushes that answer to pressure, sketch on an infinite canvas, annotate your PDFs and EPUBs, and turn handwriting into text. Everything stays on your device.
 					</p>
 					<Stack direction={{ base: 'column', sm: 'row' }} gap={1.5} align={{ base: 'stretch', sm: 'center' }} class="hero__actions">
 						<a class="play-badge" href={PLAY_STORE}><img src="/google-play-badge.png" alt="Get it on Google Play" width="646" height="250" /></a>
@@ -118,7 +118,7 @@ const gallery = [
 					<p class="hero__note">Free and open source for Android phones and tablets. <a href={github}>Read the code on GitHub</a>.</p>
 				</Stack>
 				<div class="hero__device">
-					<Tablet src={shot('editor')} alt="A Folio notebook page with handwritten notes" pen loading="eager" sizes="(min-width: 900px) 30rem, 85vw" />
+					<Tablet src={shot('editor')} alt="A Lipi notebook page with handwritten notes" pen loading="eager" sizes="(min-width: 900px) 30rem, 85vw" />
 				</div>
 			</Stack>
 		</Container>
@@ -189,7 +189,7 @@ const gallery = [
 			<Stack direction={{ base: 'column', md: 'row' }} gap={{ base: 4, md: 10 }} align={{ base: 'stretch', md: 'start' }}>
 				<Stack gap={2} class="privacy__copy">
 					<h2 id="privacy-title">Your notes never leave your tablet.</h2>
-					<p>Folio has no account and no cloud. Your notes and books stay on your device, backups go to a folder you pick, and you can open them anywhere.</p>
+					<p>Lipi has no account and no cloud. Your notes and books stay on your device, backups go to a folder you pick, and you can open them anywhere.</p>
 				</Stack>
 				<Grid as="dl" columns={{ base: 1, sm: 2 }} gap={{ base: 3, md: 4 }} class="privacy__facts">
 					<div><dt>No sign-in</dt><dd>Open the app and write.</dd></div>
@@ -221,7 +221,7 @@ const gallery = [
 		<Container size="sm">
 			<Stack gap={3} align="center">
 				<h2>Pick up the pen.</h2>
-				<p>Folio is free and open source. Install it from Google Play, or follow the code on GitHub.</p>
+				<p>Lipi is free and open source. Install it from Google Play, or follow the code on GitHub.</p>
 				<a class="play-badge" href={PLAY_STORE}><img src="/google-play-badge.png" alt="Get it on Google Play" width="646" height="250" loading="lazy" /></a>
 				<a class="button button--quiet" href={github}>Open the repository</a>
 			</Stack>

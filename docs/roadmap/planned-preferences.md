@@ -1,6 +1,6 @@
 ---
 title: "Planned preferences (languages done)"
-description: "Preferences planned for Folio but not built yet, and why they wait; app languages are now built."
+description: "Preferences planned for Lipi but not built yet, and why they wait; app languages are now built."
 ---
 
 2026-10-18

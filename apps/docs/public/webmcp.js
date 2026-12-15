@@ -14,7 +14,7 @@
 	const tools = [
 		{
 			name: 'search_folio_docs',
-			description: 'Search the Folio website and developer docs (features, privacy, file format, architecture, publishing). Returns matching pages with excerpts.',
+			description: 'Search the Lipi website and developer docs (features, privacy, file format, architecture, publishing). Returns matching pages with excerpts.',
 			inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to search for, e.g. "pdf annotation" or ".folio format"' } }, required: ['query'] },
 			async execute({ query }) {
 				const pagefind = await import('/pagefind/pagefind.js');

@@ -1,9 +1,9 @@
 ---
 title: "Tools for fields of study and work"
-description: "How Folio adapts to what people do: the field question, stamps, symbol sets, flashcards, code blocks, the timer, drawing scale, dimension and label lines, and shapes that snap and stay connected."
+description: "How Lipi adapts to what people do: the field question, stamps, symbol sets, flashcards, code blocks, the timer, drawing scale, dimension and label lines, and shapes that snap and stay connected."
 ---
 
-Folio asks once what it is used for and puts that field's tools first. Nothing is hidden from anyone. Everything here is built from existing page parts (shape strokes, text, notes, covers), so older versions open these notes. The plan behind it is in `plan.md` at the repository root.
+Lipi asks once what it is used for and puts that field's tools first. Nothing is hidden from anyone. Everything here is built from existing page parts (shape strokes, text, notes, covers), so older versions open these notes. The plan behind it is in `plan.md` at the repository root.
 
 ## The field question
 

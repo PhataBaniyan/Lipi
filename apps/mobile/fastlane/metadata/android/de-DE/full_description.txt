@@ -1,4 +1,4 @@
-Folio ist ein ruhiges, fokussiertes Notizbuch für deinen Stift. Schreib von Hand, zeichne auf einer unendlichen Leinwand und lies PDFs und EPUBs mit dem Stift in der Hand. Deine Notizen und Bücher bleiben auf deinem Gerät: kein Konto, keine Werbung, und alles funktioniert offline.
+Lipi ist ein ruhiges, fokussiertes Notizbuch für deinen Stift. Schreib von Hand, zeichne auf einer unendlichen Leinwand und lies PDFs und EPUBs mit dem Stift in der Hand. Deine Notizen und Bücher bleiben auf deinem Gerät: kein Konto, keine Werbung, und alles funktioniert offline.
 
 <b>Tinte, die sich wie Tinte anfühlt</b>
 • Zwölf Pinsel: Kuli, Fineliner, Gelstift, Marker, Füller, Pinselstift, Kalligrafie, Textmarker, Bleistifte 2H–6B, Kreide, Spray und ein Borstenpinsel
@@ -30,6 +30,6 @@ Folio ist ein ruhiges, fokussiertes Notizbuch für deinen Stift. Schreib von Han
 • Englisch, Spanisch, Portugiesisch, Französisch, Deutsch, Hindi und Chinesisch
 
 <b>Privat von Grund auf</b>
-Folio funktioniert komplett offline. Deine Notizen und Bücher verlassen dein Gerät nie, außer du exportierst oder teilst sie selbst. Folio sendet anonyme Nutzungsstatistiken (welche Bildschirme und Funktionen genutzt werden), um die App zu verbessern; du kannst das in den Einstellungen ausschalten. Das Mikrofon wird nur verwendet, wenn du eine Sprachnotiz aufnimmst.
+Lipi funktioniert komplett offline. Deine Notizen und Bücher verlassen dein Gerät nie, außer du exportierst oder teilst sie selbst. Lipi sendet anonyme Nutzungsstatistiken (welche Bildschirme und Funktionen genutzt werden), um die App zu verbessern; du kannst das in den Einstellungen ausschalten. Das Mikrofon wird nur verwendet, wenn du eine Sprachnotiz aufnimmst.
 
 Gemacht für Android-Tablets und Stiftdisplays, funktioniert auch auf Smartphones.

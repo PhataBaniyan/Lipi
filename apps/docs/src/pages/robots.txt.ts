@@ -9,7 +9,7 @@ const group = (agents: string[], comment: string) =>
 export const GET: APIRoute = () =>
 	new Response(
 		[
-			'# Folio: handwritten notes and eReader for Android. Public site and developer docs.',
+			'# Lipi: handwritten notes and eReader for Android. Public site and developer docs.',
 			'# Markdown versions of every page: send "Accept: text/markdown", or see /llms.txt.',
 			'',
 			'User-agent: *',

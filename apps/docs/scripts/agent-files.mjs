@@ -45,7 +45,7 @@ const pages = [];
 for (const file of await htmlPages(dist)) {
 	const html = await readFile(file, 'utf8');
 	const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '';
-	const title = meta(html, /<title>([^<]*)<\/title>/).replace(/ \| Folio$/, '');
+	const title = meta(html, /<title>([^<]*)<\/title>/).replace(/ \| Lipi$/, '');
 	const description = meta(html, /<meta name="description" content="([^"]*)"/);
 	const path = `/${relative(dist, file).split(sep).slice(0, -1).join('/')}${file === join(dist, 'index.html') ? '' : '/'}`;
 	let body = turndown.turndown(main).replace(/\n{3,}/g, '\n\n').trim();
@@ -62,18 +62,18 @@ const docs = pages.filter((p) => p.path.match(/^\/[^/]+\/.+/)).sort((a, b) => a.
 await writeFile(
 	join(dist, 'llms.txt'),
 	[
-		'# Folio',
+		'# Lipi',
 		'',
 		`> ${home?.description ?? 'Handwritten notes and eReader for Android tablets.'}`,
 		'',
-		'Folio is a free, open source (Apache 2.0) Android app for pen tablets and phones: handwriting with pressure-sensitive brushes, page templates and an infinite canvas, a PDF and EPUB reader with annotations and OCR, handwriting to text, and Excalidraw live boards for calls. It works offline, with no account and no ads. Source code: https://github.com/allient/folio. Every page is also available as Markdown by sending `Accept: text/markdown`.',
+		'Lipi is a free, open source (Apache 2.0) Android app for pen tablets and phones: handwriting with pressure-sensitive brushes, page templates and an infinite canvas, a PDF and EPUB reader with annotations and OCR, handwriting to text, and Excalidraw live boards for calls. It works offline, with no account and no ads. Source code: https://github.com/PhataBaniyan/Lipi. Every page is also available as Markdown by sending `Accept: text/markdown`.',
 		'',
 		...section('Product', [{ ...home, path: '/' }, ...site]),
 		...section('Developer docs', docs),
 		'## Optional',
 		'',
 		`- [All pages in one file](${SITE}/llms-full.txt)`,
-		`- [.folio archive agent skill](${SITE}/.well-known/agent-skills/folio-archive/SKILL.md): read and write Folio notebook files`,
+		`- [.folio archive agent skill](${SITE}/.well-known/agent-skills/folio-archive/SKILL.md): read and write Lipi notebook files`,
 		`- [Notebook JSON schema](${SITE}/schemas/folio-notebook-v2.schema.json)`,
 		'',
 	].join('\n'),

@@ -1,6 +1,6 @@
 ---
 title: "Medical study tools"
-description: "Folio's tools for medical students and clinicians: the Medical template shelf, anatomy stickers, clinical symbols and hide-and-reveal study covers."
+description: "Lipi's tools for medical students and clinicians: the Medical template shelf, anatomy stickers, clinical symbols and hide-and-reveal study covers."
 ---
 
 The first set of tools for one profession: medical students and clinicians. Everything is built from existing page parts, so there is no format change: older versions open these notes. They show a cover as a coloured box and a medical template as ruled paper.

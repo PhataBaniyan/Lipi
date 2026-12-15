@@ -1,6 +1,6 @@
 ---
 title: Mirroring the tablet
-description: See and control the physical tablet from the Mac while testing Folio.
+description: See and control the physical tablet from the Mac while testing Lipi.
 ---
 
 Testing handwriting is easier when the tablet screen is on the Mac: you can record it, screenshot it and show it in a call. Use [scrcpy](https://github.com/Genymobile/scrcpy).

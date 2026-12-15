@@ -1,5 +1,5 @@
 {
-  "name": "folio",
+  "name": "lipi",
   "private": true,
   "packageManager": "bun@1.4.4",
   "workspaces": ["apps/*", "packages/*"],
@@ -7,10 +7,10 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
-    "dev:docs": "turbo run dev --filter=@folio/docs",
-    "build:docs": "turbo run build --filter=@folio/docs",
-    "build:android": "turbo run build --filter=@folio/mobile",
-    "test:android": "turbo run test --filter=@folio/mobile"
+    "dev:docs": "turbo run dev --filter=@lipi/docs",
+    "build:docs": "turbo run build --filter=@lipi/docs",
+    "build:android": "turbo run build --filter=@lipi/mobile",
+    "test:android": "turbo run test --filter=@lipi/mobile"
   },
   "devDependencies": {
     "turbo": "^2.11.13"

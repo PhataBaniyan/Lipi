@@ -1,13 +1,13 @@
 ---
 title: "ANRs on pages with a lot of ink"
-description: "Why Folio stops responding on pages with months of ink, what other drawing apps and Google recommend, the R-tree that now answers hit tests, and the tiles still to come."
+description: "Why Lipi stops responding on pages with months of ink, what other drawing apps and Google recommend, the R-tree that now answers hit tests, and the tiles still to come."
 ---
 
 2026-12-14
 
 ## Summary
 
-Google Play reported five ANRs ("Application Not Responding": the main thread blocked for more than 5 s) on Folio 1.0.38, all on MediaTek tablets with Mali GPUs (for example Honor Pad 9, Android 14). None is a crash: in each one the main thread was busy with ink on a page that holds a lot of it.
+Google Play reported five ANRs ("Application Not Responding": the main thread blocked for more than 5 s) on Lipi 1.0.38, all on MediaTek tablets with Mali GPUs (for example Honor Pad 9, Android 14). None is a crash: in each one the main thread was busy with ink on a page that holds a lot of it.
 
 The cost is per page, not per notebook: a notebook view draws one page (the Scroll layout draws the pages on screen, the page manager every thumbnail). An infinite canvas is one very large page, so months of ink pile up on it and it is the worst case.
 
@@ -38,7 +38,7 @@ All work on finished ink runs on the main thread and grows with the whole page, 
 - **Spatial index.** tldraw 4.4 moved brush selection, scribble selection and erasing from checking every shape to an R-tree (RBush), O(log n), to stay fast with thousands of shapes. Excalidraw has an open proposal for a quadtree for culling and hit testing. (The note in AGENTS.md that "Excalidraw and tldraw scan boxes linearly" was true for both when issue 22 was fixed; it is no longer true for tldraw.)
 - **Tiles drawn off the main thread.** Chromium moved rasterisation to tiles (about 256 × 256 px in software) on a pool of worker threads, because painting on the main thread could exceed 300 ms; tiles are binned by urgency (visible first) and get memory in that order. MyPaint stores its canvas in fixed-size tiles; drawing apps on Metal draw tiles progressively so panning does not redraw everything.
 - **Xournal++** keeps an image per page and redraws it when the zoom changes by more than a threshold; its bug reports show memory growing 4 times for every doubling of the zoom, so a memory budget is required. **Rnote** separated its engine from the UI and marks asynchronous rendering as done.
-- **Google (Android).** Never block the main thread; move long work to workers. For ordinary views Google advises against bitmap caches and recommends drawing straight into the hardware canvas, caching geometry instead; for a page with thousands of strokes that is exactly the main-thread recording that causes the ANR. `RenderNode` recording belongs to the UI thread and `HardwareRenderer.createHardwareBitmap` is hidden API, so the safe way to draw off the main thread is a software `Canvas(bitmap)` on a worker. Jetpack Ink supports it (it falls back to path rendering, which Folio already forces). Ink's split between wet ink (the stroke being written, low latency) and dry ink (finished strokes, drawn by the app) is the boundary the tiles need.
+- **Google (Android).** Never block the main thread; move long work to workers. For ordinary views Google advises against bitmap caches and recommends drawing straight into the hardware canvas, caching geometry instead; for a page with thousands of strokes that is exactly the main-thread recording that causes the ANR. `RenderNode` recording belongs to the UI thread and `HardwareRenderer.createHardwareBitmap` is hidden API, so the safe way to draw off the main thread is a software `Canvas(bitmap)` on a worker. Jetpack Ink supports it (it falls back to path rendering, which Lipi already forces). Ink's split between wet ink (the stroke being written, low latency) and dry ink (finished strokes, drawn by the app) is the boundary the tiles need.
 - No public documentation was found for GoodNotes, Notability or Procreate internals.
 
 ## Options compared

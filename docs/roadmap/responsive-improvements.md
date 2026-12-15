@@ -1,11 +1,11 @@
 ---
 title: "Responsive layout: possible improvements"
-description: Layout problems found when checking Folio in landscape and at phone size, kept for later.
+description: Layout problems found when checking Lipi in landscape and at phone size, kept for later.
 ---
 
 2026-10-19
 
-Folio is designed for tablets in portrait. A check on the emulator in landscape (1920×1200) and at phone size (1080×2340 at 420 dpi) found the issues below. The editor top bar on phones is already fixed; the rest is kept here for later.
+Lipi is designed for tablets in portrait. A check on the emulator in landscape (1920×1200) and at phone size (1080×2340 at 420 dpi) found the issues below. The editor top bar on phones is already fixed; the rest is kept here for later.
 
 ## Done
 

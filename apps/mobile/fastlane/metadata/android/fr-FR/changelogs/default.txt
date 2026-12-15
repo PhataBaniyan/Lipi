@@ -1,4 +1,4 @@
-Folio 1.0.40
-- Nouveau thème sombre : Préférences → Apparence → Thème (Réglage de l’appareil, Clair ou Sombre), dans le vert de Folio.
+Lipi 1.0.40
+- Nouveau thème sombre : Préférences → Apparence → Thème (Réglage de l’appareil, Clair ou Sombre), dans le vert de Lipi.
 - Lecteur PDF : Contraste → Thème de la page assombrit les pages.
 - Avec le thème sombre, les nouveaux carnets commencent sur du papier sombre.

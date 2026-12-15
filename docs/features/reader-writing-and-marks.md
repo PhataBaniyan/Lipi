@@ -39,4 +39,4 @@ Choose the type, see a live preview, pick one of 11 colors or a custom color (th
 
 ## Bars and icons
 
-The reader's top and bottom bars are compact (`ReaderAction`, 50 dp) and use Lucide icons for controls without a custom Folio glyph.
+The reader's top and bottom bars are compact (`ReaderAction`, 50 dp) and use Lucide icons for controls without a custom Lipi glyph.

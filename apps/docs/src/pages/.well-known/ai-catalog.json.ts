@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { DESCRIPTION, GITHUB, NAME, SITE } from '../../site';
 
 // ARD capability manifest (https://agenticresourcediscovery.org, ai-catalog data model).
-// Folio has no API or MCP server; what agents can use is the docs as Markdown, the agent skill and the file format schemas.
+// Lipi has no API or MCP server; what agents can use is the docs as Markdown, the agent skill and the file format schemas.
 const host = new URL(SITE).host;
 const urn = (namespace: string, name: string) => `urn:air:${host}:${namespace}:${name}`;
 
@@ -13,44 +13,44 @@ export const GET: APIRoute = () =>
 		entries: [
 			{
 				identifier: urn('docs', 'llms-txt'),
-				displayName: 'Folio documentation for language models',
+				displayName: 'Lipi documentation for language models',
 				description: 'Index of every page on this site as Markdown (llms.txt). /llms-full.txt has all of it in one file.',
 				type: 'text/markdown',
 				url: `${SITE}/llms.txt`,
 				representativeQueries: [
-					'what is the Folio notes app for Android',
-					'does Folio annotate PDFs and EPUBs',
-					'how does Folio store notebooks',
-					'Folio privacy policy',
+					'what is the Lipi notes app for Android',
+					'does Lipi annotate PDFs and EPUBs',
+					'how does Lipi store notebooks',
+					'Lipi privacy policy',
 				],
 			},
 			{
 				identifier: urn('skill', 'folio-archive'),
 				displayName: 'Read and write .folio notebook archives',
-				description: 'Agent skill (SKILL.md) for opening, inspecting and creating Folio .folio archives.',
+				description: 'Agent skill (SKILL.md) for opening, inspecting and creating Lipi .folio archives.',
 				type: 'text/markdown',
 				url: `${SITE}/.well-known/agent-skills/folio-archive/SKILL.md`,
 				representativeQueries: [
 					'extract handwritten notes from a .folio file',
-					'convert a Folio notebook to JSON',
+					'convert a Lipi notebook to JSON',
 					'what is inside a .folio archive',
 				],
 			},
 			{
 				identifier: urn('schema', 'folio-notebook-v2'),
-				displayName: 'Folio notebook JSON schema (v2)',
+				displayName: 'Lipi notebook JSON schema (v2)',
 				description: 'JSON Schema for notebook.json inside .folio archives: pages, strokes, text, images, layers.',
 				type: 'application/schema+json',
 				url: `${SITE}/schemas/folio-notebook-v2.schema.json`,
-				representativeQueries: ['Folio notebook JSON format', 'schema for Folio strokes and pages'],
+				representativeQueries: ['Lipi notebook JSON format', 'schema for Lipi strokes and pages'],
 			},
 			{
 				identifier: urn('source', 'github'),
-				displayName: 'Folio source code',
+				displayName: 'Lipi source code',
 				description: 'Kotlin Multiplatform Android app, Apache 2.0.',
 				type: 'text/html',
 				url: GITHUB,
-				representativeQueries: ['Folio source code', 'build Folio from source', 'report a bug in Folio'],
+				representativeQueries: ['Lipi source code', 'build Lipi from source', 'report a bug in Lipi'],
 			},
 		],
 	});

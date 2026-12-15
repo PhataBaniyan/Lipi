@@ -1,10 +1,10 @@
 <p align="right"><a href="https://allient.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/made-at-allient-dark.svg"><img src=".github/assets/made-at-allient.svg" alt="Made at Allient"></picture></a></p>
 
 <p align="center">
-  <img src="packages/brand/png/folio-icon-primary-192.png" width="96" height="96" alt="Folio icon">
+  <img src="packages/brand/png/folio-icon-primary-192.png" width="96" height="96" alt="Lipi icon">
 </p>
 
-<h1 align="center">Folio</h1>
+<h1 align="center">Lipi</h1>
 
 <p align="center"><strong>Handwritten notes and a PDF &amp; EPUB reader for Android</strong></p>
 
@@ -19,7 +19,7 @@
 
 <table>
   <tr>
-    <td width="33%"><img src="apps/docs/src/assets/screenshots/library.png" alt="The Folio library"></td>
+    <td width="33%"><img src="apps/docs/src/assets/screenshots/library.png" alt="The Lipi library"></td>
     <td width="33%"><img src="apps/docs/src/assets/screenshots/editor.png" alt="A notebook page"></td>
     <td width="33%"><img src="apps/docs/src/assets/screenshots/reader.png" alt="The PDF reader"></td>
   </tr>
@@ -30,9 +30,9 @@
   </tr>
 </table>
 
-## Why Folio
+## Why Lipi
 
-Folio is made for people who think with a pen. It feels like paper, opens instantly and keeps everything on your tablet or phone. You don't sign up, nothing syncs behind your back, and your notes are saved in an open format you can always take with you.
+Lipi is made for people who think with a pen. It feels like paper, opens instantly and keeps everything on your tablet or phone. You don't sign up, nothing syncs behind your back, and your notes are saved in an open format you can always take with you.
 
 ## Features
 
@@ -43,7 +43,7 @@ Folio is made for people who think with a pen. It feels like paper, opens instan
 
 **Pages, or no edges at all**
 - 93 page templates, from lined, ruled with margin and Cornell to planners, SWOT, Kanban, guitar tab and sports courts, and your own picture or PDF page.
-- Tools for what you do. Tell Folio once (students, medicine, design, software, architecture, engineering, science, teaching, business, music) and your field's templates, stamps and symbols come first:
+- Tools for what you do. Tell Lipi once (students, medicine, design, software, architecture, engineering, science, teaching, business, music) and your field's templates, stamps and symbols come first:
   - **Medicine:** ECG paper, SOAP and history-and-physical notes, drug cards and lab fishbones; anatomy stickers; clinical symbols (↑ ↓ Δ ℞ c̄ s̄).
   - **Design and software:** phone, tablet, desktop and watch wireframes, Crazy 8s, journey maps, system design, API and bug-report sheets; code blocks with line numbers and coloured keywords.
   - **Architecture:** perspective grids, scale paper and title blocks; a drawing scale with dimension lines that write their real length.
@@ -64,7 +64,7 @@ Folio is made for people who think with a pen. It feels like paper, opens instan
 - Drag images straight from another app in split screen (for example Chrome) onto a page, then move, resize or rotate them. Pages keep their shape in split screen and scroll instead of shrinking.
 
 <p align="center">
-  <img src="apps/docs/src/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Folio in split screen: a cat photo dragged from Google Images onto a notebook page">
+  <img src="apps/docs/src/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
 </p>
 
 **Handwriting to text**
@@ -73,7 +73,7 @@ Folio is made for people who think with a pen. It feels like paper, opens instan
 - Write with the pen straight into any text field (Android 14+ with Gboard's stylus handwriting).
 
 **Live boards for calls**
-- A **Live** tab with whiteboards built on [Excalidraw](https://excalidraw.com), written with your pen and Folio's pressure settings.
+- A **Live** tab with whiteboards built on [Excalidraw](https://excalidraw.com), written with your pen and Lipi's pressure settings.
 - Start a live session and share a link: people in your call watch and draw from any browser.
 - Palm rejection, and export as an image or an Excalidraw file.
 
@@ -97,24 +97,24 @@ Folio is made for people who think with a pen. It feels like paper, opens instan
 - Export pages as PDF or PNG, or a notebook as an editable `.folio` file.
 
 **In your language**
-- English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Folio follows your device language (English if it isn't one of these), or pick one in **Preferences → Language**. See [Languages](docs/features/languages.md).
+- English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Lipi follows your device language (English if it isn't one of these), or pick one in **Preferences → Language**. See [Languages](docs/features/languages.md).
 
 ## Privacy
 
-Folio works offline and your notes and books never leave your device. There is no account and no advertising. Folio shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note. Read the full [privacy policy](apps/docs/src/pages/privacy.astro).
+Lipi works offline and your notes and books never leave your device. There is no account and no advertising. Lipi shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note. Read the full [privacy policy](apps/docs/src/pages/privacy.astro).
 
-## Get Folio
+## Get Lipi
 
 <a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src="apps/docs/public/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
 
-Install Folio from [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) on your Android phone or tablet (Android 13 or later), or build it from source.
+Install Lipi from [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) on your Android phone or tablet (Android 13 or later), or build it from source.
 
 ### Build from source
 
 You need [Bun](https://bun.sh) 1.4.4 or later, JDK 21 and the Android SDK (or Android Studio).
 
 ```bash
-git clone https://github.com/allient/folio.git
+git clone https://github.com/PhataBaniyan/Lipi.git
 cd folio
 bun install
 
@@ -130,11 +130,11 @@ Run `just` to list every task. To work on the app, open `apps/mobile` in Android
 |---|---|
 | [`apps/mobile`](apps/mobile) | The app: Kotlin with Jetpack Compose, for Android phones and tablets. |
 | [`apps/docs`](apps/docs) | The website: landing page, privacy policy and developer documentation (Astro). |
-| [`packages/brand`](packages/brand) | The Folio brand kit: logo, icons, colours and guide. |
+| [`packages/brand`](packages/brand) | The Lipi brand kit: logo, icons, colours and guide. |
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/allient/folio/issues). Before you send code, read [AGENTS.md](AGENTS.md). It has the architecture, coding standards, test commands and release process. The developer documentation is in [`docs/`](docs), including the [Google Play publishing guide](docs/publishing/google-play.md).
+Bug reports and ideas are welcome in [Issues](https://github.com/PhataBaniyan/Lipi/issues). Before you send code, read [AGENTS.md](AGENTS.md). It has the architecture, coding standards, test commands and release process. The developer documentation is in [`docs/`](docs), including the [Google Play publishing guide](docs/publishing/google-play.md).
 
 ## Roadmap
 
@@ -144,7 +144,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/allient/folio/i
 
 ## Credits
 
-Folio is an independent project and isn't affiliated with the apps that inspired it: [BOOX](https://www.boox.com) Notes and NeoReader, [XPPen Notes](https://www.xp-pen.com) and [Infinite Painter](https://www.infinitestudio.art). Thank you to their teams. Folio's code, icons and artwork are its own.
+Lipi is an independent project and isn't affiliated with the apps that inspired it: [BOOX](https://www.boox.com) Notes and NeoReader, [XPPen Notes](https://www.xp-pen.com) and [Infinite Painter](https://www.infinitestudio.art). Thank you to their teams. Lipi's code, icons and artwork are its own.
 
 Built with [Jetpack Ink](https://developer.android.com/jetpack/androidx/releases/ink), [Jetpack Compose](https://developer.android.com/compose), [Readium](https://readium.org), [PdfiumAndroid](https://github.com/barteksc/PdfiumAndroid), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android), [ML Kit](https://developers.google.com/ml-kit) and [zstd-jni](https://github.com/luben/zstd-jni). The typeface is [Geist](https://vercel.com/font).
 

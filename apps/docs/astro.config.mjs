@@ -22,15 +22,15 @@ export default defineConfig({
 	site: SITE,
 	integrations: [
 		starlight({
-			title: 'Folio',
-			description: 'Developer docs for Folio, the open source handwriting notes, PDF annotation and eReader app for Android tablets.',
+			title: 'Lipi',
+			description: 'Developer docs for Lipi, the open source handwriting notes, PDF annotation and eReader app for Android tablets.',
 			logo: { src: './src/assets/brand/folio-icon-primary.svg' },
 			customCss: ['./src/styles/brand.css'],
 			head: beaconToken
 				? [...head, { tag: 'script', attrs: { defer: true, src: 'https://static.cloudflareinsights.com/beacon.min.js', 'data-cf-beacon': JSON.stringify({ token: beaconToken }) } }]
 				: head,
-			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/allient/folio' }],
-			editLink: { baseUrl: 'https://github.com/allient/folio/edit/main/apps/docs/' },
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/PhataBaniyan/Lipi' }],
+			editLink: { baseUrl: 'https://github.com/PhataBaniyan/Lipi/edit/main/apps/docs/' },
 			sidebar: [
 				{ label: 'Architecture', items: [{ autogenerate: { directory: 'architecture' } }] },
 				{ label: 'Features', items: [{ autogenerate: { directory: 'features' } }] },

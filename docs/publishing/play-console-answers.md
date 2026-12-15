@@ -14,7 +14,7 @@ Grow users → Store presence → **Main store listing**.
 **App name** (25/30)
 
 ```text
-Folio: Notes & PDF Reader
+Lipi: Notes & PDF Reader
 ```
 
 **Short description** (80/80)
@@ -26,7 +26,7 @@ Handwritten notes, infinite canvas and a PDF & EPUB reader. Offline, no account.
 **Full description** (2051/4000). Paste it with the `<b>` tags; Google Play shows them as bold headings.
 
 ```text
-Folio is a calm, focused notebook for your stylus. Write by hand, sketch on an infinite canvas and read PDFs and EPUBs with a pen in hand. Your notes and books stay on your device: no account, no ads, and everything works offline.
+Lipi is a calm, focused notebook for your stylus. Write by hand, sketch on an infinite canvas and read PDFs and EPUBs with a pen in hand. Your notes and books stay on your device: no account, no ads, and everything works offline.
 
 <b>Ink that behaves like ink</b>
 • Twelve brushes: ballpoint, fineliner, gel pen, marker, fountain pen, brush pen, calligraphy, highlighter, 2H–6B pencils, chalk, spray and a bristle paint brush
@@ -55,7 +55,7 @@ Folio is a calm, focused notebook for your stylus. Write by hand, sketch on an i
 • Export pages as PDF or PNG, or a notebook as an editable .folio file
 
 <b>Private by design</b>
-Folio works fully offline. Your notes and books never leave your device unless you export or share them yourself. Folio shares anonymous usage statistics (which screens and features are used) to improve the app; you can turn this off in Preferences. The microphone is used only when you record a voice note.
+Lipi works fully offline. Your notes and books never leave your device unless you export or share them yourself. Lipi shares anonymous usage statistics (which screens and features are used) to improve the app; you can turn this off in Preferences. The microphone is used only when you record a voice note.
 
 Made for Android tablets and pen displays, and works on phones too.
 ```
@@ -67,7 +67,7 @@ Main store listing → **Manage translations → Add your own translations → S
 **App name** (25/30)
 
 ```text
-Folio: Notas y lector PDF
+Lipi: Notas y lector PDF
 ```
 
 **Short description** (80/80)
@@ -79,7 +79,7 @@ Notas a mano, lienzo infinito y lector de PDF y EPUB. Sin conexión y sin cuenta
 **Full description** (2197/4000)
 
 ```text
-Folio es un cuaderno tranquilo y enfocado para tu lápiz óptico. Escribe a mano, dibuja en un lienzo infinito y lee PDF y EPUB con el lápiz en la mano. Tus notas y libros se quedan en tu dispositivo: sin cuenta, sin anuncios y todo funciona sin conexión.
+Lipi es un cuaderno tranquilo y enfocado para tu lápiz óptico. Escribe a mano, dibuja en un lienzo infinito y lee PDF y EPUB con el lápiz en la mano. Tus notas y libros se quedan en tu dispositivo: sin cuenta, sin anuncios y todo funciona sin conexión.
 
 <b>Tinta que se comporta como tinta</b>
 • Doce pinceles: bolígrafo, rotulador fino, gel, marcador, pluma estilográfica, pincel, caligrafía, resaltador, lápices 2H–6B, tiza, aerosol y pincel de cerdas
@@ -108,7 +108,7 @@ Folio es un cuaderno tranquilo y enfocado para tu lápiz óptico. Escribe a mano
 • Exporta páginas como PDF o PNG, o un cuaderno como archivo .folio editable
 
 <b>Privado por diseño</b>
-Folio funciona sin conexión. Tus notas y libros nunca salen de tu dispositivo a menos que tú los exportes o compartas. Folio comparte estadísticas de uso anónimas (qué pantallas y funciones se usan) para mejorar la app; puedes desactivarlo en Preferencias. El micrófono solo se usa cuando grabas una nota de voz.
+Lipi funciona sin conexión. Tus notas y libros nunca salen de tu dispositivo a menos que tú los exportes o compartas. Lipi comparte estadísticas de uso anónimas (qué pantallas y funciones se usan) para mejorar la app; puedes desactivarlo en Preferencias. El micrófono solo se usa cuando grabas una nota de voz.
 
 Hecho para tabletas Android y pantallas con lápiz, y también funciona en teléfonos.
 ```
@@ -132,13 +132,13 @@ For each release. Keep them under 500 characters.
 English:
 
 ```text
-First release of Folio: handwritten notes, infinite canvas, PDF and EPUB reader, smart backups.
+First release of Lipi: handwritten notes, infinite canvas, PDF and EPUB reader, smart backups.
 ```
 
 Spanish:
 
 ```text
-Primera versión de Folio: notas a mano, lienzo infinito, lector de PDF y EPUB y copias de seguridad inteligentes.
+Primera versión de Lipi: notas a mano, lienzo infinito, lector de PDF y EPUB y copias de seguridad inteligentes.
 ```
 
 ## Store settings
@@ -154,7 +154,7 @@ Grow users → Store presence → **Store settings**.
 | Website | Your docs site URL |
 | Privacy policy | `https://<your-docs-domain>/privacy/` |
 
-Don't use tags for things Folio doesn't do (audio recorder, audiobook, handwriting recognition).
+Don't use tags for things Lipi doesn't do (audio recorder, audiobook, handwriting recognition).
 
 ## App content
 

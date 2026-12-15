@@ -1,9 +1,9 @@
 ---
 title: Live boards
-description: Excalidraw boards inside Folio with Folio's pen filters, a Live tab in the library, and live sessions for video calls.
+description: Excalidraw boards inside Lipi with Lipi's pen filters, a Live tab in the library, and live sessions for video calls.
 ---
 
-Live boards let you write with the stylus during a call while others watch and draw from a browser. A board is an [Excalidraw](https://excalidraw.com) scene running in a WebView. Folio filters the pen before the page sees it, so the board feels like a Folio notebook: the same threshold, pressure curve and sensitivity.
+Live boards let you write with the stylus during a call while others watch and draw from a browser. A board is an [Excalidraw](https://excalidraw.com) scene running in a WebView. Lipi filters the pen before the page sees it, so the board feels like a Lipi notebook: the same threshold, pressure curve and sensitivity.
 
 Status: proof of concept on the `development` branch (commit `9c50cd1`), tested on the tablet emulator and the XPPen MNP1095.
 
@@ -40,7 +40,7 @@ Status: proof of concept on the `development` branch (commit `9c50cd1`), tested 
 ### Excalidraw specifics
 
 - excalidraw.com keeps the scene in `localStorage`: `excalidraw` (elements) and `excalidraw-state` (appState).
-- **Pressure only counts with variable width.** Excalidraw stores `strokeOptions.variability` per stroke; its default, `"constant"`, ignores pen pressure. Folio sets `currentItemStrokeVariability = "variable"` every time a board loads.
+- **Pressure only counts with variable width.** Excalidraw stores `strokeOptions.variability` per stroke; its default, `"constant"`, ignores pen pressure. Lipi sets `currentItemStrokeVariability = "variable"` every time a board loads.
 - The *Live collaboration* button is `.collab-button`; a session shows up as `#room=<id>,<key>` in the page URL, which the header polls once a second.
 
 ### Saving and loading boards
@@ -84,7 +84,7 @@ A board must never leave the app looking frozen, whatever the network or the Sys
 
 - Depends on **excalidraw.com** and its room server. Self-hosting Excalidraw (and `excalidraw-room`) under our domain would remove the dependency and allow more line thinning than Excalidraw's fixed width range.
 - **Images** inserted on a board live in the page's IndexedDB and aren't saved with the board yet.
-- **During a live session** Excalidraw keeps the scene in the room; drawing done in a session may not reach Folio's saved copy.
+- **During a live session** Excalidraw keeps the scene in the room; drawing done in a session may not reach Lipi's saved copy.
 - A preview taken while a dialog is open shows the dialog.
 - Live boards aren't in `.folio` backups yet.
 - **Privacy:** boards load excalidraw.com, and a live session sends the drawing (end-to-end encrypted) through Excalidraw's servers. The privacy policy covers this; the Play Data safety form needs a review before live boards ship to production.

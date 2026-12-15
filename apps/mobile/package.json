@@ -1,5 +1,5 @@
 {
-  "name": "@folio/mobile",
+  "name": "@lipi/mobile",
   "private": true,
   "description": "Folio Kotlin Multiplatform app for Android. Gradle does the work; these scripts let Turborepo run it.",
   "scripts": {
