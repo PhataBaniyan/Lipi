@@ -1,6 +1,7 @@
 package com.allient.lipi.home
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,6 +60,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.allient.lipi.FolioBrand
+import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioChip
+import com.allient.lipi.FolioChipVariant
+import com.allient.lipi.FolioSegmentedRow
 import com.allient.lipi.InfinitePaper
 import com.allient.lipi.NewNotePage
 import com.allient.lipi.NotebookTemplateCatalog
@@ -109,7 +114,6 @@ internal fun NewNoteSheet(
     /** What the person uses Folio for ([Professions]): its shelf comes first and its templates lead Recommended. */
     profession: String = "",
 ) {
-    val primary = MaterialTheme.colorScheme.primary
     val shape = NewNotePage.shape(sizeId, landscape)
     val aspect = NewNotePage.pageAspect(sizeId, landscape)
     val stored = PagePaper.stored(paperColor)
@@ -149,13 +153,17 @@ internal fun NewNoteSheet(
             FlatBar(flow) {
                 val colour = paperMenuId(paperColor)
                 val vertical = stringResource(R.string.new_note_vertical); val horizontal = stringResource(R.string.new_note_horizontal)
-                fun page(id: String): @Composable () -> Unit = { Icon(if (id == "horizontal") Lucide.RectangleHorizontal else Lucide.RectangleVertical, null, Modifier.size(18.dp), tint = HomeMuted) }
 
                 PaperColourField("new-note-colour", stringResource(R.string.new_note_colour), colour, colourBook, colourPicker, false, onPaperColor)
                 FlatSelect("new-note-size", stringResource(R.string.new_note_size), NewNotePage.sizes.map { Choice(it.id, it.id) }, sizeId, onSize, null)
-                FlatSelect("new-note-orientation", stringResource(R.string.new_note_orientation), listOf(Choice("vertical", vertical, page("vertical")), Choice("horizontal", horizontal, page("horizontal"))),
-                            if (landscape) "horizontal" else "vertical", { onLandscape(it == "horizontal") }, page(if (landscape) "horizontal" else "vertical"))
-
+                FolioSegmentedRow(
+                    options = listOf("vertical", "horizontal"),
+                    selected = if (landscape) "horizontal" else "vertical",
+                    onSelected = { onLandscape(it == "horizontal") },
+                    label = { if (it == "horizontal") horizontal else vertical },
+                    modifier = Modifier.testTag("new-note-orientation"),
+                    tag = { "new-note-orientation-$it" },
+                )
             }
         },
         tabs = { SheetTabs(tabs.map { it to templateCategoryName(it) }, activeTab, onTab, "new-note-tab") },
@@ -186,18 +194,21 @@ internal fun SheetScaffold(
     previewShape: Float, previewTag: String, previewDescription: String, caption: String, preview: @Composable () -> Unit,
     bar: @Composable (flow: Boolean) -> Unit, tabs: @Composable () -> Unit, grid: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize().background(FolioBrand.Cream), contentAlignment = Alignment.TopCenter) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= 600.dp
         val pinned = maxHeight >= 560.dp
         val sideBySide = wide && !pinned
         val previewTile: @Composable () -> Unit = {
-            Box(Modifier.aspectRatio(1f / previewShape).clip(RoundedCornerShape(6.dp)).border(1.dp, FolioBrand.Hairline, RoundedCornerShape(6.dp)).testTag(previewTag).semantics { contentDescription = previewDescription }) { preview() }
+            Box(Modifier.aspectRatio(1f / previewShape).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surface)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                .testTag(previewTag).semantics { contentDescription = previewDescription }) { preview() }
         }
         val nameBlock: @Composable ColumnScope.() -> Unit = {
             OutlinedTextField(name, onName, Modifier.fillMaxWidth().testTag("new-notebook-name"), singleLine = true,
-                placeholder = { Text(stringResource(R.string.home_notebook_name)) }, shape = RoundedCornerShape(12.dp),
+                placeholder = { Text(stringResource(R.string.home_notebook_name)) }, shape = MaterialTheme.shapes.large,
+                textStyle = MaterialTheme.typography.titleMedium,
                 trailingIcon = { if (name.isNotEmpty()) HomeIconButton(Symbol.Close, stringResource(R.string.home_clear_name), false, { onName("") }, tag = "clear-name") })
-            Text(caption, Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 16.sp, color = HomeMuted)
+            Text(caption, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         val topBand: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -209,7 +220,7 @@ internal fun SheetScaffold(
             if (!pinned && !sideBySide) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "top") { topBand() }
                 item(span = { GridItemSpan(maxLineSpan) }, key = "bar") { bar(false) }
-                item(span = { GridItemSpan(maxLineSpan) }, key = "tabs") { Box(Modifier.padding(horizontal = 0.dp)) { tabs() } }
+                item(span = { GridItemSpan(maxLineSpan) }, key = "tabs") { tabs() }
             }
             grid()
         }
@@ -223,7 +234,7 @@ internal fun SheetScaffold(
                         bar(true)
                     }
                     Column(Modifier.weight(1f)) {
-                        Box(Modifier.padding(horizontal = 16.dp)) { tabs() }
+                        tabs()
                         Spacer(Modifier.height(10.dp))
                         TemplateGrid(wide, gridContent)
                     }
@@ -233,7 +244,7 @@ internal fun SheetScaffold(
                     Column {
                         Box(Modifier.padding(horizontal = 16.dp)) { topBand() }
                         Spacer(Modifier.height(10.dp)); bar(false)
-                        Box(Modifier.padding(horizontal = 16.dp)) { tabs() }
+                        tabs()
                     }
                     Spacer(Modifier.height(14.dp))
                 }
@@ -243,36 +254,38 @@ internal fun SheetScaffold(
     }
 }
 
-/** A slim flat bar: plain dropdown triggers on a faint band with hairlines above and below; it wraps when [flow] (a narrow column). */
+/** A slim flat bar of pill-shaped triggers on a soft tonal band; it wraps when [flow] (a narrow column). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FlatBar(flow: Boolean, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(com.allient.lipi.FolioColors.SurfaceRaised)) {
-        HorizontalDivider(color = FolioBrand.Hairline)
-        if (flow) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
-        HorizontalDivider(color = FolioBrand.Hairline)
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        if (flow) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+        else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
     }
 }
 
-/** The tab row under the bar: the chosen tab is sage with a short rounded underline, and a hairline runs below. Tags are "[tagPrefix]-id". */
+/**
+ * The template shelves under the bar as a scrolling row of filter chips; the chosen one also keeps a short rounded
+ * underline. Tags are "[tagPrefix]-id" on the chip and "[tagPrefix]-underline" on the chosen one's line.
+ */
 @Composable
 fun SheetTabs(tabs: List<Pair<String, String>>, active: String, onTab: (String) -> Unit, tagPrefix: String) {
-    val primary = MaterialTheme.colorScheme.primary
-    Column {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-            tabs.forEach { (id, label) ->
-                val on = id == active
-                Box(Modifier.height(48.dp).clickable(role = Role.Tab) { onTab(id) }.semantics { selected = on }.padding(horizontal = 14.dp).testTag("$tagPrefix-$id"), contentAlignment = Alignment.Center) {
-                    Column(Modifier.width(IntrinsicSize.Max), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(label, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal, color = if (on) primary else HomeMuted, maxLines = 1)
-                        // A short sage line under the chosen tab: inset from the label's edges, rounded ends.
-                        Box(Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp).fillMaxWidth().height(2.dp).clip(RoundedCornerShape(1.dp)).background(if (on) primary else Color.Transparent).then(if (on) Modifier.testTag("$tagPrefix-underline") else Modifier))
-                    }
-                }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tabs.forEach { (id, label) ->
+            val on = id == active
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                FolioChip(label, { onTab(id) }, modifier = Modifier.testTag("$tagPrefix-$id"), variant = FolioChipVariant.Filter, selected = on)
+                // A short accent line under the chosen chip: rounded ends, invisible for the others.
+                Box(
+                    Modifier.padding(top = 2.dp).width(18.dp).height(2.dp).clip(RoundedCornerShape(1.dp))
+                        .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
+                        .then(if (on) Modifier.testTag("$tagPrefix-underline") else Modifier),
+                )
             }
         }
-        HorizontalDivider(color = FolioBrand.Hairline)
     }
 }
 
@@ -288,14 +301,15 @@ fun rememberTileHighlight(source: MutableInteractionSource): TileHighlight {
 
 /**
  * The look of a tile's picture in every state, one rule for the template, canvas, own-template and PDF page grids: the
- * picture is never dimmed; selected has a 2 dp outline in the accent, keyboard focus a lighter 2 dp one, otherwise a
- * hairline. Pressed or hovered adds a very light tint clipped to the picture only, never behind the name under it.
+ * picture is never dimmed; selected has a bold outline in the accent, keyboard focus a lighter one, otherwise a hairline.
+ * Pressed or hovered adds a very light tint clipped to the picture only, never behind the name under it.
  */
 @Composable
 fun Modifier.tileFrame(selected: Boolean, highlight: TileHighlight, accent: Color = MaterialTheme.colorScheme.primary): Modifier {
-    val shape = RoundedCornerShape(6.dp)
-    val edge = when { selected -> accent; highlight.focused -> accent.copy(alpha = .6f); else -> FolioBrand.Hairline }
-    return clip(shape).border(if (selected || highlight.focused) 2.dp else 1.dp, edge, shape)
+    val shape = MaterialTheme.shapes.medium
+    val edge = when { selected -> accent; highlight.focused -> accent.copy(alpha = .6f); else -> MaterialTheme.colorScheme.outlineVariant }
+    val width by animateDpAsState(if (selected) 3.dp else if (highlight.focused) 2.dp else 1.dp)
+    return clip(shape).border(width, edge, shape)
 }
 
 /** The tint over a tile's picture while it is pressed or hovered; put it last inside the picture's box. */
@@ -304,28 +318,50 @@ fun BoxScope.TileTint(highlight: TileHighlight, accent: Color = MaterialTheme.co
     if (highlight.tinted) Box(Modifier.matchParentSize().background(accent.copy(alpha = .08f)))
 }
 
-/** A tile of the grid: a page-shaped picture with the sage outline when [selected] and its name under it, two lines at most. [content] draws the picture. */
+/**
+ * A tile of the grid: a page-shaped picture with the accent outline and a check badge when [selected], and its name in a
+ * soft accent pill under it, two lines at most. [content] draws the picture.
+ */
 @Composable
 fun SheetTile(label: String, selected: Boolean, shape: Float, tag: String, description: String, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val source = remember { MutableInteractionSource() }
     val highlight = rememberTileHighlight(source)
     Column(Modifier.clickable(interactionSource = source, indication = null, onClick = onClick).testTag(tag).semantics { contentDescription = description }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).tileFrame(selected, highlight)) { content(); TileTint(highlight) }
-        Text(label, Modifier.fillMaxWidth().padding(top = 4.dp), fontSize = 11.sp, lineHeight = 14.sp, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            color = if (selected) primary else HomeInk, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
+        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).tileFrame(selected, highlight)) {
+            content()
+            TileTint(highlight)
+            if (selected) {
+                Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(primary), contentAlignment = Alignment.Center) {
+                    Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onPrimary)
+                }
+            }
+        }
+        Box(
+            Modifier.fillMaxWidth().padding(top = 4.dp).clip(MaterialTheme.shapes.small)
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+        ) {
+            Text(label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
+        }
     }
 }
 
 
-/** The header of a New note or New canvas sheet: close, the title, and Create pinned at the right. */
+/** The header of a New note or New canvas sheet: the drag handle, close, the title, and Create pinned at the right. */
 @Composable
 internal fun SheetHeader(title: String, canCreate: Boolean, onClose: () -> Unit, onCreate: () -> Unit) {
-    Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        HomeIconButton(Symbol.Close, stringResource(R.string.new_note_close), false, onClose, tag = "back")
-        Text(title, Modifier.weight(1f), fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, color = HomeInk, textAlign = TextAlign.Center)
-        Button(onClick = onCreate, enabled = canCreate, modifier = Modifier.height(48.dp).testTag("confirm-create-notebook"), shape = RoundedCornerShape(24.dp)) {
-            Text(stringResource(R.string.home_create), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    Column(Modifier.fillMaxWidth()) {
+        // The expressive sheet's grabber: a short rounded bar, purely decorative on this full-screen sheet.
+        Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(36.dp).height(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .35f)))
+        }
+        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            HomeIconButton(Symbol.Close, stringResource(R.string.new_note_close), false, onClose, tag = "back")
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FolioButton(stringResource(R.string.home_create), onClick = onCreate, enabled = canCreate, modifier = Modifier.height(48.dp).testTag("confirm-create-notebook"))
         }
     }
 }
@@ -350,9 +386,9 @@ fun TemplateGrid(wide: Boolean, content: androidx.compose.foundation.lazy.grid.L
 }
 
 /**
- * A plain dropdown trigger for the flat bar: optional swatch or icon, the current choice, a small filled triangle that
- * turns over while the menu is open. One tap opens the menu (a check on the current choice); the 48 dp touch target is
- * invisible padding.
+ * A pill-shaped dropdown trigger for the flat bar: optional swatch or icon, the current choice and a chevron that turns
+ * over while the menu is open. One tap opens the menu (a check on the current choice); the 48 dp touch target is the
+ * pill itself.
  */
 @Composable
 fun FlatSelect(tag: String, description: String, choices: List<Choice>, selected: String, onPick: (String) -> Unit, currentIcon: (@Composable () -> Unit)?, triggerLabel: ((Choice) -> String)? = null) {
@@ -362,20 +398,20 @@ fun FlatSelect(tag: String, description: String, choices: List<Choice>, selected
     val turn by animateFloatAsState(if (open) 180f else 0f)
     Box {
         Row(
-            Modifier.heightIn(min = 48.dp).clickable(role = Role.DropdownList) { open = true }.padding(horizontal = 8.dp).testTag(tag).semantics { contentDescription = (triggerLabel?.invoke(current) ?: current.label).let { label -> if (description.isEmpty()) label else "$description: $label" } },
+            Modifier.heightIn(min = 48.dp).clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable(role = Role.DropdownList) { open = true }.padding(start = 14.dp, end = 10.dp).testTag(tag)
+                .semantics { contentDescription = (triggerLabel?.invoke(current) ?: current.label).let { label -> if (description.isEmpty()) label else "$description: $label" } },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             currentIcon?.invoke()
-            Text(triggerLabel?.invoke(current) ?: current.label, fontSize = 14.sp, lineHeight = 18.sp, color = HomeInk, maxLines = 1)
-            Canvas(Modifier.size(width = 9.dp, height = 5.dp).rotate(turn)) {
-                val triangle = androidx.compose.ui.graphics.Path().apply { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height); close() }
-                drawPath(triangle, HomeInk)
-            }
+            Text(triggerLabel?.invoke(current) ?: current.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Icon(Lucide.ChevronDown, contentDescription = null, modifier = Modifier.size(18.dp).rotate(turn), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(open, { open = false }, modifier = Modifier.penPressureFilter()) {
+        DropdownMenu(open, { open = false }, modifier = Modifier.penPressureFilter(), shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             choices.forEach { choice ->
                 val on = choice.id == current.id
-                DropdownMenuItem(text = { Text(choice.label, color = if (on) primary else HomeInk) }, modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-${choice.id}").semantics { choice.description?.let { contentDescription = it } },
+                DropdownMenuItem(text = { Text(choice.label, style = MaterialTheme.typography.bodyLarge, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal, color = if (on) primary else MaterialTheme.colorScheme.onSurface) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-${choice.id}").semantics { choice.description?.let { contentDescription = it } },
                     leadingIcon = choice.leading,
                     trailingIcon = if (!on && choice.actions.isEmpty()) null else ({
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -395,11 +431,13 @@ private fun RowActions(tag: String, choice: Choice, onChosen: () -> Unit) {
     var open by rememberSaveable("$tag-${choice.id}-actions") { mutableStateOf(false) }
     Box {
         IconButton({ open = true }, Modifier.size(48.dp).testTag("$tag-${choice.id}-more").semantics { contentDescription = choice.actionsLabel }) {
-            Icon(Lucide.Ellipsis, null, Modifier.size(20.dp), tint = HomeMuted)
+            Box(Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                Icon(Lucide.Ellipsis, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        DropdownMenu(open, { open = false }, modifier = Modifier.penPressureFilter()) {
+        DropdownMenu(open, { open = false }, modifier = Modifier.penPressureFilter(), shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
             choice.actions.forEach { action ->
-                DropdownMenuItem(text = { Text(action.label, color = HomeInk) }, modifier = Modifier.heightIn(min = 48.dp).testTag(action.id),
+                DropdownMenuItem(text = { Text(action.label, style = MaterialTheme.typography.bodyLarge) }, modifier = Modifier.heightIn(min = 48.dp).testTag(action.id),
                     onClick = { open = false; onChosen(); action.onClick() })
             }
         }

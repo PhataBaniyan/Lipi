@@ -1,5 +1,6 @@
 package com.allient.lipi.home
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -35,11 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioButtonVariant
 import com.allient.lipi.shared.R
-import androidx.compose.ui.res.stringResource
+import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.X
 
 private val FolderInk: Color get() = com.allient.lipi.FolioColors.Ink
-private val FolderMuted: Color get() = com.allient.lipi.FolioColors.Muted
 private val FolderColors = listOf(
     "sage" to Color(0xFFADCDBD), "blue" to Color(0xFFAECFF4),
     "lavender" to Color(0xFFC5BCEC), "rose" to Color(0xFFEDB7C7),
@@ -78,54 +82,63 @@ fun FolderEditorDialog(
                 modifier = Modifier.widthIn(max = 740.dp).fillMaxWidth().heightIn(max = maxHeight).testTag("folder-editor"),
             ) {
                 Column {
-                    Row(Modifier.fillMaxWidth().padding(start = 28.dp, top = 20.dp, end = 16.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(start = 28.dp, top = 20.dp, end = 16.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.folder_eyebrow), color = FolderMuted, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(if (existing == null) R.string.folder_title_new else R.string.folder_title_edit), color = FolderInk, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                            Text(stringResource(R.string.folder_eyebrow), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(if (existing == null) R.string.folder_title_new else R.string.folder_title_edit), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp))
                         }
                         val closeLabel = stringResource(R.string.folder_close_editor)
                         IconButton(onClick = onDismiss, modifier = Modifier.testTag("folder-editor-close").semantics { contentDescription = closeLabel }) {
-                            Text("×", fontSize = 28.sp, color = FolderMuted)
+                            Icon(Lucide.X, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    HorizontalDivider(color = Color(0xFFE9EDE8))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(28.dp)) {
                         val preview: @Composable (Modifier) -> Unit = { modifier ->
-                            Column(modifier.clip(RoundedCornerShape(20.dp)).background(com.allient.lipi.FolioColors.SurfaceRaised).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(stringResource(R.string.folder_live_preview), fontSize = 9.sp, letterSpacing = 1.6.sp, color = FolderMuted)
+                            Column(
+                                modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(20.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Text(stringResource(R.string.folder_live_preview), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.6.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Box(Modifier.padding(top = 18.dp, bottom = 12.dp).size(160.dp, 116.dp), contentAlignment = Alignment.Center) {
                                     artwork(style, if (style == "mosaic") Modifier.size(87.dp, 116.dp) else Modifier.fillMaxSize())
                                 }
-                                Text(name.trim().ifBlank { stringResource(R.string.folder_placeholder_name) }, color = FolderInk, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stringResource(R.string.folder_preview_summary, folderStyleName(style), folderColorName(color)), color = FolderMuted, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                                Text(name.trim().ifBlank { stringResource(R.string.folder_placeholder_name) }, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.folder_preview_summary, folderStyleName(style), folderColorName(color)), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
                         val fields: @Composable (Modifier) -> Unit = { modifier ->
                             Column(modifier) {
                                 val nameLabel = stringResource(R.string.folder_name_label)
-                                Text(nameLabel, color = FolderInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(nameLabel, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
                                 OutlinedTextField(
                                     value = name, onValueChange = { name = it; attempted = false },
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("folder-name").semantics { contentDescription = nameLabel },
-                                    placeholder = { Text(stringResource(R.string.folder_name_hint), color = FolderMuted, fontSize = 14.sp) },
-                                    singleLine = true, shape = RoundedCornerShape(12.dp),
+                                    placeholder = { Text(stringResource(R.string.folder_name_hint), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    singleLine = true, shape = MaterialTheme.shapes.medium,
                                     isError = duplicate || (attempted && name.isBlank()),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = { submit() }),
-                                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF477C65), unfocusedBorderColor = Color(0xFFD6DFD7), focusedTextColor = FolderInk, unfocusedTextColor = FolderInk),
                                 )
                                 Text(stringResource(if (duplicate) R.string.folder_duplicate else if (attempted && name.isBlank()) R.string.folder_name_required else R.string.folder_name_help),
-                                    color = if (duplicate || (attempted && name.isBlank())) MaterialTheme.colorScheme.error else FolderMuted,
-                                    fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 8.dp))
-                                Text(stringResource(R.string.folder_color_title), color = FolderInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
+                                    color = if (duplicate || (attempted && name.isBlank())) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                                Text(stringResource(R.string.folder_color_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp))
                                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                     FolderColors.forEach { (id, tint) ->
                                         val colorLabel = stringResource(R.string.folder_color_description, folderColorName(id))
-                                        Box(Modifier.weight(1f).height(48.dp).clip(CircleShape).selectable(color == id, role = Role.RadioButton, onClick = { color = id })
-                                            .testTag("folder-color-$id").semantics { contentDescription = colorLabel }, contentAlignment = Alignment.Center) {
-                                            Box(Modifier.size(34.dp).border(if (color == id) 2.dp else 0.dp, if (color == id) FolderInk else Color.Transparent, CircleShape).padding(4.dp).background(tint, CircleShape), contentAlignment = Alignment.Center) {
-                                                if (color == id) SelectionCheck(Modifier.size(14.dp))
-                                            }
+                                        val chosen = color == id
+                                        Box(
+                                            Modifier.weight(1f).height(48.dp).clip(CircleShape).selectable(chosen, role = Role.RadioButton, onClick = { color = id })
+                                                .testTag("folder-color-$id").semantics { contentDescription = colorLabel },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Box(
+                                                Modifier.size(36.dp)
+                                                    .border(if (chosen) 2.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                                    .padding(4.dp).background(tint, CircleShape),
+                                                contentAlignment = Alignment.Center,
+                                            ) { if (chosen) Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(14.dp), tint = FolderInk) }
                                         }
                                     }
                                 }
@@ -137,9 +150,9 @@ fun FolderEditorDialog(
                             preview(Modifier.fillMaxWidth()); fields(Modifier.fillMaxWidth())
                         }
                         Row(Modifier.padding(top = 28.dp, bottom = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.folder_style_title), color = FolderInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.folder_style_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
                             Spacer(Modifier.weight(1f))
-                            Text(stringResource(R.string.folder_style_subtitle), color = FolderMuted, fontSize = 11.sp)
+                            Text(stringResource(R.string.folder_style_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                         // Two rows on narrow screens preserve comfortable touch targets.
                         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -150,15 +163,19 @@ fun FolderEditorDialog(
                                         val label = folderStyleName(id)
                                         val styleLabel = stringResource(R.string.folder_style_description, label)
                                         val chosen = style == id
-                                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                                            .background(if (chosen) com.allient.lipi.FolioColors.AccentSoft else com.allient.lipi.FolioColors.SurfaceRaised)
-                                            .border(if (chosen) 1.5.dp else 1.dp, if (chosen) Color(0xFF628873) else Color(0xFFE3E8E0), RoundedCornerShape(14.dp))
-                                            .selectable(chosen, role = Role.RadioButton, onClick = { style = id }).testTag("folder-style-$id")
-                                            .semantics { contentDescription = styleLabel }.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        val background by animateColorAsState(if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        val edge by animateColorAsState(if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+                                        Column(
+                                            Modifier.weight(1f).clip(MaterialTheme.shapes.medium).background(background)
+                                                .border(if (chosen) 2.dp else 1.dp, edge, MaterialTheme.shapes.medium)
+                                                .selectable(chosen, role = Role.RadioButton, onClick = { style = id }).testTag("folder-style-$id")
+                                                .semantics { contentDescription = styleLabel }.padding(12.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
                                             artwork(id, if (id == "mosaic") Modifier.size(44.dp, 58.dp) else Modifier.size(76.dp, 58.dp))
                                             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                                if (chosen) SelectionCheck(Modifier.size(12.dp))
-                                                Text(label, fontSize = 11.sp, color = FolderInk, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                if (chosen) Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
+                                                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                             }
                                         }
                                     }
@@ -167,26 +184,15 @@ fun FolderEditorDialog(
                             }
                         }
                     }
-                    HorizontalDivider(color = Color(0xFFE9EDE8))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_cancel), color = FolderMuted) }
-                        Spacer(Modifier.width(12.dp))
-                        Button(onClick = submit, enabled = valid, modifier = Modifier.height(48.dp).testTag("folder-save"), shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = FolderInk, contentColor = com.allient.lipi.FolioColors.Background), contentPadding = PaddingValues(horizontal = 24.dp)) {
-                            Text(stringResource(if (existing == null) R.string.folder_create else R.string.folder_save_changes), fontWeight = FontWeight.SemiBold)
-                        }
+                        FolioButton(stringResource(R.string.home_cancel), onClick = onDismiss, variant = FolioButtonVariant.Text)
+                        Spacer(Modifier.width(8.dp))
+                        FolioButton(stringResource(if (existing == null) R.string.folder_create else R.string.folder_save_changes), onClick = submit, enabled = valid, modifier = Modifier.height(48.dp).testTag("folder-save"))
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SelectionCheck(modifier: Modifier) {
-    Canvas(modifier) {
-        val check = Path().apply { moveTo(size.width * .16f, size.height * .5f); lineTo(size.width * .4f, size.height * .74f); lineTo(size.width * .85f, size.height * .23f) }
-        drawPath(check, FolderInk, style = Stroke(2.dp.toPx()))
     }
 }
 

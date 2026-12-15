@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +30,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioButtonVariant
+import com.allient.lipi.FolioSegmentedRow
 import com.allient.lipi.home.AddOwnTemplateTile
-import com.allient.lipi.home.Choice
 import com.allient.lipi.home.DeleteOwnTemplateDialog
 import com.allient.lipi.home.FlatBar
-import com.allient.lipi.home.FlatSelect
 import com.allient.lipi.home.PaperSwatch
 import com.allient.lipi.home.paperColourChoices
 import com.allient.lipi.home.paperMenuId
@@ -65,17 +65,25 @@ internal fun ColumnScope.TemplatesPanel(
     deleting?.let { id -> DeleteOwnTemplateDialog(onConfirm = { own.api.onDelete(id); deleting = null }, onDismiss = { deleting = null }) }
     FlatBar(flow = false) {
         PaperColourSelect("page-colour", stringResource(R.string.editor_page_colour), page.paperColor, onColour)
-        FlatSelect("applies-to", stringResource(R.string.editor_applies_to), listOf(Choice("page", stringResource(R.string.editor_current_page)), Choice("all", stringResource(R.string.editor_all_pages))),
-            if (applyAll) "all" else "page", { onApplyAll(it == "all") }, null)
+        val allPages = stringResource(R.string.editor_all_pages)
+        val currentPage = stringResource(R.string.editor_current_page)
+        FolioSegmentedRow(
+            options = listOf("page", "all"),
+            selected = if (applyAll) "all" else "page",
+            onSelected = { onApplyAll(it == "all") },
+            label = { if (it == "all") allPages else currentPage },
+            modifier = Modifier.testTag("applies-to"),
+            tag = { "applies-to-$it" },
+        )
     }
-    Box(Modifier.padding(horizontal = 16.dp)) { SheetTabs(tabs.map { it to templateCategoryName(it) }, active, onTab, "template-tab") }
+    SheetTabs(tabs.map { it to templateCategoryName(it) }, active, onTab, "template-tab")
     Spacer(Modifier.size(10.dp))
     Box(Modifier.weight(1f).fillMaxWidth()) {
         TemplateGrid(wide) {
             if (active == "Custom") {
                 val hasOwn = page.templatePictures().isNotEmpty() || (applyAll && notebook.pages.any { it.templatePictures().isNotEmpty() })
                 if (hasOwn) item(span = { GridItemSpan(maxLineSpan) }, key = "remove-own") {
-                    TextButton(onClick = onRemoveOwn, modifier = Modifier.heightIn(min = 48.dp).testTag("remove-own-template")) { Text(stringResource(R.string.editor_own_template_remove), fontSize = 14.sp) }
+                    FolioButton(stringResource(R.string.editor_own_template_remove), onClick = onRemoveOwn, modifier = Modifier.heightIn(min = 48.dp).testTag("remove-own-template"), variant = FolioButtonVariant.Text)
                 }
                 item(key = "custom-add") { AddOwnTemplateTile(shape) { source -> own.api.onAdd(source, NewNotePage.DEFAULT_SIZE, aspect > 0f) } }
                 val current = page.templatePictures().map { it.path }

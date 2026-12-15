@@ -4,37 +4,40 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioButtonVariant
+import com.allient.lipi.FolioDialog
 import com.allient.lipi.NewNoteMemory
 import com.allient.lipi.PagePaper
 import com.allient.lipi.paperColourName
+import com.allient.lipi.shared.R
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Palette
-import com.allient.lipi.shared.R
-import androidx.compose.ui.res.stringResource
 
 /** Opens the host's colour picker for [initial] (an ARGB colour); [onApply] gets the chosen one and the name typed for it (empty when none). */
 typealias ColourPicker = @Composable (initial: Int, onDismiss: () -> Unit, onApply: (argb: Int, name: String) -> Unit) -> Unit
@@ -45,10 +48,18 @@ class PaperColourBook(val memory: NewNoteMemory = NewNoteMemory(), val change: (
 /** The menu id of a stored paper colour: "white" for none, else the stored value. */
 fun paperMenuId(stored: String): String = PagePaper.stored(stored).ifEmpty { "white" }
 
-/** A round swatch of the colour with this menu id or stored value. */
+/** A round swatch of the colour with this menu id or stored value; [selected] rings it in the accent. */
 @Composable
-fun PaperSwatch(id: String, size: Int = 20) {
-    Box(Modifier.size(size.dp).clip(CircleShape).background(Color(PagePaper.argb(PagePaper.stored(id)))).border(1.dp, HomeLine, CircleShape))
+fun PaperSwatch(id: String, size: Int = 20, selected: Boolean = false) {
+    Box(
+        Modifier.size(size.dp).clip(CircleShape)
+            .background(Color(PagePaper.argb(PagePaper.stored(id))))
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                CircleShape,
+            ),
+    )
 }
 
 /**
@@ -62,11 +73,11 @@ fun paperColourChoices(memory: NewNoteMemory, current: String, onRename: (String
     val now = PagePaper.stored(current).takeIf { PagePaper.isHex(it) && PagePaper.presets.none { p -> p.id == it } && it !in memory.recents }
     val rename = stringResource(R.string.paper_colour_rename); val delete = stringResource(R.string.paper_colour_delete); val save = stringResource(R.string.paper_colour_save)
     @Composable fun moreFor(hex: String) = stringResource(R.string.paper_colour_more, memory.nameOf(hex))
-    return PagePaper.presets.map { Choice(it.id, paperColourName(it.id), leading = { PaperSwatch(it.id) }) } +
-        listOfNotNull(now).map { hex -> Choice(hex, hex, leading = { PaperSwatch(hex) }, actions = listOf(ChoiceAction("paper-colour-save", save) { onSave(hex) }), actionsLabel = moreFor(hex)) } +
-        memory.saved.map { hex -> Choice(hex, memory.nameOf(hex), leading = { PaperSwatch(hex) },
+    return PagePaper.presets.map { preset -> Choice(preset.id, paperColourName(preset.id), leading = { PaperSwatch(preset.id, selected = preset.id == current) }) } +
+        listOfNotNull(now).map { hex -> Choice(hex, hex, leading = { PaperSwatch(hex, selected = hex == current) }, actions = listOf(ChoiceAction("paper-colour-save", save) { onSave(hex) }), actionsLabel = moreFor(hex)) } +
+        memory.saved.map { hex -> Choice(hex, memory.nameOf(hex), leading = { PaperSwatch(hex, selected = hex == current) },
             actions = listOf(ChoiceAction("paper-colour-rename", rename) { onRename(hex) }, ChoiceAction("paper-colour-delete", delete) { onDelete(hex) }), actionsLabel = moreFor(hex)) } +
-        Choice("custom", stringResource(R.string.paper_custom), leading = { Icon(Lucide.Palette, null, Modifier.size(20.dp), tint = HomeMuted) })
+        Choice("custom", stringResource(R.string.paper_custom), leading = { Icon(Lucide.Palette, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) })
 }
 
 /**
@@ -101,20 +112,26 @@ private fun RenameColourDialog(hex: String, start: String, onDismiss: () -> Unit
     var name by rememberSaveable(hex) { mutableStateOf(start) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.paper_colour_rename)) },
-        text = {
-            OutlinedTextField(name, { name = it.replace('\n', ' ').take(NewNoteMemory.MAX_NAME) }, singleLine = true,
-                label = { Text(stringResource(R.string.paper_colour_name)) }, placeholder = { Text(hex) }, supportingText = { Text(stringResource(R.string.paper_colour_name_hint)) },
-                leadingIcon = { PaperSwatch(hex) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone(name) }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("paper-colour-name-field"))
-        },
-        confirmButton = { TextButton({ onDone(name) }, Modifier.testTag("paper-colour-name-done")) { Text(stringResource(R.string.paper_colour_done)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.paper_colour_cancel)) } })
+    FolioDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.paper_colour_rename),
+        confirmButton = { FolioButton(stringResource(R.string.paper_colour_done), onClick = { onDone(name) }, modifier = Modifier.testTag("paper-colour-name-done")) },
+        dismissButton = { FolioButton(stringResource(R.string.paper_colour_cancel), onClick = onDismiss, variant = FolioButtonVariant.Text) },
+    ) {
+        OutlinedTextField(name, { name = it.replace('\n', ' ').take(NewNoteMemory.MAX_NAME) }, singleLine = true,
+            label = { Text(stringResource(R.string.paper_colour_name)) }, placeholder = { Text(hex) }, supportingText = { Text(stringResource(R.string.paper_colour_name_hint)) },
+            leadingIcon = { PaperSwatch(hex) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onDone(name) }),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).focusRequester(focus).testTag("paper-colour-name-field"))
+    }
 }
 
 @Composable
 private fun DeleteColourDialog(label: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.paper_colour_delete_title, label)) }, text = { Text(stringResource(R.string.paper_colour_delete_detail)) },
-        confirmButton = { TextButton(onConfirm, Modifier.testTag("paper-colour-delete-confirm")) { Text(stringResource(R.string.paper_colour_delete)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.paper_colour_cancel)) } })
+    FolioDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.paper_colour_delete_title, label),
+        text = stringResource(R.string.paper_colour_delete_detail),
+        confirmButton = { FolioButton(stringResource(R.string.paper_colour_delete), onClick = onConfirm, modifier = Modifier.testTag("paper-colour-delete-confirm")) },
+        dismissButton = { FolioButton(stringResource(R.string.paper_colour_cancel), onClick = onDismiss, variant = FolioButtonVariant.Text) },
+    )
 }

@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,48 +21,50 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.allient.lipi.FolioBrand
-import com.composables.icons.lucide.*
+import com.allient.lipi.FolioBottomSheet
+import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioButtonVariant
+import com.allient.lipi.FolioDialog
+import com.allient.lipi.FolioListRow
 import com.allient.lipi.shared.R
-import androidx.compose.ui.res.stringResource
+import com.composables.icons.lucide.*
 
 /** The first tile of the Custom shelf: a dashed page with a plus, which opens a sheet with the three places a template can come from. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AddOwnTemplateTile(shape: Float, onAdd: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val primary = MaterialTheme.colorScheme.primary
     val add = stringResource(R.string.custom_template_add)
+    val outline = MaterialTheme.colorScheme.outline
+    val primary = MaterialTheme.colorScheme.primary
+    val shapeOutline = MaterialTheme.shapes.medium
     Column {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).clip(RoundedCornerShape(6.dp)).clickable { open = true }.testTag("custom-template-add").semantics { contentDescription = add }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).clip(shapeOutline).clickable { open = true }.testTag("custom-template-add").semantics { contentDescription = add }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
-                drawRoundRect(HomeLine, cornerRadius = CornerRadius(6.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+                drawRoundRect(outline, cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
             }
-            Box(Modifier.size(40.dp).clip(CircleShape).background(primary), contentAlignment = Alignment.Center) { HomeSymbol(Symbol.Plus, Modifier.size(22.dp), tint = Color.White) }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(primary), contentAlignment = Alignment.Center) {
+                Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimary)
+            }
         }
-        Text(add, Modifier.fillMaxWidth().padding(top = 6.dp), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = HomeInk)
+        Text(add, Modifier.fillMaxWidth().padding(top = 6.dp), style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
     }
-    if (open) ModalBottomSheet(onDismissRequest = { open = false }, containerColor = FolioBrand.Cream, modifier = Modifier.testTag("custom-template-sheet")) {
-        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 20.dp)) {
-            Text(add, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp, lineHeight = 18.sp, color = HomeMuted)
+    if (open) FolioBottomSheet(onDismissRequest = { open = false }, modifier = Modifier.testTag("custom-template-sheet")) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
+            Text(add, Modifier.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             listOf(Triple("camera", R.string.custom_template_camera, Lucide.Camera), Triple("gallery", R.string.custom_template_gallery, Lucide.Image), Triple("pdf", R.string.custom_template_pdf, Lucide.FileText)).forEach { (source, label, icon) ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable { open = false; onAdd(source) }.padding(horizontal = 12.dp).testTag("custom-template-$source"),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Icon(icon, null, Modifier.size(22.dp), tint = primary)
-                    Text(stringResource(label), fontSize = 16.sp, lineHeight = 22.sp, color = HomeInk)
-                }
+                FolioListRow(title = stringResource(label), leadingIcon = icon, onClick = { open = false; onAdd(source) }, modifier = Modifier.testTag("custom-template-$source"))
             }
-            TextButton(onClick = { open = false }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("custom-template-cancel")) { Text(stringResource(R.string.custom_template_cancel), fontSize = 16.sp) }
+            FolioButton(stringResource(R.string.custom_template_cancel), onClick = { open = false }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("custom-template-cancel"), variant = FolioButtonVariant.Text)
         }
     }
 }
@@ -89,9 +87,11 @@ fun LazyGridScope.ownTemplateTiles(
             draw(item)
             val delete = stringResource(R.string.custom_template_delete_named, label)
             IconButton({ onDelete(item.id) }, Modifier.align(Alignment.TopEnd).size(48.dp).testTag("delete-custom-${item.id}").semantics { contentDescription = delete }) {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .9f)).border(1.dp, FolioBrand.Hairline, CircleShape), contentAlignment = Alignment.Center) {
-                    HomeSymbol(Symbol.Trash, Modifier.size(18.dp), tint = HomeInk)
-                }
+                Box(
+                    Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) { HomeSymbol(Symbol.Trash, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurface) }
             }
         }
     }
@@ -100,8 +100,11 @@ fun LazyGridScope.ownTemplateTiles(
 /** "Delete this template?": notes already made from it keep their copy. */
 @Composable
 fun DeleteOwnTemplateDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.custom_template_delete_title)) }, text = { Text(stringResource(R.string.custom_template_delete_detail)) },
-        confirmButton = { TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm-delete-custom-template")) { Text(stringResource(R.string.custom_template_delete)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.custom_template_cancel)) } })
+    FolioDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.custom_template_delete_title),
+        text = stringResource(R.string.custom_template_delete_detail),
+        confirmButton = { FolioButton(stringResource(R.string.custom_template_delete), onClick = onConfirm, modifier = Modifier.testTag("confirm-delete-custom-template")) },
+        dismissButton = { FolioButton(stringResource(R.string.custom_template_cancel), onClick = onDismiss, variant = FolioButtonVariant.Text) },
+    )
 }
