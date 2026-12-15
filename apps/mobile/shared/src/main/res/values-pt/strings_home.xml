@@ -337,6 +337,8 @@
     <string name="sidebar_no_folders">Nenhuma pasta ainda</string>
     <string name="sidebar_recent">Recentes</string>
     <string name="sidebar_favorites">Favoritos</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_settings">Configurações</string>
 
     <!-- Preferences -->
     <string name="prefs_title">Preferências</string>

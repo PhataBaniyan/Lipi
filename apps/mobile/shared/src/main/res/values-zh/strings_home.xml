@@ -328,6 +328,8 @@
     <string name="sidebar_no_folders">暂无文件夹</string>
     <string name="sidebar_recent">最近</string>
     <string name="sidebar_favorites">收藏</string>
+    <string name="nav_library">资料库</string>
+    <string name="nav_settings">设置</string>
 
     <!-- Preferences -->
     <string name="prefs_title">偏好设置</string>

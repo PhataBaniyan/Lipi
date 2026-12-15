@@ -360,6 +360,8 @@
     <string name="sidebar_no_folders">Aucun dossier pour l\'instant</string>
     <string name="sidebar_recent">Récents</string>
     <string name="sidebar_favorites">Favoris</string>
+    <string name="nav_library">Bibliothèque</string>
+    <string name="nav_settings">Paramètres</string>
 
     <!-- Préférences -->
     <string name="prefs_title">Préférences</string>

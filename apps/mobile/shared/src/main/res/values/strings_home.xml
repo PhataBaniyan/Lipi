@@ -344,6 +344,8 @@
     <string name="sidebar_no_folders">No folders yet</string>
     <string name="sidebar_recent">Recent</string>
     <string name="sidebar_favorites">Favorites</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_settings">Settings</string>
 
     <!-- Preferences -->
     <string name="prefs_title">Preferences</string>

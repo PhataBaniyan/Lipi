@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -434,11 +435,12 @@ fun FolioWavyProgress(
 // ---------------------------------------------------------------------------------------------
 // Floating action button menu
 
-/** One action of a [FolioFabMenu]. [icon] is decorative; [label] names the action. */
+/** One action of a [FolioFabMenu]. [icon] is decorative; [label] names the action; [tag] is its test tag. */
 data class FolioFabMenuItem(
     val label: String,
     val icon: ImageVector,
     val onClick: () -> Unit,
+    val tag: String? = null,
 )
 
 /**
@@ -469,6 +471,7 @@ fun FolioFabMenu(
                 onClick = item.onClick,
                 text = { Text(item.label) },
                 icon = { Icon(item.icon, contentDescription = null) },
+                modifier = if (item.tag != null) Modifier.testTag(item.tag) else Modifier,
             )
         }
     }

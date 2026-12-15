@@ -9,11 +9,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -26,40 +24,33 @@ import androidx.compose.ui.unit.sp
 import com.allient.lipi.shared.R
 import androidx.compose.ui.res.stringResource
 
-/** Library navigation. [current] is "home", "recent", "favorites", "trash", "preferences", "about" or "folder:<id>". */
+/**
+ * The Library's folder drawer: the folder tree (tapping one filters the library to it), the root of
+ * the library and a create-folder action. Top-level destinations live in the navigation suite, not here.
+ * [currentFolderId] is null at the library root.
+ */
 @Composable
-internal fun HomeSidebar(folders: List<NoteFolder>, current: String, trashCount: Int, modifier: Modifier, onSelect: (String) -> Unit, onCreateFolder: () -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(true) }
+internal fun FolderDrawer(folders: List<NoteFolder>, currentFolderId: String?, modifier: Modifier,
+                          onSelectFolder: (String?) -> Unit, onCreateFolder: () -> Unit) {
     Column(modifier.background(HomeSidebarBackground).padding(horizontal = 12.dp).testTag("home-sidebar")) {
         Row(Modifier.padding(start = 12.dp, top = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             com.allient.lipi.FolioSymbol(Modifier.size(width = 25.dp, height = 28.dp))
             Text("Lipi", Modifier.padding(start = 10.dp), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = HomeInk, letterSpacing = (-.3).sp)
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SidebarItem(Symbol.Notes, stringResource(R.string.sidebar_notes), current == "home", { onSelect("home") }, tag = "notes")
-            SidebarItem(Symbol.Folder, stringResource(R.string.sidebar_folders), false, { expanded = !expanded }, tag = "folders") {
-                val createLabel = stringResource(R.string.sidebar_create_folder)
-                val toggleLabel = stringResource(if (expanded) R.string.sidebar_collapse_folders else R.string.sidebar_expand_folders)
-                Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onCreateFolder).semantics { contentDescription = createLabel }.testTag("sidebar-create-folder"),
-                    contentAlignment = Alignment.Center) { HomeSymbol(Symbol.Plus, Modifier.size(15.dp)) }
-                Box(Modifier.size(40.dp).clip(CircleShape).clickable { expanded = !expanded }.semantics { contentDescription = toggleLabel },
-                    contentAlignment = Alignment.Center) { HomeSymbol(Symbol.ChevronDown, Modifier.size(15.dp).rotate(if (expanded) 0f else -90f)) }
-            }
-            if (expanded) {
-                folders.folderTree().forEach { (folder, depth) ->
-                    SidebarItem(null, folder.name, current == "folder:${folder.id}", { onSelect("folder:${folder.id}") }, tag = folder.name.lowercase().replace(' ', '-'), indent = true, folder = folder, depth = depth)
-                }
-                if (folders.isEmpty()) Text(stringResource(R.string.sidebar_no_folders), Modifier.padding(start = 52.dp, top = 4.dp, bottom = 8.dp), fontSize = 12.sp, color = HomeMuted)
-            }
-            SidebarItem(Symbol.Clock, stringResource(R.string.sidebar_recent), current == "recent", { onSelect("recent") }, tag = "recent")
-            SidebarItem(Symbol.Star, stringResource(R.string.sidebar_favorites), current == "favorites", { onSelect("favorites") }, tag = "favorites")
-            SidebarItem(Symbol.Trash, stringResource(R.string.home_trash_title), current == "trash", { onSelect("trash") }, tag = "trash-bin") {
-                if (trashCount > 0) Text("$trashCount", Modifier.padding(end = 8.dp), fontSize = 12.sp, color = HomeMuted)
-            }
+        SidebarItem(Symbol.Notes, stringResource(R.string.sidebar_notes), currentFolderId == null, { onSelectFolder(null) }, tag = "notes")
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, bottom = 4.dp).testTag("sidebar-folders"), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.sidebar_folders), Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = HomeMuted)
+            val createLabel = stringResource(R.string.sidebar_create_folder)
+            Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onCreateFolder).semantics { contentDescription = createLabel }.testTag("sidebar-create-folder"),
+                contentAlignment = Alignment.Center) { HomeSymbol(Symbol.Plus, Modifier.size(15.dp)) }
         }
-        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(HomeHairline))
-        SidebarItem(Symbol.Gear, stringResource(R.string.prefs_title), current == "preferences", { onSelect("preferences") }, tag = "preferences")
-        SidebarItem(Symbol.Info, stringResource(R.string.about_title), current == "about", { onSelect("about") }, tag = "about")
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            folders.folderTree().forEach { (folder, depth) ->
+                SidebarItem(null, folder.name, currentFolderId == folder.id, { onSelectFolder(folder.id) }, tag = folder.name.lowercase().replace(' ', '-'),
+                    indent = true, folder = folder, depth = depth)
+            }
+            if (folders.isEmpty()) Text(stringResource(R.string.sidebar_no_folders), Modifier.padding(start = 52.dp, top = 4.dp, bottom = 8.dp), fontSize = 12.sp, color = HomeMuted)
+        }
         Spacer(Modifier.height(16.dp))
     }
 }

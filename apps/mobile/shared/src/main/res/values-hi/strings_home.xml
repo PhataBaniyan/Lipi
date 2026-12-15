@@ -344,6 +344,8 @@
     <string name="sidebar_no_folders">अभी कोई फ़ोल्डर नहीं है</string>
     <string name="sidebar_recent">हाल के</string>
     <string name="sidebar_favorites">पसंदीदा</string>
+    <string name="nav_library">लाइब्रेरी</string>
+    <string name="nav_settings">सेटिंग</string>
 
     <!-- Preferences -->
     <string name="prefs_title">सेटिंग</string>

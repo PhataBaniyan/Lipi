@@ -1,13 +1,12 @@
 package com.allient.lipi.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -24,25 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.allient.lipi.shared.R
 import androidx.compose.ui.res.stringResource
-
-/** Centered segmented control; the selected segment is filled with the accent colour. */
-@Composable
-internal fun SegmentPill(options: List<Pair<String, String>>, selected: String, compact: Boolean, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    val style = LocalHomeStyle.current
-    Surface(modifier, shape = RoundedCornerShape(style.pill), color = com.allient.lipi.FolioColors.Surface, shadowElevation = 3.dp, border = BorderStroke(1.dp, HomeHairline)) {
-        Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            options.forEach { (id, label) ->
-                val on = id == selected
-                Box(Modifier.clip(RoundedCornerShape((style.pill - 4.dp).coerceAtLeast(2.dp))).background(if (on) style.accent else Color.Transparent)
-                    // A minimum width keeps short labels ("All", "Live") from becoming tiny pills.
-                    .clickable { onSelect(id) }.heightIn(min = 40.dp).widthIn(min = if (compact) 60.dp else 72.dp).padding(horizontal = if (compact) 13.dp else 22.dp)
-                    .testTag("segment-$id").semantics { contentDescription = label; this.selected = on }, contentAlignment = Alignment.Center) {
-                    Text(label, color = if (on) Color.White else HomeInk, fontSize = 14.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun SectionHeader(key: String, title: String, count: Int, foldable: Boolean, open: Boolean, onToggle: () -> Unit) {
@@ -82,7 +61,7 @@ internal fun LibraryTile(
     val style = LocalHomeStyle.current
     val marked = highlighted || selected == true
     if (grid) Column(modifier.fillMaxWidth()) {
-        val shape = RoundedCornerShape(style.card)
+        val shape = MaterialTheme.shapes.large
         Box(Modifier.fillMaxWidth().aspectRatio(.75f).clip(shape).border(if (marked) 2.dp else 1.dp, if (marked) style.accent else HomeLine, shape)
             .background(if (highlighted) style.soft else previewBackground), contentAlignment = Alignment.Center) {
             preview()
@@ -94,7 +73,7 @@ internal fun LibraryTile(
         }
         Text(subtitle, fontSize = 10.sp, lineHeight = 13.sp, color = subtitleColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
     } else {
-        val shape = RoundedCornerShape(style.item)
+        val shape = MaterialTheme.shapes.medium
         Row(Modifier.fillMaxWidth().clip(shape).background(if (marked) style.soft else com.allient.lipi.FolioColors.SurfaceRaised).then(modifier).padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (selected != null) SelectionMark(selected, Modifier.padding(end = 10.dp))

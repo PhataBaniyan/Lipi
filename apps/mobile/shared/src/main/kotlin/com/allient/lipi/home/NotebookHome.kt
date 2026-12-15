@@ -1,6 +1,12 @@
 package com.allient.lipi.home
 
 import com.allient.lipi.FolioDialogSurface
+import com.allient.lipi.FolioChip
+import com.allient.lipi.FolioChipVariant
+import com.allient.lipi.FolioFabMenu
+import com.allient.lipi.FolioFabMenuItem
+import com.allient.lipi.FolioSearchField
+import com.allient.lipi.FolioTopAppBar
 
 import com.allient.lipi.penPressureFilter
 
@@ -19,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,7 +57,6 @@ import com.allient.lipi.InfinitePaper
 import com.allient.lipi.LucideGlyph
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.composables.icons.lucide.*
-import androidx.compose.foundation.shape.CircleShape
 import com.allient.lipi.NotebookTemplateCatalog
 import com.allient.lipi.NewNoteMemory
 import com.allient.lipi.NewNotePage
@@ -67,6 +74,7 @@ import com.allient.lipi.templateName
 import com.allient.lipi.shared.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
 
 private val Ink: Color get() = HomeInk
 private val Muted: Color get() = HomeMuted
@@ -99,6 +107,7 @@ private fun <T> List<T>.sortedFor(sort: String, recent: Boolean, name: (T) -> St
     else -> sortedByDescending(edited)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotebookHome(
     notebooks: List<HomeNotebook>, settings: LibrarySettings, isSaving: Boolean,
@@ -144,8 +153,11 @@ fun NotebookHome(
     now: () -> Long = { 0L }, formatDate: (Long) -> String = { "" }, appVersion: String = "",
 ) {
     var screen by rememberSaveable { mutableStateOf("home") }
-    var viewName by rememberSaveable { mutableStateOf(HomeView.Home.name) }
-    val view = HomeView.entries.firstOrNull { it.name == viewName } ?: HomeView.Home
+    val view = when (screen) {
+        "recent" -> HomeView.Recent
+        "favorites" -> HomeView.Favorites
+        else -> HomeView.Home
+    }
     var segment by rememberSaveable { mutableStateOf("all") }
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
     var search by rememberSaveable { mutableStateOf("") }
@@ -155,8 +167,8 @@ fun NotebookHome(
     var sortMenu by remember { mutableStateOf(false) }
     var fabMenu by remember { mutableStateOf(false) }
     var newBoard by remember { mutableStateOf(false) }
-    var drawerOpen by rememberSaveable { mutableStateOf(false) }
-    var sidebarPinned by rememberSaveable { mutableStateOf(true) }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
     var selecting by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable(saver = listSaver<MutableState<Set<String>>, String>({ it.value.toList() }, { mutableStateOf(it.toSet()) })) { mutableStateOf(setOf()) }
     var folds by remember { mutableStateOf(mapOf<String, Boolean>()) }
@@ -192,16 +204,17 @@ fun NotebookHome(
     // Resolved when shown, so the message is in the current app language.
     var notice by remember { mutableStateOf<(@Composable () -> String)?>(null) }
     val exitSelection = { selecting = false; selected = emptySet() }
-    DisposableEffect(screen, folderId, searchMode, tag, drawerOpen, selecting, view, dragArmedId) {
+    DisposableEffect(screen, folderId, searchMode, tag, drawerState.currentValue, selecting, dragArmedId) {
         onBackAction(when {
-            drawerOpen -> ({ drawerOpen = false })
+            drawerState.currentValue != DrawerValue.Closed -> ({ drawerScope.launch { drawerState.close() }; Unit })
             screen == "hub-create" -> ({ screen = "create" })
-            screen != "home" -> ({ screen = "home" })
+            screen == "create" || screen == "hub" -> ({ screen = "home" })
+            screen == "trash" || screen == "preferences" || screen == "about" -> ({ screen = "settings"; notice = null })
             selecting -> exitSelection
             dragArmedId != null -> ({ dragArmedId = null; notice = null })
             searchMode.isNotEmpty() || tag != null -> ({ searchMode = ""; search = ""; tag = null })
             folderId != null -> ({ folderId = null; dragArmedId = null })
-            view != HomeView.Home -> ({ viewName = HomeView.Home.name })
+            screen != "home" -> ({ screen = "home" })
             else -> null
         })
         onDispose { onBackAction(null) }
@@ -292,32 +305,29 @@ fun NotebookHome(
 
     CompositionLocalProvider(LocalHomeStyle provides style) {
     BoxWithConstraints(Modifier.fillMaxSize().background(HomeBackground).onGloballyPositioned { rootOrigin = it.boundsInRoot().topLeft }) {
-        val wide = maxWidth >= 720.dp
-        val screenWidth = maxWidth
-        val sidebarShown = wide && sidebarPinned && screen in setOf("home", "trash", "preferences", "about")
-        val compactBar = (if (sidebarShown) maxWidth - 265.dp else maxWidth) < 560.dp
-        LaunchedEffect(wide) { if (wide) drawerOpen = false }
-        val sidebarKey = when {
-            screen == "trash" || screen == "preferences" || screen == "about" -> screen
-            currentFolder != null -> "folder:${currentFolder.id}"
-            view == HomeView.Recent -> "recent"; view == HomeView.Favorites -> "favorites"; else -> "home"
+        val compactBar = maxWidth < 560.dp
+        val topLevel = screen in setOf("home", "recent", "favorites", "settings")
+        val selectDestination: (String) -> Unit = { destination ->
+            drawerScope.launch { drawerState.close() }
+            exitSelection(); searchMode = ""; search = ""; tag = null; dragArmedId = null; notice = null; folderId = null
+            screen = destination
         }
-        val sidebar: @Composable (Modifier) -> Unit = { modifier ->
-            HomeSidebar(folders, sidebarKey, trashItems.size, modifier, onCreateFolder = { drawerOpen = false; editedFolderId = null; folderDialog = true }, onSelect = { key ->
-                drawerOpen = false; exitSelection(); searchMode = ""; search = ""; tag = null; dragArmedId = null; notice = null
-                when {
-                    key == "trash" || key == "preferences" || key == "about" -> changeScreen(key)
-                    key.startsWith("folder:") -> { screen = "home"; viewName = HomeView.Home.name; folderId = key.removePrefix("folder:") }
-                    else -> { screen = "home"; folderId = null; viewName = when (key) { "recent" -> HomeView.Recent; "favorites" -> HomeView.Favorites; else -> HomeView.Home }.name }
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = screen == "home",
+            drawerContent = {
+                ModalDrawerSheet(Modifier.widthIn(max = 300.dp), drawerContainerColor = HomeSidebarBackground) {
+                    FolderDrawer(folders, folderId, Modifier.fillMaxSize(),
+                        onSelectFolder = { id ->
+                            drawerScope.launch { drawerState.close() }
+                            exitSelection(); searchMode = ""; search = ""; tag = null; dragArmedId = null; notice = null
+                            screen = "home"; folderId = id
+                        },
+                        onCreateFolder = { drawerScope.launch { drawerState.close() }; editedFolderId = null; folderDialog = true })
                 }
-            })
-        }
-        Row(Modifier.fillMaxSize()) {
-            if (sidebarShown) {
-                sidebar(Modifier.width(264.dp).fillMaxHeight())
-                Box(Modifier.width(1.dp).fillMaxHeight().background(HomeHairline))
-            }
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+            },
+        ) {
+            val body: @Composable () -> Unit = {
                 when (screen) {
                     "hub", "hub-create" -> TemplateHub(settings, onSettingsChange, templatePreview, onBack = { changeScreen(if (screen == "hub-create") "create" else "home") }, onUse = { id ->
                         selection = id; infiniteCanvas = false
@@ -345,9 +355,12 @@ fun NotebookHome(
                             "book" -> bookCover(item.id, modifier)
                             else -> settings.folders.firstOrNull { it.id == item.id }?.let { FolderArtwork(it.color, it.style, Modifier.fillMaxWidth(.85f).aspectRatio(1.35f)) }
                         }
-                    }, onBack = { changeScreen("home") }, onRestore = { onRestore(it.kind, it.id) }, onDelete = { onDeleteForever(it.kind, setOf(it.id)) }, onEmpty = onEmptyTrash)
-                    "preferences" -> PreferencesScreen(preferences, onPreferencesChange, onBack = { changeScreen("home") }, onOpenBackup = onOpenSettings, onOpenPen = onOpenPenSettings)
-                    "about" -> AboutScreen(appVersion, onBack = { changeScreen("home") })
+                    }, onBack = { changeScreen("settings") }, onRestore = { onRestore(it.kind, it.id) }, onDelete = { onDeleteForever(it.kind, setOf(it.id)) }, onEmpty = onEmptyTrash)
+                    "preferences" -> PreferencesScreen(preferences, onPreferencesChange, onBack = { changeScreen("settings") }, onOpenBackup = onOpenSettings, onOpenPen = onOpenPenSettings)
+                    "about" -> AboutScreen(appVersion, onBack = { changeScreen("settings") })
+                    "settings" -> SettingsHub(preferences.trashRetentionDays, appVersion,
+                        onOpenPreferences = { changeScreen("preferences") }, onOpenBackup = onOpenSettings,
+                        onOpenTrash = { changeScreen("trash") }, onOpenAbout = { changeScreen("about") })
                     else -> Column(Modifier.fillMaxSize()) {
                         if (selecting) Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp).testTag("selection-bar"), verticalAlignment = Alignment.CenterVertically) {
                             // Phones get icon actions so the selected count keeps room next to five buttons.
@@ -370,15 +383,22 @@ fun NotebookHome(
                             })
                             HomeIconButton(Symbol.Trash, stringResource(R.string.home_delete_selected), false, { if (selected.isNotEmpty()) bulkDelete = true }, tag = "delete-selected")
                         } else {
-                            val tabs = (if (onOpenBoard != null) segments + ("boards" to R.string.home_segment_live) else segments).map { (id, label) -> id to stringResource(label) }
-                            // Five tabs need the compact padding below ~760 dp, or the pill runs into the search button.
-                            val tightTabs = compactBar || (tabs.size > 4 && screenWidth < 760.dp)
-                            val pill: @Composable (Modifier) -> Unit = { modifier -> SegmentPill(tabs, segment, tightTabs, { segment = it; notice = null }, modifier) }
-                            Box(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 8.dp)) {
-                                Box(Modifier.align(Alignment.CenterStart)) { HomeIconButton(Symbol.Sidebar, stringResource(R.string.home_toggle_sidebar), wide && sidebarPinned, { if (wide) sidebarPinned = !sidebarPinned else drawerOpen = true }, tag = "toggle-sidebar") }
-                                if (!compactBar) pill(Modifier.align(Alignment.Center))
-                                Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
-                                    HomeIconButton(Symbol.Search, stringResource(R.string.home_search_notebooks), searchMode == "text", { viewName = HomeView.Home.name; folderId = null; searchMode = if (searchMode == "text") "" else "text"; search = "" }, tag = "search-notebooks")
+                            FolioTopAppBar(
+                                title = when (screen) {
+                                    "recent" -> stringResource(R.string.sidebar_recent)
+                                    "favorites" -> stringResource(R.string.sidebar_favorites)
+                                    else -> "Lipi"
+                                },
+                                large = true,
+                                navigationIcon = {
+                                    if (screen == "home") {
+                                        HomeIconButton(Symbol.Menu, stringResource(R.string.home_toggle_sidebar), drawerState.isOpen, { drawerScope.launch { drawerState.open() } }, tag = "toggle-sidebar")
+                                    }
+                                },
+                                actions = {
+                                    HomeIconButton(Symbol.Search, stringResource(R.string.home_search_notebooks), searchMode == "text", {
+                                        searchMode = if (searchMode == "text") "" else "text"; search = ""; tag = null
+                                    }, tag = "search-notebooks")
                                     Box {
                                         HomeIconButton(Symbol.Dots, stringResource(R.string.home_library_menu), menu || sortMenu, { menu = !menu }, tag = "library-menu")
                                         val check: @Composable (Boolean) -> Unit = { on -> if (on) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = style.accent) }
@@ -390,11 +410,10 @@ fun NotebookHome(
                                             DropdownMenuItem(text = { Text(stringResource(R.string.home_view_grid)) }, modifier = Modifier.testTag("home-view-grid"), trailingIcon = { check(preferences.viewMode != "list") }, onClick = { menu = false; onPreferencesChange(preferences.copy(viewMode = "grid")) })
                                             DropdownMenuItem(text = { Text(stringResource(R.string.home_view_list)) }, modifier = Modifier.testTag("home-view-list"), trailingIcon = { check(preferences.viewMode == "list") }, onClick = { menu = false; onPreferencesChange(preferences.copy(viewMode = "list")) })
                                             HorizontalDivider(color = HomeHairline)
-                                            DropdownMenuItem(text = { Text(stringResource(R.string.home_search_tags)) }, modifier = Modifier.testTag("home-search-tags"), onClick = { menu = false; viewName = HomeView.Home.name; folderId = null; searchMode = if (searchMode == "tags") "" else "tags" })
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.home_search_tags)) }, modifier = Modifier.testTag("home-search-tags"), onClick = { menu = false; screen = "home"; folderId = null; searchMode = if (searchMode == "tags") "" else "tags" })
                                             DropdownMenuItem(text = { Text(stringResource(R.string.template_hub_title)) }, modifier = Modifier.testTag("home-template-hub"), onClick = { menu = false; changeScreen("hub") })
                                             DropdownMenuItem(text = { Text(stringResource(R.string.home_import_document)) }, onClick = { menu = false; onImport() })
                                             DropdownMenuItem(text = { Text(stringResource(R.string.home_export_library)) }, modifier = Modifier.testTag("home-export-library-backup"), onClick = { menu = false; onExportLibraryBackup() })
-                                            DropdownMenuItem(text = { Text(stringResource(R.string.backup_settings_title)) }, modifier = Modifier.testTag("home-settings"), onClick = { menu = false; onOpenSettings() })
                                         }
                                         DropdownMenu(sortMenu, { sortMenu = false }, modifier = Modifier.penPressureFilter()) {
                                             Text(stringResource(R.string.home_sort_by), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 12.sp, color = Muted)
@@ -404,25 +423,31 @@ fun NotebookHome(
                                             }
                                         }
                                     }
+                                },
+                            )
+                            val tabs = (if (onOpenBoard != null) segments + ("boards" to R.string.home_segment_live) else segments).map { (id, label) -> id to stringResource(label) }
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                tabs.forEach { (id, label) ->
+                                    FolioChip(label, { segment = id; notice = null }, modifier = Modifier.testTag("segment-$id"),
+                                        variant = FolioChipVariant.Filter, selected = segment == id)
                                 }
                             }
-                            if (compactBar) Box(Modifier.fillMaxWidth().padding(bottom = 6.dp), contentAlignment = Alignment.Center) { pill(Modifier) }
                         }
-                        if (searchMode == "text") OutlinedTextField(search, { search = it }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp).testTag("library-search"), singleLine = true,
-                            label = { Text(stringResource(R.string.home_search_label)) }, shape = RoundedCornerShape(style.item),
-                            trailingIcon = { HomeIconButton(Symbol.Close, stringResource(R.string.home_close_search), false, { searchMode = ""; search = "" }, tag = "close-search") })
-                        if (searchMode == "tags") Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            val chipColors = FilterChipDefaults.filterChipColors(selectedContainerColor = style.accent, selectedLabelColor = Color.White, containerColor = com.allient.lipi.FolioColors.Surface, labelColor = Ink)
-                            FilterChip(colors = chipColors, selected = tag == null, onClick = { tag = null }, label = { Text(stringResource(R.string.home_all_tags)) })
-                            allTags.forEach { value -> Spacer(Modifier.width(8.dp)); FilterChip(colors = chipColors, selected = tag == value, onClick = { tag = if (tag == value) null else value }, label = { Text(value) }) }
+                        if (searchMode == "text") FolioSearchField(search, { search = it }, Modifier.padding(horizontal = 20.dp, vertical = 4.dp).testTag("library-search"),
+                            placeholder = stringResource(R.string.home_search_label))
+                        if (searchMode == "tags") Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FolioChip(stringResource(R.string.home_all_tags), { tag = null }, variant = FolioChipVariant.Filter, selected = tag == null)
+                            allTags.forEach { value -> FolioChip(value, { tag = if (tag == value) null else value }, variant = FolioChipVariant.Filter, selected = tag == value) }
                             if (allTags.isEmpty()) Text(stringResource(R.string.home_tags_hint), Modifier.padding(12.dp), fontSize = 12.sp, lineHeight = 16.sp, color = Muted)
-                            Spacer(Modifier.width(8.dp)); HomeIconButton(Symbol.Close, stringResource(R.string.home_close_tag_search), false, { searchMode = ""; tag = null }, tag = "close-tag-search")
+                            HomeIconButton(Symbol.Close, stringResource(R.string.home_close_tag_search), false, { searchMode = ""; tag = null }, tag = "close-tag-search")
                         }
                         // Asked once, the first time the library opens, until a field is picked or skipped.
                         if (professionPromptReady && preferences.profession == com.allient.lipi.Professions.UNSET) ProfessionDialog { onPreferencesChange(preferences.copy(profession = it)) }
-                        val heading = when { currentFolder != null -> currentFolder.name; tag != null -> "#$tag"; query.isNotEmpty() -> null; view == HomeView.Recent -> stringResource(R.string.sidebar_recent); view == HomeView.Favorites -> stringResource(R.string.sidebar_favorites); else -> null }
+                        val heading = when { currentFolder != null -> currentFolder.name; tag != null -> "#$tag"; else -> null }
                         if (heading != null || notice != null) Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (currentFolder != null || (view != HomeView.Home && !global)) HomeIconButton(Symbol.Back, stringResource(R.string.home_back_to_library), false, { folderId = parentFolderId; viewName = HomeView.Home.name; dragArmedId = null; notice = null }, tag = "back-to-library")
+                            if (currentFolder != null) HomeIconButton(Symbol.Back, stringResource(R.string.home_back_to_library), false, { folderId = parentFolderId; dragArmedId = null; notice = null }, tag = "back-to-library")
                             Column(Modifier.weight(1f).padding(start = 6.dp)) {
                                 if (heading != null) Text(heading, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 notice?.let { Text(it(), fontSize = 12.sp, lineHeight = 16.sp, color = Muted) }
@@ -551,31 +576,19 @@ fun NotebookHome(
                             }
                             if (!selecting) Box(Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 24.dp)) {
                                 val createLabel = stringResource(R.string.home_create)
-                                Surface(onClick = { if (segment == "boards" && onOpenBoard != null) newBoard = true else fabMenu = true }, shape = CircleShape, color = style.accent, shadowElevation = 6.dp,
-                                    modifier = Modifier.size(60.dp).testTag("create-notebook").semantics { contentDescription = createLabel }) {
-                                    Box(contentAlignment = Alignment.Center) { HomeSymbol(Symbol.Plus, Modifier.size(24.dp), tint = Color.White) }
+                                val fabItems = buildList {
+                                    if (segment == "boards" && onOpenBoard != null) add(FolioFabMenuItem(stringResource(R.string.boards_new_title), Symbol.Hub.icon, { newBoard = true }, tag = "home-new-board"))
+                                    else {
+                                        add(FolioFabMenuItem(stringResource(R.string.home_new_notebook), Symbol.NewNotebook.icon, { newNote(false) }, tag = "home-new-notebook"))
+                                        add(FolioFabMenuItem(stringResource(R.string.home_new_canvas), Symbol.NewCanvas.icon, { newNote(true) }, tag = "home-new-canvas"))
+                                        add(FolioFabMenuItem(stringResource(R.string.home_new_folder), Symbol.NewFolder.icon, { editedFolderId = null; folderDialog = true }, tag = "home-new-folder"))
+                                        add(FolioFabMenuItem(stringResource(R.string.home_import_pdf_notebook), Symbol.ImportAsNotebook.icon, { onImportPdfNotebook(currentFolder?.id) }, tag = "home-import-pdf-notebook"))
+                                        add(FolioFabMenuItem(stringResource(R.string.home_import_book), Symbol.ImportBook.icon, { onImportBook(currentFolder?.id) }, tag = "home-import-book"))
+                                        add(FolioFabMenuItem(stringResource(R.string.home_import_backup), Symbol.ImportBackup.icon, { onImport() }, tag = "home-import"))
+                                    }
                                 }
-                                DropdownMenu(fabMenu, { fabMenu = false }, modifier = Modifier.penPressureFilter().widthIn(min = 240.dp, max = 320.dp)) {
-                                    @Composable
-                                    fun item(label: String, symbol: Symbol, tag: String, detail: String? = null, onClick: () -> Unit) = DropdownMenuItem(
-                                        text = {
-                                            Column {
-                                                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                if (detail != null) Text(detail, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, lineHeight = 16.sp, color = Muted)
-                                            }
-                                        },
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = if (detail != null) 56.dp else 48.dp).testTag(tag),
-                                        leadingIcon = { HomeSymbol(symbol, Modifier.size(20.dp)) },
-                                        onClick = { fabMenu = false; onClick() },
-                                    )
-                                    item(stringResource(R.string.home_new_notebook), Symbol.NewNotebook, "home-new-notebook") { newNote(false) }
-                                    item(stringResource(R.string.home_new_canvas), Symbol.NewCanvas, "home-new-canvas") { newNote(true) }
-                                    item(stringResource(R.string.home_new_folder), Symbol.NewFolder, "home-new-folder") { editedFolderId = null; folderDialog = true }
-                                    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = HomeHairline)
-                                    item(stringResource(R.string.home_import_pdf_notebook), Symbol.ImportAsNotebook, "home-import-pdf-notebook", stringResource(R.string.home_import_notebook_formats)) { onImportPdfNotebook(currentFolder?.id) }
-                                    item(stringResource(R.string.home_import_book), Symbol.ImportBook, "home-import-book") { onImportBook(currentFolder?.id) }
-                                    item(stringResource(R.string.home_import_backup), Symbol.ImportBackup, "home-import") { onImport() }
-                                }
+                                FolioFabMenu(expanded = fabMenu, onExpandedChange = { fabMenu = it }, items = fabItems,
+                                    icon = Symbol.Plus.icon, contentDescription = createLabel, modifier = Modifier.testTag("create-notebook"))
                             }
                             if (newBoard) BoardNameDialog(stringResource(R.string.boards_new_title), "", stringResource(R.string.home_create), onDismiss = { newBoard = false }) { newBoard = false; onNewBoard(it) }
                         }
@@ -583,10 +596,21 @@ fun NotebookHome(
                     }
                 }
             }
-        }
-        if (!wide && drawerOpen && screen in setOf("home", "trash", "preferences", "about")) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .28f)).clickable(onClickLabel = stringResource(R.string.home_close_sidebar)) { drawerOpen = false })
-            Surface(Modifier.fillMaxHeight().widthIn(max = 300.dp).fillMaxWidth(.84f), shadowElevation = 8.dp, color = HomeSidebarBackground) { sidebar(Modifier.fillMaxSize()) }
+            if (topLevel) {
+                NavigationSuiteScaffold(
+                    navigationSuiteItems = {
+                        item(selected = screen == "home", onClick = { selectDestination("home") }, icon = { HomeSymbol(Symbol.Notes, Modifier.size(22.dp)) },
+                            label = { Text(stringResource(R.string.nav_library)) }, modifier = Modifier.testTag("nav-library"))
+                        item(selected = screen == "recent", onClick = { selectDestination("recent") }, icon = { HomeSymbol(Symbol.Clock, Modifier.size(22.dp)) },
+                            label = { Text(stringResource(R.string.sidebar_recent)) }, modifier = Modifier.testTag("sidebar-recent"))
+                        item(selected = screen == "favorites", onClick = { selectDestination("favorites") }, icon = { HomeSymbol(Symbol.Star, Modifier.size(22.dp)) },
+                            label = { Text(stringResource(R.string.sidebar_favorites)) }, modifier = Modifier.testTag("sidebar-favorites"))
+                        item(selected = screen == "settings", onClick = { selectDestination("settings") }, icon = { HomeSymbol(Symbol.Gear, Modifier.size(22.dp)) },
+                            label = { Text(stringResource(R.string.nav_settings)) }, modifier = Modifier.testTag("nav-settings"))
+                    },
+                    layoutType = if (maxWidth < 600.dp) NavigationSuiteType.NavigationBar else NavigationSuiteType.NavigationRail,
+                ) { body() }
+            } else body()
         }
         if (dragId != null) Surface(Modifier.offset { IntOffset((dragPoint.x - rootOrigin.x).roundToInt(), (dragPoint.y - rootOrigin.y).roundToInt()) }.widthIn(max = 180.dp), shadowElevation = 6.dp, color = style.soft, shape = RoundedCornerShape(style.card)) {
             Text(notebooks.firstOrNull { it.id == dragId }?.title.orEmpty(), Modifier.padding(12.dp), fontSize = 12.sp, lineHeight = 16.sp)
@@ -630,7 +654,7 @@ fun NotebookHome(
                 else Box(modifier, contentAlignment = Alignment.Center) { FolderArtwork(folder.color, folder.style, Modifier.size(100.dp, 76.dp)) }
             },
             onDismiss = { detailsFolderId = null }, actions = listOf(
-                DetailAction(Symbol.Open, stringResource(R.string.home_open), "open") { detailsFolderId = null; screen = "home"; viewName = HomeView.Home.name; folderId = id },
+                DetailAction(Symbol.Open, stringResource(R.string.home_open), "open") { detailsFolderId = null; screen = "home"; folderId = id },
                 DetailAction(Symbol.Folder, stringResource(R.string.home_move), "move") { detailsFolderId = null; moveFolderId = id },
                 DetailAction(Symbol.Rename, stringResource(R.string.home_edit_folder), "edit-folder") { detailsFolderId = null; editedFolderId = folder.id; folderDialog = true },
                 DetailAction(Symbol.Trash, stringResource(R.string.home_delete), "delete") { detailsFolderId = null; deleteFolderId = id },
@@ -701,7 +725,7 @@ fun NotebookHome(
     moveId?.let { id -> AlertDialog(onDismissRequest = { moveId = null }, title = { Text(stringResource(R.string.home_move_to_folder)) }, text = {
         Column {
             TextButton(onClick = {
-                screen = "home"; viewName = HomeView.Home.name; folderId = liveNotes.firstOrNull { it.id == id }?.folderId?.let(::placed)
+                screen = "home"; folderId = liveNotes.firstOrNull { it.id == id }?.folderId?.let(::placed)
                 dragArmedId = id; moveId = null; notice = { stringResource(R.string.home_notice_drag_hint) }
             }) { Text(stringResource(R.string.home_drag_on_home)) }
             moveTargets(emptySet()) { target -> onMove(id, target); moveId = null }

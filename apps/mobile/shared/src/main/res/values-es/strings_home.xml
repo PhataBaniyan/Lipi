@@ -337,6 +337,8 @@
     <string name="sidebar_no_folders">Aún no hay carpetas</string>
     <string name="sidebar_recent">Recientes</string>
     <string name="sidebar_favorites">Favoritos</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_settings">Ajustes</string>
 
     <!-- Preferences -->
     <string name="prefs_title">Preferencias</string>
