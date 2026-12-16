@@ -40,6 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
 import kotlin.math.roundToInt
 
 private val toolboxTools = linkedMapOf(
@@ -128,6 +133,12 @@ internal fun NoteToolbox(
     var panel by remember { mutableStateOf<String?>(null) }
     var newName by remember { mutableStateOf("") }
     var scale by remember { mutableFloatStateOf(prefs.getFloat("scale", 1f).coerceIn(.8f, 1.2f)) }
+    // The bar folds to the tool in use and the pen, and opens on a tap (DESIGN.md, editor P0).
+    var collapsed by remember { mutableStateOf(prefs.getBoolean("collapsed", true)) }
+    fun setCollapsed(value: Boolean) { collapsed = value; prefs.edit().putBoolean("collapsed", value).apply() }
+    var activeTool by remember { mutableStateOf(prefs.getString("activeTool", null)?.takeIf { it in toolboxTools } ?: tools.firstOrNull() ?: "Undo") }
+    LaunchedEffect(tools) { if (activeTool !in tools) activeTool = tools.firstOrNull() ?: activeTool }
+    fun pickTool(tool: String) { activeTool = tool; prefs.edit().putString("activeTool", tool).apply(); onAction(tool) }
     fun persist() { prefs.edit().putString("tools-$scenario", tools.joinToString("|")).putString("brushes-$scenario", brushNames.joinToString("|")).putString("scenario", scenario).putFloat("scale", scale).apply() }
     var position by remember { mutableStateOf(Offset(prefs.getFloat("x", 12f), prefs.getFloat("y", 12f))) }
     var floatingVertical by remember { mutableStateOf(prefs.getBoolean("vertical", false)) }
@@ -213,6 +224,18 @@ internal fun NoteToolbox(
                             dropTarget = dockAt(finger, currentArea, snapZone)
                         }
                     }, contentAlignment = Alignment.Center) { Text("⠿", color = ChromeMuted) }
+                if (collapsed) {
+                    // Folded: the pen in use and the tool in use, side by side; a tap opens the rest.
+                    val pen = if (selected.eraser) brushes.lastOrNull { it.eraser } ?: selected else selected
+                    VibrantPenButton(pen, widthMillimetres(pen)) { setCollapsed(false) }
+                    if (laserOn) laserButton()
+                    else {
+                        val tool = activeTool.takeIf { it in tools } ?: tools.firstOrNull()
+                        if (tool != null) InkToolButton(toolboxTools.getValue(tool), stringResource(toolLabel(tool)), { pickTool(tool) },
+                            enabled = when (tool) { "Undo" -> canUndo; "Redo" -> canRedo; else -> true }, tag = tool)
+                    }
+                    InkToolButton(InkIcon.Expand, stringResource(R.string.tools_expand_toolbar), { setCollapsed(false) }, tag = "Expand toolbar")
+                } else {
                 InkToolButton(InkIcon.Collapse, stringResource(R.string.tools_exit_full_screen), onExit, tag = "Exit full screen")
                 // Marks where the pens start; the matching line after them is below.
                 if (vertical) HorizontalDivider(Modifier.padding(vertical = 3.dp).width(24.dp), color = ChromeLine) else ChromeDivider()
@@ -271,15 +294,18 @@ internal fun NoteToolbox(
                         if (!laserOn && !selected.eraser && selected.presetId == brush.presetId) panel = "brush" else onBrush(brush)
                     }, lifted = liftedId == brush.presetId, reorderable = false, modifier = itemModifier)
                 }
+                val stripCount = shown.size.coerceIn(1, 5)
+                // The selected pen is a wider pill, so the strip leaves room for one.
+                val stripWidth = (BrushPresetRestWidth.value * (stripCount - 1) + BrushPresetSelectedWidth.value + 4f * (stripCount - 1)) * scale
                 if (vertical) androidx.compose.foundation.lazy.LazyColumn(Modifier.width((32f * scale).dp).height((36f * shown.size.coerceIn(1, 5) - 4f).dp).then(reorder),
                     state = brushListState, userScrollEnabled = shown.size > 5 && liftedId == null, verticalArrangement = Arrangement.spacedBy(4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) { items(shown, key = { it.presetId }) { brushItem(it, Modifier.animateItem()) } }
-                else androidx.compose.foundation.lazy.LazyRow(Modifier.width(((32f * scale + 4f) * shown.size.coerceIn(1, 5) - 4f).dp).height(36.dp)
+                else androidx.compose.foundation.lazy.LazyRow(Modifier.width(stripWidth.dp).height(36.dp)
                     .horizontalFadeEdges(brushListState, shown.size > 5).then(reorder),
                     state = brushListState, userScrollEnabled = shown.size > 5 && liftedId == null, horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically) { items(shown, key = { it.presetId }) { brushItem(it, Modifier.animateItem()) } }
                 if (vertical) HorizontalDivider(Modifier.padding(vertical = 3.dp).width(24.dp), color = ChromeLine) else ChromeDivider()
-                tools.forEach { tool -> if (tool == "Laser") laserButton() else InkToolButton(toolboxTools.getValue(tool), stringResource(toolLabel(tool)), { onAction(tool) },
+                tools.forEach { tool -> if (tool == "Laser") laserButton() else InkToolButton(toolboxTools.getValue(tool), stringResource(toolLabel(tool)), { pickTool(tool) },
                     enabled = when(tool) { "Undo" -> canUndo; "Redo" -> canRedo; else -> true }, tag = tool) }
                 Box {
                     InkToolButton(InkIcon.More, stringResource(R.string.tools_more_toolbar_options), { panel = "more" }, tag = "More toolbar options")
@@ -304,6 +330,8 @@ internal fun NoteToolbox(
                         }) }
                         DropdownMenuItem(text = { Text(stringResource(R.string.tools_save_new_toolbox)) }, onClick = { newName = ""; panel = "new" })
                     }
+                }
+                InkToolButton(InkIcon.Minus, stringResource(R.string.tools_collapse_toolbar), { setCollapsed(true) }, tag = "Collapse toolbar")
                 }
             }
         }
@@ -348,3 +376,23 @@ internal fun NoteToolbox(
 
 @Composable
 private fun Modifier.verticalScrollCompat(): Modifier = this.verticalScroll(rememberScrollState())
+
+/**
+ * The pen in use, big and in its own ink: a coloured disc with a stroke sample as thick as the pen.
+ * Tapping it opens the full toolbox; its `preset-…` tag is the one the pen strip uses.
+ */
+@Composable
+private fun VibrantPenButton(brush: BrushStyle, widthMm: Float, onClick: () -> Unit) {
+    val ink = if (brush.eraser) FolioColors.InkChrome else Color(brush.color)
+    val contrast = if (ink.luminance() > .5f) Color(0xFF1E2B28) else Color.White
+    val widthText = stringResource(R.string.tools_decimal, widthMm)
+    val description = stringResource(R.string.tools_brush_preset_description, brushLabel(brush), widthText)
+    Box(Modifier.testTag("preset-${stableControlSlug(brush.presetId)}").size(44.dp).clip(CircleShape).background(ink)
+        .clickable(onClick = onClick)
+        .semantics { contentDescription = description; selected = true }, contentAlignment = Alignment.Center) {
+        if (brush.eraser) InkSymbol(InkIcon.Eraser, Modifier.size(20.dp), color = contrast)
+        // The width preview: a round-ended line as thick as the pen draws.
+        else Box(Modifier.width((widthMm * 1.4f).dp.coerceIn(4.dp, 24.dp)).height((widthMm * .8f).dp.coerceIn(2.dp, 8.dp))
+            .clip(CircleShape).background(contrast))
+    }
+}

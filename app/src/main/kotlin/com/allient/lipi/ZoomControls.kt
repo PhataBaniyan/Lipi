@@ -44,10 +44,12 @@ private fun sameLevel(a: Float, b: Float) = abs(a - b) <= b * .02f
 internal fun ZoomControls(zoom: Float, min: Float, levels: List<Float>, onZoom: (Float) -> Unit) {
     val max = 5f
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        // The − / value / + cluster floats as its own toolbar; the slider below keeps the logarithmic mapping.
+        FolioHorizontalFloatingToolbar(Modifier.fillMaxWidth()) {
             // Below 50 % a step halves or doubles the zoom; above it moves 25 points.
             StepButton(InkIcon.ZoomOut, stringResource(R.string.editor_zoom_out), zoom > min * 1.01f) { onZoom(if (zoom > .5f) zoom - .25f else zoom / 2f) }
-            Text(percent(zoom), Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.SemiBold, color = ChromeInk, textAlign = TextAlign.Center)
+            Text(percent(zoom), Modifier.weight(1f), fontSize = 34.sp, fontWeight = FontWeight.SemiBold, color = ChromeInk, textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"))
             StepButton(InkIcon.ZoomIn, stringResource(R.string.editor_zoom_in), zoom < max * .99f) { onZoom(if (zoom < .5f) zoom * 2f else zoom + .25f) }
         }
         val span = ln(max / min)

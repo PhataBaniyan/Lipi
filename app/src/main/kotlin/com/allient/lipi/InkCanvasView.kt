@@ -2374,17 +2374,34 @@ internal class InkCanvasView(context: Context, onChanged: (List<InkStroke>) -> U
     }
     private fun drawActionBar(canvas: Canvas, buttons: List<RectF>, actions: List<CanvasAction>) {
         val d = resources.displayMetrics.density / zoomValue
-        val bar = RectF(buttons.first().left - 4f * d, buttons.first().top - 4f * d, buttons.last().right + 4f * d, buttons.last().bottom + 4f * d)
+        val pad = 5f * d
+        val bar = RectF(buttons.first().left - pad, buttons.first().top - pad, buttons.last().right + pad, buttons.last().bottom + pad)
+        val radius = bar.height() / 2f
+        // A floating toolbar, not a boxed row (DESIGN.md): a soft shadow under a paper pill, the first actions
+        // read as one connected group, and a hairline sets the overflow apart. Only the drawing changed:
+        // the buttons keep the rects they are hit-tested with.
+        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(26, 30, 43, 40) }
+        canvas.drawRoundRect(RectF(bar).apply { offset(0f, 2f * d) }, radius, radius, shadowPaint)
+        transformFill.color = Color.WHITE
+        canvas.drawRoundRect(bar, radius, radius, transformFill)
+        val groupEnd = buttons[minOf(2, buttons.lastIndex)]
+        val group = RectF(buttons.first().left - 1f * d, bar.top + 3f * d, groupEnd.right + 1f * d, bar.bottom - 3f * d)
+        val groupPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(28, 47, 122, 104) }
+        canvas.drawRoundRect(group, group.height() / 2f, group.height() / 2f, groupPaint)
         actionBarBorder.strokeWidth = 1f * d
-        canvas.drawRoundRect(bar, 12f * d, 12f * d, transformFill); canvas.drawRoundRect(bar, 12f * d, 12f * d, actionBarBorder)
+        actionBarBorder.color = Color.rgb(226, 220, 207)
+        canvas.drawRoundRect(bar, radius, radius, actionBarBorder)
+        val divider = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(226, 220, 207); strokeWidth = 1f * d }
+        buttons.forEachIndexed { index, r ->
+            if (index > 0 && (actions[index] == CanvasAction.More || actions[index] == CanvasAction.Delete)) {
+                val x = r.left - 1.5f * d
+                canvas.drawLine(x, bar.top + 10f * d, x, bar.bottom - 10f * d, divider)
+            }
+        }
         actionIconPaint.color = Color.rgb(30, 43, 40)
         buttons.forEachIndexed { i, r ->
             val icon = minOf(22f * d, r.width() * .7f)
-            // Delete is separated by a hairline and drawn in red.
-            if (actions[i] == CanvasAction.Delete) {
-                canvas.drawLine(r.left - 1f * d, r.top + 8f * d, r.left - 1f * d, r.bottom - 8f * d, actionBarBorder)
-                actionIconPaint.color = Color.rgb(196, 58, 50)
-            }
+            if (actions[i] == CanvasAction.Delete) actionIconPaint.color = Color.rgb(196, 58, 50)
             canvas.save(); canvas.translate(r.centerX() - icon / 2, r.centerY() - icon / 2); canvas.scale(icon / 24f, icon / 24f)
             canvas.drawPath(actionPaths.getValue(actions[i]), actionIconPaint); canvas.restore()
             actionIconPaint.color = Color.rgb(30, 43, 40)

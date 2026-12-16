@@ -41,6 +41,8 @@
     <string name="tools_toolbox_sketching">स्केचिंग</string>
     <string name="tools_toolbox_journaling">जर्नलिंग</string>
     <string name="tools_drag_toolbar">फ़्लोटिंग टूलबार खींचें</string>
+    <string name="tools_expand_toolbar">टूलबार फैलाएं</string>
+    <string name="tools_collapse_toolbar">टूलबार सिकोड़ें</string>
     <string name="tools_exit_full_screen">फ़ुल स्क्रीन से बाहर निकलें</string>
     <string name="tools_more_toolbar_options">टूलबार के और विकल्प</string>
     <string name="tools_brush_options">ब्रश के विकल्प</string>

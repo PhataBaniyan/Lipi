@@ -48,9 +48,11 @@ internal fun DocumentTabs(
             items(tabs.size, key = { tabs[it].id }) { index ->
                 val book = tabs[index]
                 val active = book.id == currentId
+                // The tab is chrome: its selection settles with colour, while nothing on the page moves.
+                val tabBackground by androidx.compose.animation.animateColorAsState(if (active) colors.surface else inactiveTab, animationSpec = FolioMotion.fastEffects(), label = "tab")
                 val switchDescription = stringResource(R.string.tools_tab_switch, book.title)
                 val closeDescription = stringResource(R.string.tools_close_named, book.title)
-                Row(Modifier.width(200.dp).fillMaxHeight().clip(tabShape).background(if (active) colors.surface else inactiveTab),
+                Row(Modifier.width(200.dp).fillMaxHeight().clip(tabShape).background(tabBackground),
                     verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Tab) { onSelect(book.id) }
                         .testTag("$tagPrefix-tab-${book.id}").semantics { selected = active; contentDescription = switchDescription }.padding(start = 14.dp), contentAlignment = Alignment.CenterStart) {

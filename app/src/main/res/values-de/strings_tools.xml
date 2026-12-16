@@ -41,6 +41,8 @@
     <string name="tools_toolbox_sketching">Skizzieren</string>
     <string name="tools_toolbox_journaling">Journaling</string>
     <string name="tools_drag_toolbar">Schwebende Werkzeugleiste ziehen</string>
+    <string name="tools_expand_toolbar">Werkzeugleiste erweitern</string>
+    <string name="tools_collapse_toolbar">Werkzeugleiste einklappen</string>
     <string name="tools_exit_full_screen">Vollbild beenden</string>
     <string name="tools_more_toolbar_options">Weitere Optionen der Werkzeugleiste</string>
     <string name="tools_brush_options">Pinseloptionen</string>

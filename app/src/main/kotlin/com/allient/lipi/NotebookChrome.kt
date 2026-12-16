@@ -186,6 +186,7 @@ internal val InkIcon.lucide: ImageVector?
         InkIcon.Clock -> Lucide.Clock
         InkIcon.Microphone -> Lucide.Mic
         InkIcon.Text -> Lucide.Type
+        InkIcon.ToText -> Lucide.Type
         InkIcon.Insert -> Lucide.Paperclip
         InkIcon.Table -> Lucide.Table
         InkIcon.Sticker -> Lucide.Sticker
@@ -308,6 +309,10 @@ internal fun ChromeDivider() {
     Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
+/** Width of a resting pen in a strip, and of the selected one, which morphs into a pill (DESIGN.md, editor P1). */
+internal val BrushPresetRestWidth = 32.dp
+internal val BrushPresetSelectedWidth = 62.dp
+
 @Composable
 internal fun BrushPreset(name: String, width: Float, color: Int, selected: Boolean, scale: Float = 1f, id: String = name, glyph: String = name, verticalDrag: Boolean = false,
     onClick: () -> Unit, onReorderDrag: (String, Float) -> Unit = { _, _ -> }, onReorderStart: () -> Unit = {}, onReorderEnd: () -> Unit = {},
@@ -324,8 +329,17 @@ internal fun BrushPreset(name: String, width: Float, color: Int, selected: Boole
     val lift by androidx.compose.animation.core.animateFloatAsState(if (raised) 1.15f else 1f, label = "pen lift")
     val widthText = stringResource(R.string.tools_decimal, width)
     val description = stringResource(R.string.tools_brush_preset_description, name, widthText)
+    // The selected pen grows into a pill with its ink and width; the rest stay small circles (DESIGN.md, editor P1).
+    // A vertical strip keeps every pen narrow, or the pill would be squeezed by the strip's own width.
+    val slotWidth by androidx.compose.animation.core.animateDpAsState(
+        if (selected && !verticalDrag) BrushPresetSelectedWidth * scale else BrushPresetRestWidth * scale,
+        animationSpec = FolioMotion.defaultSpatial(), label = "pen slot",
+    )
+    val pill = RoundedCornerShape(percent = 50)
+    val ink = Color(color)
+    val tint = if (id == "Eraser") MaterialTheme.colorScheme.surfaceContainerHigh else androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surface, ink, .18f)
     Box(
-        Modifier.testTag("preset-${stableControlSlug(id)}").width((32 * scale).dp).height(32.dp).clip(RoundedCornerShape(8.dp))
+        Modifier.testTag("preset-${stableControlSlug(id)}").width(slotWidth).height(32.dp).clip(pill)
             .then(if (!reorderable) Modifier else Modifier.pointerInput(Unit) { var draggedId = ""; var moved = 0f; detectDragGesturesAfterLongPress(
                 onDragStart = { draggedId = currentId; moved = 0f; dragging = true; currentStart() },
                 // Letting go is reported as a cancel when the tap handler takes the finger-up, so both open the settings.
@@ -333,21 +347,34 @@ internal fun BrushPreset(name: String, width: Float, color: Int, selected: Boole
                 onDragCancel = { dragging = false; currentEnd(); if (moved < viewConfiguration.touchSlop) currentLongPress?.invoke() },
             ) { change, drag -> change.consume(); moved += drag.getDistance(); currentDrag(draggedId, if (verticalDrag) drag.y else drag.x) } })
             .graphicsLayer { scaleX = lift; scaleY = lift }
-            .background(if (raised) MaterialTheme.colorScheme.primaryContainer else if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .background(if (raised) MaterialTheme.colorScheme.primaryContainer else if (selected) tint else Color.Transparent)
             // No shadow: drawn after the clip it stayed inside the button and showed as a dark square around the pen.
-            .then(if (raised) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (raised) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
             .then(modifier)
             // No press/hover/focus overlay: it could stay on a pen and look like a second selection.
             .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = { if (!raised) currentClick() })
             .semantics { contentDescription = description; this.selected = selected },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterVertically)) {
-            Text(widthText, fontSize = 7.sp, lineHeight = 8.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            BrushGlyph(glyph, color, Modifier.width((17 * scale).dp).height((19 * scale).dp))
+        if (selected && !verticalDrag) {
+            Row(Modifier.padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(widthText, fontSize = 8.sp, lineHeight = 9.sp, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                PenPreview(id, glyph, color, Modifier.width((16 * scale).dp).height((18 * scale).dp))
+            }
+        } else {
+            Box(Modifier.size((26 * scale).dp).clip(RoundedCornerShape(percent = 50)).background(tint), contentAlignment = Alignment.Center) {
+                PenPreview(id, glyph, color, Modifier.width((16 * scale).dp).height((18 * scale).dp))
+            }
         }
         if (raised) Text(if (verticalDrag) "⇅" else "⇆", Modifier.align(Alignment.TopEnd).padding(end = 1.dp), color = MaterialTheme.colorScheme.primary, fontSize = 9.sp)
     }
+}
+
+/** The pen's own glyph, or the eraser's: the eraser is a tool, not an ink style, so it never draws as a ballpoint. */
+@Composable
+private fun PenPreview(id: String, glyph: String, color: Int, modifier: Modifier) {
+    if (id == "Eraser") InkSymbol(InkIcon.Eraser, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    else BrushGlyph(glyph, color, modifier)
 }
 
 @Composable

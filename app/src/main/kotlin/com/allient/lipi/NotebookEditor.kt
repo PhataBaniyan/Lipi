@@ -3,6 +3,12 @@ package com.allient.lipi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.FilterChip
 import android.content.Context
 import android.graphics.Canvas as AndroidCanvas
@@ -104,6 +110,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Ellipsis
+import com.composables.icons.lucide.Lucide
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.platform.LocalConfiguration
@@ -1300,30 +1308,38 @@ internal fun NotebookEditor(
                     if (clipboard.isNotEmpty()) ToolAction(InkIcon.Copy, stringResource(R.string.editor_paste_strokes)) { paste(); sheet = null }
                 }
                 "selection" -> {
-                    // Only what the bar beside the selection does not already show, grouped by what it does: change it,
-                    // stack it, file it.
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ToolTile(InkIcon.Cut, stringResource(R.string.editor_cut), Modifier.weight(1f)) { canvas?.flushInput(); clipboard = page.strokes.filter { it.id in selectedIds && editableLayer(it.layerId) }; deleteSelection(); sheet = null }
-                        ToolTile(InkIcon.Hand, stringResource(R.string.editor_move_selection), Modifier.weight(1f)) { canvas?.flushInput(); mode = CanvasMode.MoveSelection; sheet = null }
-                        // Resizing keeps the panel open, so it can be tapped until the size is right.
-                        ToolTile(InkIcon.Add, stringResource(R.string.editor_larger), Modifier.weight(1f)) { transformSelection(scale = 1.1f) }
-                        ToolTile(InkIcon.Minus, stringResource(R.string.editor_smaller), Modifier.weight(1f)) { transformSelection(scale = 1f / 1.1f) }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ToolTile(InkIcon.BringFront, stringResource(R.string.editor_bring_to_front), Modifier.weight(1f)) {
-                            canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filterNot { it.id in selectedIds } + page.strokes.filter { it.id in selectedIds })); sheet = null
+                    // The main actions are one connected group; the rest lives under its overflow (DESIGN.md, editor P0).
+                    var selectionMenu by remember { mutableStateOf(false) }
+                    fun cutStrokes() { canvas?.flushInput(); clipboard = page.strokes.filter { it.id in selectedIds && editableLayer(it.layerId) }; deleteSelection(); sheet = null }
+                    Box(Modifier.fillMaxWidth()) {
+                        FolioButtonGroup(listOf(
+                            FolioButtonGroupItem(stringResource(R.string.editor_convert_to_text), { sheet = "to text" },
+                                icon = InkIcon.ToText.lucide, enabled = selectedIds.isNotEmpty(), tag = "selection-to-text"),
+                            FolioButtonGroupItem(stringResource(R.string.editor_cut), ::cutStrokes, icon = InkIcon.Cut.lucide, tag = "selection-cut"),
+                            FolioButtonGroupItem(stringResource(R.string.editor_move_selection), {
+                                canvas?.flushInput(); mode = CanvasMode.MoveSelection; sheet = null
+                            }, icon = InkIcon.Hand.lucide, tag = "selection-move"),
+                            FolioButtonGroupItem(stringResource(R.string.editor_more), { selectionMenu = true }, icon = Lucide.Ellipsis, tag = "selection-overflow"),
+                        ), Modifier.fillMaxWidth())
+                        DropdownMenu(selectionMenu, { selectionMenu = false }, modifier = Modifier.penPressureFilter()) {
+                            // Resizing keeps the menu open, so it can be tapped until the size is right.
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_larger)) }, leadingIcon = { InkSymbol(InkIcon.Add, Modifier.size(18.dp)) }, onClick = { transformSelection(scale = 1.1f) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_smaller)) }, leadingIcon = { InkSymbol(InkIcon.Minus, Modifier.size(18.dp)) }, onClick = { transformSelection(scale = 1f / 1.1f) })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_bring_to_front)) }, leadingIcon = { InkSymbol(InkIcon.BringFront, Modifier.size(18.dp)) }, onClick = {
+                                selectionMenu = false; canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filterNot { it.id in selectedIds } + page.strokes.filter { it.id in selectedIds }))
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_send_to_back)) }, leadingIcon = { InkSymbol(InkIcon.SendBack, Modifier.size(18.dp)) }, onClick = {
+                                selectionMenu = false; canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filter { it.id in selectedIds } + page.strokes.filterNot { it.id in selectedIds }))
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_move_to_layer)) }, leadingIcon = { InkSymbol(InkIcon.Layers, Modifier.size(18.dp)) }, onClick = { selectionMenu = false; sheet = "selection layer" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_tag_selection)) }, leadingIcon = { InkSymbol(InkIcon.Tag, Modifier.size(18.dp)) }, onClick = { selectionMenu = false; draft = ""; sheet = "tags" })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_make_flashcard), maxLines = 1, overflow = TextOverflow.Ellipsis) }, leadingIcon = { InkSymbol(InkIcon.Cards, Modifier.size(18.dp)) }, onClick = {
+                                selectionMenu = false; canvas?.flushInput(); if (canvas?.coverSelection() == true) selectedIds = emptySet()
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_deselect)) }, leadingIcon = { InkSymbol(InkIcon.Close, Modifier.size(18.dp)) }, onClick = {
+                                selectionMenu = false; selectedIds = emptySet(); if (mode == CanvasMode.MoveSelection) mode = CanvasMode.Lasso
+                            })
                         }
-                        ToolTile(InkIcon.SendBack, stringResource(R.string.editor_send_to_back), Modifier.weight(1f)) {
-                            canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filter { it.id in selectedIds } + page.strokes.filterNot { it.id in selectedIds })); sheet = null
-                        }
-                    }
-                    Column {
-                        ToolAction(InkIcon.Layers, stringResource(R.string.editor_move_to_layer)) { sheet = "selection layer" }
-                        ToolAction(InkIcon.Tag, stringResource(R.string.editor_tag_selection)) { draft = ""; sheet = "tags" }
-                        ToolAction(InkIcon.Cards, stringResource(R.string.editor_make_flashcard), stringResource(R.string.editor_make_flashcard_detail)) {
-                            canvas?.flushInput(); if (canvas?.coverSelection() == true) selectedIds = emptySet(); sheet = null
-                        }
-                        ToolAction(InkIcon.Close, stringResource(R.string.editor_deselect)) { selectedIds = emptySet(); if (mode == CanvasMode.MoveSelection) mode = CanvasMode.Lasso; sheet = null }
                     }
                 }
                 "arrange" -> {
@@ -1974,11 +1990,21 @@ internal fun NotebookEditor(
                     ChromeDivider()
                     if (!notebook.infiniteCanvas) {
                     val pageManagerLabel = stringResource(R.string.editor_page_manager_position, safeIndex + 1, notebook.pages.size)
+                    val chromeSlide = FolioMotion.fastEffects<IntOffset>()
+                    val chromeFade = FolioMotion.fastEffects<Float>()
                     InkToolButton(InkIcon.Previous, stringResource(R.string.editor_previous_page), { canvas?.flushInput(); pageIndex = safeIndex - 1 }, enabled = safeIndex > 0, buttonSize = 48.dp, tag = english.getString(R.string.editor_previous_page))
                     // The page count is a pill of its own, centred in a full touch target; it opens the page manager.
                     Box(Modifier.width(48.dp).height(48.dp).clickable { canvas?.flushInput(); showPages = true }.semantics { contentDescription = pageManagerLabel }, contentAlignment = Alignment.Center) {
                         Surface(shape = RoundedCornerShape(percent = 50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                            Text("${safeIndex + 1}/${notebook.pages.size}", Modifier.padding(horizontal = 9.dp, vertical = 4.dp), fontSize = 11.sp)
+                            // A page change animates the chrome only (the count), never the page.
+                            AnimatedContent(targetState = safeIndex + 1 to notebook.pages.size,
+                                transitionSpec = {
+                                    (slideInVertically(animationSpec = chromeSlide) { it / 2 } + fadeIn(animationSpec = chromeFade)) togetherWith
+                                        (slideOutVertically(animationSpec = chromeSlide) { -it / 2 } + fadeOut(animationSpec = chromeFade))
+                                }, label = "page count") { (number, count) ->
+                                Text("$number/$count", Modifier.padding(horizontal = 9.dp, vertical = 4.dp), fontSize = 11.sp,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"))
+                            }
                         }
                     }
                     if (safeIndex < notebook.pages.lastIndex) InkToolButton(InkIcon.Next, stringResource(R.string.editor_next_page), { canvas?.flushInput(); pageIndex = safeIndex + 1 }, buttonSize = 48.dp, tag = english.getString(R.string.editor_next_page))

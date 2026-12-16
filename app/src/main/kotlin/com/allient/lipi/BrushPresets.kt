@@ -185,7 +185,10 @@ internal fun BrushPresetBar(
         val scrollable = listState.canScrollBackward || listState.canScrollForward
         val step = slotPx * 3
         if (scrollable) ScrollHint("‹", stringResource(R.string.tools_scroll_pens_back), listState.canScrollBackward) { scope.launch { listState.animateScrollBy(-step) } }
-        LazyRow(Modifier.weight(1f, fill = false).widthIn(max = (36 * presets.size.coerceIn(1, maxVisible) - 4).dp).height(36.dp).horizontalFadeEdges(listState, scrollable, fade = 18.dp).then(reorder),
+        // One slot per pen, the selected one wider: the strip is sized so the pill always fits.
+        val slots = presets.size.coerceIn(1, maxVisible)
+        val stripWidth = BrushPresetSelectedWidth + (BrushPresetRestWidth + 4.dp) * (slots - 1).toFloat()
+        LazyRow(Modifier.weight(1f, fill = false).widthIn(max = stripWidth).height(36.dp).horizontalFadeEdges(listState, scrollable, fade = 18.dp).then(reorder),
             state = listState, userScrollEnabled = liftedId == null, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             items(presets, key = { it.presetId }) { brush ->
                 BrushPreset(brush.name, brush.width, brush.color, highlighted && selectedId == brush.presetId,

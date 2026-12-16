@@ -41,6 +41,8 @@
     <string name="tools_toolbox_sketching">Bocetos</string>
     <string name="tools_toolbox_journaling">Diario</string>
     <string name="tools_drag_toolbar">Arrastrar la barra flotante</string>
+    <string name="tools_expand_toolbar">Expandir la barra de herramientas</string>
+    <string name="tools_collapse_toolbar">Contraer la barra de herramientas</string>
     <string name="tools_exit_full_screen">Salir de pantalla completa</string>
     <string name="tools_more_toolbar_options">Más opciones de la barra</string>
     <string name="tools_brush_options">Opciones del pincel</string>

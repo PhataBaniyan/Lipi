@@ -3,6 +3,12 @@ package com.allient.lipi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -43,6 +49,9 @@ internal fun ToolDialog(title: String, onDismiss: () -> Unit, expanded: Boolean 
                         tag: String = title,
                         content: @Composable ColumnScope.() -> Unit) {
     val availableHeight = LocalConfiguration.current.screenHeightDp.dp * .94f
+    // Shared-axis entry for a panel: it slides in from the end while it fades, on the theme's motion specs.
+    val spatialOffset = FolioMotion.defaultSpatial<IntOffset>()
+    val fade = FolioMotion.fastEffects<Float>()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = !(expanded || flush))) {
         FolioDialogSurface(modifier = Modifier.semantics { testTagsAsResourceId = true }) {
             Column(Modifier.widthIn(max = if (flush) 580.dp else if (expanded) 500.dp else 440.dp)
@@ -50,11 +59,23 @@ internal fun ToolDialog(title: String, onDismiss: () -> Unit, expanded: Boolean 
                     else if (fixedHeight != null) Modifier.height(minOf(fixedHeight, availableHeight))
                     else Modifier.heightIn(max = minOf(720.dp, availableHeight)))) {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    AnimatedContent(targetState = title, modifier = Modifier.weight(1f),
+                        transitionSpec = {
+                            (slideInHorizontally(animationSpec = spatialOffset) { it / 12 } + fadeIn(animationSpec = fade)) togetherWith ExitTransition.None
+                        }, label = "panel title") { shown -> Text(shown, style = MaterialTheme.typography.titleLarge) }
                     InkToolButton(InkIcon.Close, stringResource(R.string.tools_close_named, title), onDismiss, tag = "Close $tag")
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(Modifier.weight(1f, fill = expanded || flush || fixedHeight != null).fillMaxWidth().then(if (flush) Modifier else if (fixedHeight != null) Modifier.padding(20.dp) else Modifier.verticalScroll(rememberScrollState()).padding(20.dp)), verticalArrangement = Arrangement.spacedBy(if (flush) 0.dp else 12.dp), content = content)
+                AnimatedContent(targetState = tag, modifier = Modifier.weight(1f, fill = expanded || flush || fixedHeight != null),
+                    transitionSpec = {
+                        (slideInHorizontally(animationSpec = spatialOffset) { it / 12 } + fadeIn(animationSpec = fade)) togetherWith ExitTransition.None
+                    }, label = "tool panel") { target ->
+                    // Only the incoming panel is drawn: the old one leaves at once, so nothing is composed twice.
+                    if (target == tag) {
+                        Column(Modifier.fillMaxWidth().fillMaxHeight().then(if (flush) Modifier else if (fixedHeight != null) Modifier.padding(20.dp) else Modifier.verticalScroll(rememberScrollState()).padding(20.dp)),
+                            verticalArrangement = Arrangement.spacedBy(if (flush) 0.dp else 12.dp), content = content)
+                    }
+                }
                 footer?.let {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 20.dp, vertical = 12.dp)) { it() }

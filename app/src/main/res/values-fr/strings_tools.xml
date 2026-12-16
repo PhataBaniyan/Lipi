@@ -41,6 +41,8 @@
     <string name="tools_toolbox_sketching">Croquis</string>
     <string name="tools_toolbox_journaling">Journal</string>
     <string name="tools_drag_toolbar">Déplacer la barre d\'outils flottante</string>
+    <string name="tools_expand_toolbar">Développer la barre d\'outils</string>
+    <string name="tools_collapse_toolbar">Réduire la barre d\'outils</string>
     <string name="tools_exit_full_screen">Quitter le plein écran</string>
     <string name="tools_more_toolbar_options">Autres options de la barre d\'outils</string>
     <string name="tools_brush_options">Options du pinceau</string>

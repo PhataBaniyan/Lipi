@@ -41,6 +41,8 @@
     <string name="tools_toolbox_sketching">素描</string>
     <string name="tools_toolbox_journaling">手账</string>
     <string name="tools_drag_toolbar">拖动浮动工具栏</string>
+    <string name="tools_expand_toolbar">展开工具栏</string>
+    <string name="tools_collapse_toolbar">收起工具栏</string>
     <string name="tools_exit_full_screen">退出全屏</string>
     <string name="tools_more_toolbar_options">更多工具栏选项</string>
     <string name="tools_brush_options">画笔选项</string>

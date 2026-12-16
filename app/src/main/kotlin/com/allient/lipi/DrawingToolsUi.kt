@@ -154,10 +154,21 @@ internal fun EraserControls(mode: EraserMode, widthMm: Float, minWidthMm: Float,
                            onMode: (EraserMode) -> Unit, onWidth: (Float) -> Unit,
                            onScope: (Boolean) -> Unit, onAutoReturn: (Boolean) -> Unit,
                            onClearLayer: () -> Unit, onClearAll: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EraserMode.entries.forEach { option -> DrawingChoice(stringResource(option.labelRes), mode == option, { onMode(option) }, Modifier.weight(1f), tag = option.label) {
-            InkSymbol(when (option) { EraserMode.Pixel -> InkIcon.PartialEraser; EraserMode.Stroke -> InkIcon.Eraser; EraserMode.Lasso -> InkIcon.LassoEraser })
-        } }
+    // Connected toggle buttons: the chosen eraser mode is one segment of a single control (DESIGN.md, editor P1).
+    Row(Modifier.fillMaxWidth()) {
+        EraserMode.entries.forEachIndexed { index, option ->
+            val chosen = mode == option
+            val optionLabel = stringResource(option.labelRes)
+            ToggleButton(checked = chosen, onCheckedChange = { on -> if (on) onMode(option) },
+                shapes = connectedToggleShapes(index, EraserMode.entries.size),
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("drawing-${stableControlSlug(option.label)}"),
+                contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    InkSymbol(when (option) { EraserMode.Pixel -> InkIcon.PartialEraser; EraserMode.Stroke -> InkIcon.Eraser; EraserMode.Lasso -> InkIcon.LassoEraser })
+                    Text(optionLabel, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
     Text(stringResource(when (mode) {
         EraserMode.Pixel -> R.string.tools_eraser_pixel_hint
@@ -276,6 +287,22 @@ internal val EraserMode.labelRes: Int @StringRes get() = when (this) {
     EraserMode.Pixel -> R.string.tools_eraser_pixel
     EraserMode.Stroke -> R.string.tools_eraser_stroke
     EraserMode.Lasso -> R.string.tools_eraser_lasso
+}
+
+/** The connected shapes of the toggle at [index] of [count]: the group's ends keep the outer pill corners. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun connectedToggleShapes(index: Int, count: Int): ToggleButtonShapes = when {
+    count == 1 -> ToggleButtonDefaults.shapesFor(48.dp)
+    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
+    index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
+    else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
 }
 
 internal val ShapeLineStyle.labelRes: Int @StringRes get() = when (this) {
