@@ -1,7 +1,7 @@
 <p align="right"><a href="https://allient.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/made-at-allient-dark.svg"><img src=".github/assets/made-at-allient.svg" alt="Made at Allient"></picture></a></p>
 
 <p align="center">
-  <img src="brand/png/folio-icon-primary-192.png" width="96" height="96" alt="Lipi icon">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" height="96" alt="Lipi icon">
 </p>
 
 <h1 align="center">Lipi</h1>
@@ -129,8 +129,7 @@ Run `just` to list every task. To work on the app, open the repository root in A
 | [`app`](app) | The Android app: Kotlin with Jetpack Compose, for phones and tablets. |
 | [`shared`](shared) | The Android library with the home UI, models, brand and shared helpers. |
 | [`spatial`](spatial) | The dependency-free spatial index (`RTree`) used by the ink tools. |
-| [`brand`](brand) | The Lipi brand kit: logo, icons, colours and guide. |
-| [`fastlane`](fastlane) | Google Play release lanes and the store listing. |
+| [`schemas`](schemas) | JSON schemas of the notebook, library and archive formats. |
 
 ## Contributing
 

@@ -81,22 +81,3 @@ launch serial="emulator-5554":
 crashlog serial=TABLET:
     adb -s {{ serial }} logcat -d -b crash,main -v time '*:E' | tail -200
 
-# Signed release bundle (.aab) for Google Play; needs keystore.properties
-aab:
-    cd {{ MOBILE }} && fastlane aab
-
-# Google Play uploads with fastlane (see fastlane/ and AGENTS.md)
-play-internal:
-    cd {{ MOBILE }} && fastlane internal
-
-play-beta:
-    cd {{ MOBILE }} && fastlane beta
-
-play-production:
-    cd {{ MOBILE }} && fastlane production
-
-play-promote:
-    cd {{ MOBILE }} && fastlane promote
-
-play-metadata:
-    cd {{ MOBILE }} && fastlane metadata

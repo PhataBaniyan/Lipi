@@ -9,7 +9,6 @@ Engineering guide for Lipi, for human contributors and coding agents. Read it be
 | App | Lipi: handwritten notes, infinite canvas, PDF and EPUB reader |
 | Platforms | **Android 13+** (minSdk 33) phones and tablets |
 | Application ID / package | `com.allient.lipi` (release). Debug builds are **`com.allient.lipi.dev`**, named "Lipi Dev", and install next to the store app |
-| Store title | `Lipi: Notes & PDF Reader` (Google Play allows 30 characters) |
 | Privacy | Content never leaves the device. No account or ads. Anonymous usage statistics via Google Analytics (`AppAnalytics`), on by default with an off switch; consent first in EU/EEA, UK and CH. Only runtime permission: `RECORD_AUDIO` |
 | Reference devices | Android tablet emulator (API 36, 1200×1920), XPPen MagicNotePad MNP1095 (Android 14), phone-size emulator (~411 dp wide) |
 | License | Apache 2.0 |
@@ -22,8 +21,6 @@ The Android app is built with Gradle from the repository root; `brand` holds the
 app/                         Android app: activities, editor, ink, storage, files, reader, OCR, updates
 shared/                      Android library (Compose): home UI, models, brand, pure utils, strings and fonts
 spatial/                     Kotlin JVM library, no dependencies: `RTree<T>`, a port of RBush (see its README)
-brand/                       Brand kit v1.0 (logo, icons, Android launcher resources, guide)
-fastlane/                    Google Play lanes and store listing (metadata/android/<locale>)
 artifacts/                   Demo books and local release builds (release/ is git-ignored)
 office-renderer/             Word and PowerPoint renderer used by import (see its README)
 schemas/                     JSON schemas of the notebook, library and archive formats
@@ -192,22 +189,9 @@ Before you finish a change:
 
 Known: 5 `InkCanvasViewTest` cases (selection drag, sparse shape erase, fill-cut) fail on `main` since the selection-bar and shape changes and need updating.
 
-## Releases (Google Play)
+## Releases
 
-Builds and uploads run with fastlane, on the maintainer's machine or from the tag workflow `.github/workflows/release.yml` (tag `vX.Y.Z` on `main`, `production` environment secrets, approval by the maintainer, AAB to Internal testing, stable GitHub Release with the signed APK, lane `ci_release`; manual runs are dry runs only). Promotion to Production stays manual. Don't add other app build or release workflows, and no Dev APK is published: only versions released from a tag.
-
-- Store listing (`en-US`, `es-419`), icon, feature graphic and screenshots: `fastlane/metadata/android/`.
-- Signing: `keystore.properties` (git-ignored) or the `FOLIO_UPLOAD_*` environment variables. Never commit keystores, passwords or `play-service-account.json`.
-- Version code: highest code on any Play track + 1 (computed by fastlane). Version name: `FOLIO_VERSION_NAME`.
-- In-app updates: flexible by default; immediate for update priority 4–5 or versions more than 30 days old (`UPDATE_PRIORITY=4 just play-production`).
-- First-time setup: Play Console forms, data safety, service account, first manual upload.
-- Builds from before 2026-10-19 used `com.example.knotes` and install as a separate app.
-
-## CI
-
-- Secrets of the `production` environment (release workflow only, loaded by the maintainer, never by an agent): `FOLIO_UPLOAD_KEYSTORE_BASE64`, `FOLIO_UPLOAD_KEYSTORE_PASSWORD`, `FOLIO_UPLOAD_KEY_ALIAS`, `FOLIO_UPLOAD_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`, `GOOGLE_SERVICES_JSON`.
-- Actions in workflows are pinned to a full commit SHA.
-- The privacy policy is `PRIVACY.md`; it is linked from the Play listing. Update it whenever permissions or data handling change.
+The app is built and installed locally: `just build`, `just install-debug <serial>`, or `just release` for a signed APK in `artifacts/release/`. Signing uses `keystore.properties` (git-ignored) or the local debug key. Never commit keystores or passwords.
 
 ## Conventions
 

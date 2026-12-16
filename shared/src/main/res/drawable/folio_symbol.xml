@@ -1,5 +1,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="25dp" android:height="28dp" android:viewportWidth="256" android:viewportHeight="294">
-    <!-- Lipi mark: script L with the dot, from brand/candidates/lipi-logo.svg, cropped to the mark. -->
+    <!-- Lipi mark: the script L with its dot. -->
     <group android:translateX="-148" android:translateY="-118">
         <path
             android:fillColor="#00000000"

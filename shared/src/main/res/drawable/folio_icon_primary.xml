@@ -1,5 +1,5 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="512dp" android:height="512dp" android:viewportWidth="512" android:viewportHeight="512">
-    <!-- Lipi primary icon: sage mark on cream, from brand/candidates/lipi-logo.svg. -->
+    <!-- Lipi primary icon: sage mark on cream. -->
     <path
         android:fillColor="#FFF6F1E6"
         android:pathData="M112,0 H400 A112,112 0 0 1 512,112 V400 A112,112 0 0 1 400,512 H112 A112,112 0 0 1 0,400 V112 A112,112 0 0 1 112,0 Z"/>
