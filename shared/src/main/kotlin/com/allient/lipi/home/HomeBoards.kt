@@ -47,7 +47,7 @@ internal fun BoardsGrid(
             }
             items(boards, key = { "board:${it.id}" }) { board ->
                 LibraryTile(grid, board.title, formatDate(board.updatedAt), stringResource(R.string.home_options_for, board.title), { options = board },
-                    Modifier.clickable { onOpen(board.id) }.testTag("board-${board.id}"), selected = null) {
+                    Modifier.clickable { onOpen(board.id) }.testTag("board-${board.id}"), selected = null, silhouette = TileSilhouette.Board) {
                     preview(board.id, Modifier.fillMaxSize())
                     TileBadge(stringResource(R.string.boards_badge), Modifier.align(Alignment.TopStart), filled = true)
                 }

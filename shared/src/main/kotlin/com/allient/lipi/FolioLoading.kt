@@ -51,7 +51,7 @@ import kotlin.math.sin
 @Composable
 fun FolioLoading(message: String, modifier: Modifier = Modifier, animated: Boolean = true, onFinished: () -> Unit = {}) {
     val finished by rememberUpdatedState(onFinished)
-    val stroke = remember { PathParser().parsePathString(STROKE).toPath() }
+    val stroke = remember { PathParser().parsePathString(LIPI_MARK_STROKE).toPath() }
     val measure = remember { PathMeasure().apply { setPath(stroke, false) } }
     val length = remember { measure.length }
     val piece = remember { Path() }
@@ -69,7 +69,7 @@ fun FolioLoading(message: String, modifier: Modifier = Modifier, animated: Boole
     Column(modifier.fillMaxSize().background(FolioBrand.Paper).semantics { contentDescription = message },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Canvas(Modifier.size(168.dp)) {
-            val scale = size.width / VIEWPORT
+            val scale = size.width / LIPI_MARK_VIEWPORT
             withTransform({ scale(scale, scale, Offset.Zero) }) {
                 // The pen writes the stroke.
                 val drawn = span(.03f, .68f)
@@ -89,10 +89,10 @@ fun FolioLoading(message: String, modifier: Modifier = Modifier, animated: Boole
                 if (land > 0f && t < 1f) {
                     val grow = FastOutSlowInEasing.transform(land)
                     val overshoot = if (land < .6f) grow / .6f * 1.25f else 1.25f - (land - .6f) / .4f * .25f
-                    withTransform({ scale(overshoot, overshoot, Offset(DOT_X, DOT_Y)) }) { drawCircle(FolioBrand.Sage, DOT_R, Offset(DOT_X, DOT_Y)) }
+                    withTransform({ scale(overshoot, overshoot, Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y)) }) { drawCircle(FolioBrand.Sage, LIPI_MARK_DOT_R, Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y)) }
                     ripple(land)
                 }
-                if (t >= 1f) withTransform({ scale(breathe, breathe, Offset(DOT_X, DOT_Y)) }) { drawCircle(FolioBrand.Sage, DOT_R, Offset(DOT_X, DOT_Y)) }
+                if (t >= 1f) withTransform({ scale(breathe, breathe, Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y)) }) { drawCircle(FolioBrand.Sage, LIPI_MARK_DOT_R, Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y)) }
             }
         }
         Text(message, Modifier.padding(top = 26.dp).alpha(textAlpha), fontSize = 14.sp, color = FolioBrand.Muted)
@@ -101,7 +101,7 @@ fun FolioLoading(message: String, modifier: Modifier = Modifier, animated: Boole
 
 /** The ring and the ink drops thrown when the dot lands; [p] runs 0..1. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.ripple(p: Float) {
-    val center = Offset(DOT_X, DOT_Y)
+    val center = Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y)
     drawCircle(FolioBrand.Sage.copy(alpha = (1f - p) * .45f), 19f + 72f * p, center, style = Stroke(3.2f))
     repeat(8) { i ->
         val angle = i * PI.toFloat() / 4f + .3f
@@ -111,9 +111,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.ripple(p: Float) {
 }
 
 private const val DURATION_MS = 1300
-private const val VIEWPORT = 512f
 private const val STROKE_WIDTH = 64f
-private const val DOT_X = 382f
-private const val DOT_Y = 188f
-private const val DOT_R = 22f
-private const val STROKE = "M180,150 C230,105 320,120 320,175 C320,215 260,235 240,290 C225,330 235,370 280,380 C320,390 355,370 380,340"
+
+// The Lipi mark, shared with the library's empty-state art (HomeSections.kt): one viewport, one path.
+internal const val LIPI_MARK_VIEWPORT = 512f
+internal const val LIPI_MARK_DOT_X = 382f
+internal const val LIPI_MARK_DOT_Y = 188f
+internal const val LIPI_MARK_DOT_R = 22f
+internal const val LIPI_MARK_STROKE = "M180,150 C230,105 320,120 320,175 C320,215 260,235 240,290 C225,330 235,370 280,380 C320,390 355,370 380,340"

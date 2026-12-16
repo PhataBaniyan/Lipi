@@ -3,10 +3,12 @@
 package com.allient.lipi
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
@@ -60,6 +63,8 @@ import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -273,18 +278,25 @@ fun <T> FolioSegmentedRow(
     }
 }
 
-/** One action of a [FolioButtonGroup]. [icon] is drawn before the label and is decorative. */
+/**
+ * One action of a [FolioButtonGroup]. [icon] is drawn before the label and is decorative;
+ * [tag] is the item's test tag (kept English whatever the app language).
+ */
 data class FolioButtonGroupItem(
     val label: String,
     val onClick: () -> Unit,
     val icon: ImageVector? = null,
     val enabled: Boolean = true,
+    val tag: String? = null,
 )
 
 /**
  * Material 3 Expressive's [ButtonGroup]: a row of related actions that share one container, the
  * pressed one growing wider ([expandedRatio]) and the rest squeezing beside it. Items that no
  * longer fit move into the overflow menu.
+ *
+ * Each item is a [Button] of its own so it can carry its test tag; the row's ends keep the outer
+ * pill corners and the joins between items stay tight, which is the connected ButtonGroup look.
  */
 @Composable
 fun FolioButtonGroup(
@@ -292,17 +304,42 @@ fun FolioButtonGroup(
     modifier: Modifier = Modifier,
     expandedRatio: Float = ButtonGroupDefaults.ExpandedRatio,
 ) {
+    val outer = 20.dp
+    val inner = 4.dp
     ButtonGroup(
         overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
         modifier = modifier,
         expandedRatio = expandedRatio,
     ) {
-        items.forEach { item ->
-            clickableItem(
-                onClick = item.onClick,
-                label = item.label,
-                icon = { item.icon?.let { Icon(it, contentDescription = null) } },
-                enabled = item.enabled,
+        items.forEachIndexed { index, item ->
+            customItem(
+                buttonGroupContent = {
+                    val leadingIcon: (@Composable () -> Unit)? = item.icon?.let { glyph -> { Icon(glyph, contentDescription = null) } }
+                    Button(
+                        onClick = item.onClick,
+                        enabled = item.enabled,
+                        modifier = Modifier.weight(1f).then(if (item.tag != null) Modifier.testTag(item.tag) else Modifier),
+                        shape = RoundedCornerShape(
+                            topStart = if (index == 0) outer else inner, bottomStart = if (index == 0) outer else inner,
+                            topEnd = if (index == items.lastIndex) outer else inner, bottomEnd = if (index == items.lastIndex) outer else inner,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                    ) {
+                        if (leadingIcon != null) {
+                            leadingIcon()
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        }
+                        Text(item.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                menuContent = { menuState ->
+                    DropdownMenuItem(
+                        text = { Text(item.label) },
+                        onClick = { menuState.dismiss(); item.onClick() },
+                        enabled = item.enabled,
+                        leadingIcon = item.icon?.let { glyph -> { Icon(glyph, contentDescription = null) } },
+                    )
+                },
             )
         }
     }
@@ -311,7 +348,8 @@ fun FolioButtonGroup(
 /**
  * One choice out of [options] as a connected [ButtonGroup] of toggle buttons: the selected segment is
  * a filled pill and grows wider than the others, the rest stay tonal. Generic over the option type;
- * [label] names each one for people and for accessibility, [icon] optionally draws a leading glyph.
+ * [label] names each one for people and for accessibility, [icon] optionally draws a leading glyph and
+ * [tag] gives each segment a stable test tag.
  *
  * The group takes the caller's [modifier] (and test tag); the segments themselves are labelled, which
  * is what screen readers read.
@@ -325,32 +363,61 @@ fun <T> FolioToggleGroup(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     icon: ((T) -> ImageVector)? = null,
+    tag: ((T) -> String)? = null,
 ) {
     ButtonGroup(
         overflowIndicator = {},
         modifier = modifier,
     ) {
-        options.forEach { option ->
-            val optionIcon: (@Composable () -> Unit)? = icon?.let { glyph ->
-                { Icon(glyph(option), contentDescription = null) }
-            }
-            toggleableItem(
-                checked = option == selected,
-                label = label(option),
-                onCheckedChange = { checked -> if (checked) onSelected(option) },
-                icon = optionIcon,
-                enabled = enabled,
+        options.forEachIndexed { index, option ->
+            customItem(
+                buttonGroupContent = {
+                    val checked = option == selected
+                    val optionIcon: (@Composable () -> Unit)? = if (icon != null) {
+                        { Icon(icon(option), contentDescription = null) }
+                    } else null
+                    val shapes = when {
+                        options.size == 1 -> ToggleButtonDefaults.shapesFor(48.dp)
+                        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+                        )
+                        index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes(
+                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+                        )
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
+                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+                        )
+                    }
+                    val interaction = remember { MutableInteractionSource() }
+                    ToggleButton(
+                        checked = checked,
+                        onCheckedChange = { on -> if (on) onSelected(option) },
+                        modifier = Modifier.weight(if (checked) 1f + ButtonGroupDefaults.ExpandedRatio else 1f).animateWidth(interaction)
+                            .then(if (tag != null) Modifier.testTag(tag(option)) else Modifier),
+                        enabled = enabled,
+                        shapes = shapes,
+                        icon = optionIcon,
+                        contentPadding = PaddingValues(horizontal = 10.dp),
+                        interactionSource = interaction,
+                    ) {
+                        Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+                menuContent = { menuState ->
+                    DropdownMenuItem(text = { Text(label(option)) }, onClick = { menuState.dismiss(); onSelected(option) }, enabled = enabled)
+                },
             )
         }
     }
 }
 
-/** One action in a [FolioSplitButton]'s menu. [icon] is decorative; [label] names the action. */
+/** One action in a [FolioSplitButton]'s menu. [icon] is decorative; [label] names the action; [tag] is its test tag. */
 data class FolioSplitAction(
     val label: String,
     val onClick: () -> Unit,
     val icon: ImageVector? = null,
     val enabled: Boolean = true,
+    val tag: String? = null,
 )
 
 /**
@@ -367,13 +434,14 @@ fun FolioSplitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null,
+    leadingModifier: Modifier = Modifier,
     menuContentDescription: String = stringResource(R.string.folio_more_actions),
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         SplitButtonLayout(
             leadingButton = {
-                SplitButtonDefaults.LeadingButton(onClick = onClick, enabled = enabled) {
+                SplitButtonDefaults.LeadingButton(onClick = onClick, modifier = leadingModifier, enabled = enabled) {
                     if (leadingIcon != null) {
                         Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -404,6 +472,7 @@ fun FolioSplitButton(
                     },
                     enabled = action.enabled,
                     leadingIcon = actionIcon,
+                    modifier = if (action.tag != null) Modifier.testTag(action.tag) else Modifier,
                 )
             }
         }
