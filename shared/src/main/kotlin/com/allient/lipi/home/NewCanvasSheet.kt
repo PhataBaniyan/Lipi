@@ -46,11 +46,12 @@ internal fun NewCanvasSheet(
         title = stringResource(R.string.home_new_canvas), name = name, onName = onName, onClose = onClose, onCreate = onCreate,
         // The same tall tile as a page's, with the canvas paper in it.
         previewShape = NewNotePage.PORTRAIT_SHAPE, previewTag = "infinite-paper-preview", previewDescription = stringResource(R.string.new_canvas_preview),
+        previewKey = template,
         caption = stringResource(R.string.new_canvas_caption, infinitePaperPatternName(paper.pattern)),
         preview = { Canvas(Modifier.fillMaxSize()) { drawInfinitePaper(paper, 1.6f) } },
         bar = { flow ->
             FlatBar(flow) {
-                PaperColourField("infinite-paper-color", stringResource(R.string.new_note_colour), paper.color, colourBook, colourPicker, false) { id -> onTemplate(paper.copy(color = id).template) }
+                PaperColourField("infinite-paper-color", stringResource(R.string.new_note_colour), paper.color, colourBook, colourPicker, false, { id -> onTemplate(paper.copy(color = id).template) }, swatches = true)
                 if (paper.pattern != "blank") FlatSelect("infinite-paper-spacing", "", NewCanvas.spacings.map { Choice("$it", "$it", description = stringResource(R.string.home_spacing, it)) }, "${paper.spacing}",
                     { onTemplate(paper.copy(spacing = it.toInt()).template) }, null, triggerLabel = { spacingLabel })
                 // Issue #14: the zoom canvases open at (one setting for every canvas, also in the editor's Zoom panel).

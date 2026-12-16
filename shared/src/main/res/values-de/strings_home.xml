@@ -490,6 +490,7 @@
     <string name="template_category_recommended">Empfohlen</string>
     <string name="template_category_write">Schreiben</string>
     <string name="new_note_title">Neue Notiz</string>
+    <string name="new_note_create_and_open">Erstellen und öffnen</string>
     <string name="new_note_colour">Papierfarbe</string>
     <string name="new_note_size">Größe</string>
     <string name="new_note_vertical">Hochformat</string>

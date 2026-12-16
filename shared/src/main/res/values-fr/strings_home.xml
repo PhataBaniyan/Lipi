@@ -507,6 +507,7 @@
     <string name="template_category_recommended">Recommandés</string>
     <string name="template_category_write">Écriture</string>
     <string name="new_note_title">Nouvelle note</string>
+    <string name="new_note_create_and_open">Créer et ouvrir</string>
     <string name="new_note_colour">Couleur du papier</string>
     <string name="new_note_size">Taille</string>
     <string name="new_note_vertical">Vertical</string>

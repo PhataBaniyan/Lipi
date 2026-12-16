@@ -1,8 +1,13 @@
 package com.allient.lipi.home
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -27,11 +33,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.allient.lipi.FolioButton
 import com.allient.lipi.FolioButtonVariant
 import com.allient.lipi.FolioDialog
+import com.allient.lipi.FolioShapes
 import com.allient.lipi.NewNoteMemory
 import com.allient.lipi.PagePaper
 import com.allient.lipi.paperColourName
@@ -86,9 +97,15 @@ fun paperColourChoices(memory: NewNoteMemory, current: String, onRename: (String
  * dialogs. [colour] is the menu id ("white", "beige", "dark" or "#RRGGBB"); [onPick] gets the same kind of id. With [rememberPicked]
  * a colour made in the picker is saved at once (the editor applies it at once); otherwise it is saved only when it gets a name,
  * because the New note sheets save the colour when the note is made.
+ *
+ * With [swatches] the three everyday papers (white, beige, dark) are toggle buttons in front of the dropdown, which keeps the
+ * long list (every preset, the custom colours, Custom…).
  */
 @Composable
-fun PaperColourField(tag: String, description: String, colour: String, book: PaperColourBook, picker: ColourPicker?, rememberPicked: Boolean, onPick: (String) -> Unit) {
+fun PaperColourField(
+    tag: String, description: String, colour: String, book: PaperColourBook, picker: ColourPicker?, rememberPicked: Boolean, onPick: (String) -> Unit,
+    swatches: Boolean = false,
+) {
     var picking by rememberSaveable(tag) { mutableStateOf(false) }
     var renaming by rememberSaveable(tag) { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable(tag) { mutableStateOf<String?>(null) }
@@ -104,7 +121,35 @@ fun PaperColourField(tag: String, description: String, colour: String, book: Pap
     val choices = paperColourChoices(memory, colour, onRename = { renaming = it },
         onDelete = { hex -> if (hex in memory.names) deleting = hex else book.change { it.delete(hex) } },
         onSave = { hex -> book.change { it.withRecent(hex) }; renaming = hex })
-    FlatSelect(tag, description, choices.filter { picker != null || it.id != "custom" }, colour, { id -> if (id == "custom") picking = true else onPick(id) }, { PaperSwatch(colour) })
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (swatches) PagePaper.presets.take(3).forEach { preset ->
+            PaperSwatchToggle(preset.id, colour == preset.id, "$tag-swatch-${preset.id}") { onPick(preset.id) }
+        }
+        FlatSelect(tag, description, choices.filter { picker != null || it.id != "custom" }, colour, { id -> if (id == "custom") picking = true else onPick(id) }, { PaperSwatch(colour) })
+    }
+}
+
+/**
+ * One paper as a toggle button: a round swatch in the circle of the row, morphing to a small folded page with an accent
+ * ring when it is the paper in use. The touch target is 48 dp; the tag names the swatch.
+ */
+@Composable
+fun PaperSwatchToggle(id: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    val name = paperColourName(id)
+    val shape = if (selected) FolioShapes.PageCornerSmall else CircleShape
+    val container by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+    val edge by animateDpAsState(if (selected) 2.dp else 1.dp)
+    Box(
+        Modifier.size(48.dp).testTag(tag).clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = name; this.selected = selected },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(34.dp).clip(shape).background(container)
+                .border(edge, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape),
+            contentAlignment = Alignment.Center,
+        ) { PaperSwatch(id, size = 20) }
+    }
 }
 
 @Composable

@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.allient.lipi.FolioButton
 import com.allient.lipi.FolioButtonVariant
-import com.allient.lipi.FolioSegmentedRow
+import com.allient.lipi.FolioToggleGroup
 import com.allient.lipi.home.AddOwnTemplateTile
 import com.allient.lipi.home.DeleteOwnTemplateDialog
 import com.allient.lipi.home.FlatBar
@@ -67,13 +67,14 @@ internal fun ColumnScope.TemplatesPanel(
         PaperColourSelect("page-colour", stringResource(R.string.editor_page_colour), page.paperColor, onColour)
         val allPages = stringResource(R.string.editor_all_pages)
         val currentPage = stringResource(R.string.editor_current_page)
-        FolioSegmentedRow(
+        FolioToggleGroup(
             options = listOf("page", "all"),
             selected = if (applyAll) "all" else "page",
             onSelected = { onApplyAll(it == "all") },
             label = { if (it == "all") allPages else currentPage },
             modifier = Modifier.testTag("applies-to"),
             tag = { "applies-to-$it" },
+            fitContent = true,
         )
     }
     SheetTabs(tabs.map { it to templateCategoryName(it) }, active, onTab, "template-tab")

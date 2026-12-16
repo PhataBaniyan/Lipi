@@ -3,6 +3,7 @@
 package com.allient.lipi
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -65,6 +67,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -351,6 +354,10 @@ fun FolioButtonGroup(
  * [label] names each one for people and for accessibility, [icon] optionally draws a leading glyph and
  * [tag] gives each segment a stable test tag.
  *
+ * [scrollable] is for a strip longer than the screen (a template shelf): it scrolls sideways and each
+ * segment is as wide as its label instead of sharing the width. [fitContent] keeps the same
+ * label-sized segments without their own scrolling, for a bar that already scrolls.
+ *
  * The group takes the caller's [modifier] (and test tag); the segments themselves are labelled, which
  * is what screen readers read.
  */
@@ -364,51 +371,94 @@ fun <T> FolioToggleGroup(
     enabled: Boolean = true,
     icon: ((T) -> ImageVector)? = null,
     tag: ((T) -> String)? = null,
+    scrollable: Boolean = false,
+    fitContent: Boolean = false,
 ) {
-    ButtonGroup(
-        overflowIndicator = {},
-        modifier = modifier,
-    ) {
+    when {
+        scrollable || fitContent -> SegmentRow(
+            options, selected, onSelected, label, icon, tag, enabled,
+            if (scrollable) modifier.horizontalScroll(rememberScrollState()) else modifier,
+        )
+        else -> ButtonGroup(overflowIndicator = {}, modifier = modifier) {
+            options.forEachIndexed { index, option ->
+                customItem(
+                    buttonGroupContent = {
+                        val checked = option == selected
+                        val interaction = remember { MutableInteractionSource() }
+                        val optionIcon: (@Composable () -> Unit)? = if (icon != null) {
+                            { Icon(icon(option), contentDescription = null) }
+                        } else null
+                        SegmentToggle(
+                            checked = checked, shapes = connectedShapes(index, options.size), enabled = enabled, interaction = interaction,
+                            icon = optionIcon, label = label(option), onSelected = { onSelected(option) },
+                            modifier = Modifier.weight(if (checked) 1f + ButtonGroupDefaults.ExpandedRatio else 1f).animateWidth(interaction)
+                                .then(if (tag != null) Modifier.testTag(tag(option)) else Modifier),
+                        )
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(text = { Text(label(option)) }, onClick = { menuState.dismiss(); onSelected(option) }, enabled = enabled)
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** A strip of label-sized segments in connected shapes; [modifier] may add sideways scrolling. */
+@Composable
+private fun <T> SegmentRow(
+    options: List<T>, selected: T, onSelected: (T) -> Unit, label: (T) -> String,
+    icon: ((T) -> ImageVector)?, tag: ((T) -> String)?, enabled: Boolean, modifier: Modifier,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         options.forEachIndexed { index, option ->
-            customItem(
-                buttonGroupContent = {
-                    val checked = option == selected
-                    val optionIcon: (@Composable () -> Unit)? = if (icon != null) {
-                        { Icon(icon(option), contentDescription = null) }
-                    } else null
-                    val shapes = when {
-                        options.size == 1 -> ToggleButtonDefaults.shapesFor(48.dp)
-                        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
-                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
-                        )
-                        index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes(
-                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
-                        )
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
-                            ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
-                        )
-                    }
-                    val interaction = remember { MutableInteractionSource() }
-                    ToggleButton(
-                        checked = checked,
-                        onCheckedChange = { on -> if (on) onSelected(option) },
-                        modifier = Modifier.weight(if (checked) 1f + ButtonGroupDefaults.ExpandedRatio else 1f).animateWidth(interaction)
-                            .then(if (tag != null) Modifier.testTag(tag(option)) else Modifier),
-                        enabled = enabled,
-                        shapes = shapes,
-                        icon = optionIcon,
-                        contentPadding = PaddingValues(horizontal = 10.dp),
-                        interactionSource = interaction,
-                    ) {
-                        Text(label(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(text = { Text(label(option)) }, onClick = { menuState.dismiss(); onSelected(option) }, enabled = enabled)
-                },
+            val checked = option == selected
+            val interaction = remember { MutableInteractionSource() }
+            val optionIcon: (@Composable () -> Unit)? = if (icon != null) {
+                { Icon(icon(option), contentDescription = null) }
+            } else null
+            SegmentToggle(
+                checked = checked, shapes = connectedShapes(index, options.size), enabled = enabled, interaction = interaction,
+                icon = optionIcon, label = label(option), onSelected = { onSelected(option) },
+                modifier = Modifier.then(if (tag != null) Modifier.testTag(tag(option)) else Modifier),
             )
         }
     }
+}
+
+/** One segment of a [FolioToggleGroup]: a toggle button in the connected shapes of its place in the group. */
+@Composable
+private fun SegmentToggle(
+    checked: Boolean, shapes: ToggleButtonShapes, enabled: Boolean, interaction: MutableInteractionSource,
+    icon: (@Composable () -> Unit)?, label: String, onSelected: () -> Unit, modifier: Modifier,
+) {
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { on -> if (on) onSelected() },
+        modifier = modifier,
+        enabled = enabled,
+        shapes = shapes,
+        icon = icon,
+        contentPadding = PaddingValues(horizontal = 10.dp),
+        interactionSource = interaction,
+    ) {
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The connected shapes of the segment at [index] of [count] (the group's ends keep the outer pill corners). */
+@Composable
+private fun connectedShapes(index: Int, count: Int): ToggleButtonShapes = when {
+    count == 1 -> ToggleButtonDefaults.shapesFor(48.dp)
+    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
+    index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
+    else -> ButtonGroupDefaults.connectedMiddleButtonShapes(
+        ToggleButtonDefaults.shape, ToggleButtonDefaults.pressedShape, ButtonGroupDefaults.connectedButtonCheckedShape,
+    )
 }
 
 /** One action in a [FolioSplitButton]'s menu. [icon] is decorative; [label] names the action; [tag] is its test tag. */

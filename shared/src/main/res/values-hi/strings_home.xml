@@ -490,6 +490,7 @@
     <string name="template_category_recommended">सुझाए गए</string>
     <string name="template_category_write">लेखन</string>
     <string name="new_note_title">नया नोट</string>
+    <string name="new_note_create_and_open">बनाएं और खोलें</string>
     <string name="new_note_colour">कागज़ का रंग</string>
     <string name="new_note_size">आकार</string>
     <string name="new_note_vertical">खड़ा</string>

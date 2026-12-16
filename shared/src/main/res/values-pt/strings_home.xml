@@ -482,6 +482,7 @@
     <string name="template_category_recommended">Recomendados</string>
     <string name="template_category_write">Escrita</string>
     <string name="new_note_title">Nova nota</string>
+    <string name="new_note_create_and_open">Criar e abrir</string>
     <string name="new_note_colour">Cor do papel</string>
     <string name="new_note_size">Tamanho</string>
     <string name="new_note_vertical">Vertical</string>

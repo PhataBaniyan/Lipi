@@ -1,6 +1,7 @@
 package com.allient.lipi.home
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -22,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.TextButton
@@ -46,7 +46,12 @@ import androidx.compose.ui.draw.rotate
 import com.composables.icons.lucide.*
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -61,9 +66,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.allient.lipi.FolioBrand
 import com.allient.lipi.FolioButton
-import com.allient.lipi.FolioChip
-import com.allient.lipi.FolioChipVariant
-import com.allient.lipi.FolioSegmentedRow
+import com.allient.lipi.FolioHorizontalFloatingToolbar
+import com.allient.lipi.FolioMotion
+import com.allient.lipi.FolioShapes
+import com.allient.lipi.FolioSplitAction
+import com.allient.lipi.FolioSplitButton
+import com.allient.lipi.FolioToggleGroup
 import com.allient.lipi.InfinitePaper
 import com.allient.lipi.NewNotePage
 import com.allient.lipi.NotebookTemplateCatalog
@@ -147,6 +155,7 @@ internal fun NewNoteSheet(
     SheetScaffold(
         title = stringResource(R.string.new_note_title), name = name, onName = onName, onClose = onClose, onCreate = onCreate,
         previewShape = shape, previewTag = "new-note-preview", previewDescription = stringResource(R.string.new_note_preview),
+        previewKey = listOf(template, stored, sizeId, landscape),
         caption = caption,
         preview = { draw(template, stored, aspect, Modifier.fillMaxSize()) },
         bar = { flow ->
@@ -154,15 +163,17 @@ internal fun NewNoteSheet(
                 val colour = paperMenuId(paperColor)
                 val vertical = stringResource(R.string.new_note_vertical); val horizontal = stringResource(R.string.new_note_horizontal)
 
-                PaperColourField("new-note-colour", stringResource(R.string.new_note_colour), colour, colourBook, colourPicker, false, onPaperColor)
+                PaperColourField("new-note-colour", stringResource(R.string.new_note_colour), colour, colourBook, colourPicker, false, onPaperColor, swatches = true)
                 FlatSelect("new-note-size", stringResource(R.string.new_note_size), NewNotePage.sizes.map { Choice(it.id, it.id) }, sizeId, onSize, null)
-                FolioSegmentedRow(
+                // Two shapes, two choices: a connected toggle group (scrolling, since the bar itself scrolls).
+                FolioToggleGroup(
                     options = listOf("vertical", "horizontal"),
                     selected = if (landscape) "horizontal" else "vertical",
                     onSelected = { onLandscape(it == "horizontal") },
                     label = { if (it == "horizontal") horizontal else vertical },
                     modifier = Modifier.testTag("new-note-orientation"),
                     tag = { "new-note-orientation-$it" },
+                    fitContent = true,
                 )
             }
         },
@@ -192,16 +203,17 @@ internal fun NewNoteSheet(
 internal fun SheetScaffold(
     title: String, name: String, onName: (String) -> Unit, onClose: () -> Unit, onCreate: () -> Unit,
     previewShape: Float, previewTag: String, previewDescription: String, caption: String, preview: @Composable () -> Unit,
-    bar: @Composable (flow: Boolean) -> Unit, tabs: @Composable () -> Unit, grid: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
+    bar: @Composable (flow: Boolean) -> Unit, tabs: @Composable () -> Unit,
+    /** Any change to it replays the short ink stroke over the preview (the chosen template, colour, size or orientation). */
+    previewKey: Any = Unit,
+    grid: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= 600.dp
         val pinned = maxHeight >= 560.dp
         val sideBySide = wide && !pinned
-        val previewTile: @Composable () -> Unit = {
-            Box(Modifier.aspectRatio(1f / previewShape).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-                .testTag(previewTag).semantics { contentDescription = previewDescription }) { preview() }
+        val previewTile: @Composable (Modifier) -> Unit = { tileModifier ->
+            PreviewHero(previewShape, previewTag, previewDescription, previewKey, tileModifier) { preview() }
         }
         val nameBlock: @Composable ColumnScope.() -> Unit = {
             OutlinedTextField(name, onName, Modifier.fillMaxWidth().testTag("new-notebook-name"), singleLine = true,
@@ -212,7 +224,7 @@ internal fun SheetScaffold(
         }
         val topBand: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(if (wide) 130.dp else 112.dp, if (wide) 124.dp else 136.dp), contentAlignment = Alignment.Center) { previewTile() }
+                Box(Modifier.size(if (wide) 180.dp else 140.dp, if (wide) 260.dp else 210.dp), contentAlignment = Alignment.Center) { previewTile(Modifier) }
                 Column(Modifier.weight(1f)) { nameBlock() }
             }
         }
@@ -229,7 +241,7 @@ internal fun SheetScaffold(
             if (sideBySide) {
                 Row(Modifier.fillMaxSize()) {
                     Column(Modifier.width(350.dp).padding(start = 16.dp, end = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) { previewTile() }
+                        Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) { previewTile(Modifier) }
                         nameBlock()
                         bar(true)
                     }
@@ -254,6 +266,48 @@ internal fun SheetScaffold(
     }
 }
 
+/**
+ * The live preview as the sheet's hero: the page in the folded page corner shape, and a short pen stroke drawn over its
+ * lower edge every time [redrawKey] changes, so each choice visibly redraws the page ("ink draws, paper lands").
+ */
+@Composable
+private fun PreviewHero(shape: Float, tag: String, description: String, redrawKey: Any, modifier: Modifier = Modifier, preview: @Composable () -> Unit) {
+    val progress = remember { Animatable(0f) }
+    val spec = FolioMotion.defaultSpatial<Float>()
+    LaunchedEffect(redrawKey) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, spec)
+    }
+    Box(
+        modifier.aspectRatio(1f / shape).clip(FolioShapes.PageCornerLarge)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, FolioShapes.PageCornerLarge)
+            .testTag(tag).semantics { contentDescription = description },
+    ) {
+        preview()
+        InkStroke(progress.value, Modifier.matchParentSize())
+    }
+}
+
+/** A short pen stroke across the bottom of the preview, drawn from its start to [progress] of its length, the nib at its head. */
+@Composable
+private fun InkStroke(progress: Float, modifier: Modifier) {
+    val ink = MaterialTheme.colorScheme.primary
+    val measure = remember { PathMeasure() }
+    val piece = remember { Path() }
+    Canvas(modifier) {
+        val path = Path().apply {
+            moveTo(size.width * .16f, size.height * .88f)
+            cubicTo(size.width * .34f, size.height * .70f, size.width * .54f, size.height * .98f, size.width * .84f, size.height * .74f)
+        }
+        measure.setPath(path, false)
+        piece.reset()
+        measure.getSegment(0f, measure.length * progress, piece, true)
+        drawPath(piece, ink, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        if (progress > .02f && progress < .98f) drawCircle(ink, 4.dp.toPx(), measure.getPosition(measure.length * progress))
+    }
+}
+
 /** A slim flat bar of pill-shaped triggers on a soft tonal band; it wraps when [flow] (a narrow column). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -265,27 +319,27 @@ fun FlatBar(flow: Boolean, content: @Composable () -> Unit) {
 }
 
 /**
- * The template shelves under the bar as a scrolling row of filter chips; the chosen one also keeps a short rounded
- * underline. Tags are "[tagPrefix]-id" on the chip and "[tagPrefix]-underline" on the chosen one's line.
+ * The template shelves under the bar as a connected toggle group: the chosen shelf is a filled pill, the rest stay tonal.
+ * The strip scrolls sideways (there can be sixteen shelves). Tags are "[tagPrefix]-id" on each segment; the chosen one's
+ * short accent line under the strip keeps "[tagPrefix]-underline".
  */
 @Composable
 fun SheetTabs(tabs: List<Pair<String, String>>, active: String, onTab: (String) -> Unit, tagPrefix: String) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        tabs.forEach { (id, label) ->
-            val on = id == active
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                FolioChip(label, { onTab(id) }, modifier = Modifier.testTag("$tagPrefix-$id"), variant = FolioChipVariant.Filter, selected = on)
-                // A short accent line under the chosen chip: rounded ends, invisible for the others.
-                Box(
-                    Modifier.padding(top = 2.dp).width(18.dp).height(2.dp).clip(RoundedCornerShape(1.dp))
-                        .background(if (on) MaterialTheme.colorScheme.primary else Color.Transparent)
-                        .then(if (on) Modifier.testTag("$tagPrefix-underline") else Modifier),
-                )
-            }
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        FolioToggleGroup(
+            options = tabs.map { it.first },
+            selected = active,
+            onSelected = onTab,
+            label = { id -> tabs.firstOrNull { it.first == id }?.second ?: id },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("$tagPrefix-group"),
+            tag = { "$tagPrefix-$it" },
+            scrollable = true,
+        )
+        // A short accent line under the strip: rounded ends, the tab indicator's echo.
+        Box(
+            Modifier.padding(start = 16.dp, top = 4.dp).width(18.dp).height(2.dp).clip(RoundedCornerShape(1.dp))
+                .background(MaterialTheme.colorScheme.primary).testTag("$tagPrefix-underline"),
+        )
     }
 }
 
@@ -302,11 +356,11 @@ fun rememberTileHighlight(source: MutableInteractionSource): TileHighlight {
 /**
  * The look of a tile's picture in every state, one rule for the template, canvas, own-template and PDF page grids: the
  * picture is never dimmed; selected has a bold outline in the accent, keyboard focus a lighter one, otherwise a hairline.
- * Pressed or hovered adds a very light tint clipped to the picture only, never behind the name under it.
+ * Pressed or hovered adds a very light tint clipped to the picture only, never behind the name under it. [shape] is the
+ * tile's silhouette (the folded page corner for a selected template).
  */
 @Composable
-fun Modifier.tileFrame(selected: Boolean, highlight: TileHighlight, accent: Color = MaterialTheme.colorScheme.primary): Modifier {
-    val shape = MaterialTheme.shapes.medium
+fun Modifier.tileFrame(selected: Boolean, highlight: TileHighlight, accent: Color = MaterialTheme.colorScheme.primary, shape: Shape = MaterialTheme.shapes.medium): Modifier {
     val edge = when { selected -> accent; highlight.focused -> accent.copy(alpha = .6f); else -> MaterialTheme.colorScheme.outlineVariant }
     val width by animateDpAsState(if (selected) 3.dp else if (highlight.focused) 2.dp else 1.dp)
     return clip(shape).border(width, edge, shape)
@@ -320,15 +374,17 @@ fun BoxScope.TileTint(highlight: TileHighlight, accent: Color = MaterialTheme.co
 
 /**
  * A tile of the grid: a page-shaped picture with the accent outline and a check badge when [selected], and its name in a
- * soft accent pill under it, two lines at most. [content] draws the picture.
+ * soft accent pill under it, two lines at most. A selected tile changes silhouette to the folded page corner, so the
+ * choice reads as a shape, not only a tint. [content] draws the picture.
  */
 @Composable
 fun SheetTile(label: String, selected: Boolean, shape: Float, tag: String, description: String, onClick: () -> Unit, content: @Composable BoxScope.() -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val source = remember { MutableInteractionSource() }
     val highlight = rememberTileHighlight(source)
+    val pictureShape = if (selected) FolioShapes.PageCorner else MaterialTheme.shapes.medium
     Column(Modifier.clickable(interactionSource = source, indication = null, onClick = onClick).testTag(tag).semantics { contentDescription = description }) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).tileFrame(selected, highlight)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).tileFrame(selected, highlight, shape = pictureShape)) {
             content()
             TileTint(highlight)
             if (selected) {
@@ -350,7 +406,11 @@ fun SheetTile(label: String, selected: Boolean, shape: Float, tag: String, descr
 }
 
 
-/** The header of a New note or New canvas sheet: the drag handle, close, the title, and Create pinned at the right. */
+/**
+ * The header of a New note or New canvas sheet: the drag handle, close, the title, and Create pinned at the right as a
+ * split button in a floating toolbar (the action and its menu travel together). The host opens the created note, so the
+ * menu's "Create and open" runs the same creation.
+ */
 @Composable
 internal fun SheetHeader(title: String, canCreate: Boolean, onClose: () -> Unit, onCreate: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
@@ -361,7 +421,15 @@ internal fun SheetHeader(title: String, canCreate: Boolean, onClose: () -> Unit,
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             HomeIconButton(Symbol.Close, stringResource(R.string.new_note_close), false, onClose, tag = "back")
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            FolioButton(stringResource(R.string.home_create), onClick = onCreate, enabled = canCreate, modifier = Modifier.height(48.dp).testTag("confirm-create-notebook"))
+            FolioHorizontalFloatingToolbar {
+                FolioSplitButton(
+                    text = stringResource(R.string.home_create),
+                    onClick = onCreate,
+                    actions = listOf(FolioSplitAction(stringResource(R.string.new_note_create_and_open), onCreate, tag = "confirm-create-and-open")),
+                    enabled = canCreate,
+                    leadingModifier = Modifier.testTag("confirm-create-notebook"),
+                )
+            }
         }
     }
 }

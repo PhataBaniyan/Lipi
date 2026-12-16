@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -35,10 +36,11 @@ import com.allient.lipi.FolioButton
 import com.allient.lipi.FolioButtonVariant
 import com.allient.lipi.FolioDialog
 import com.allient.lipi.FolioListRow
+import com.allient.lipi.FolioShapes
 import com.allient.lipi.shared.R
 import com.composables.icons.lucide.*
 
-/** The first tile of the Custom shelf: a dashed page with a plus, which opens a sheet with the three places a template can come from. */
+/** The first tile of the Custom shelf: a dashed page in the folded page corner shape with a plus, which opens a sheet with the three places a template can come from. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AddOwnTemplateTile(shape: Float, onAdd: (String) -> Unit) {
@@ -46,13 +48,14 @@ fun AddOwnTemplateTile(shape: Float, onAdd: (String) -> Unit) {
     val add = stringResource(R.string.custom_template_add)
     val outline = MaterialTheme.colorScheme.outline
     val primary = MaterialTheme.colorScheme.primary
-    val shapeOutline = MaterialTheme.shapes.medium
+    val pageShape = FolioShapes.PageCorner
     Column {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).clip(shapeOutline).clickable { open = true }.testTag("custom-template-add").semantics { contentDescription = add }, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f / shape).clip(pageShape).clickable { open = true }.testTag("custom-template-add").semantics { contentDescription = add }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
-                drawRoundRect(outline, cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+                drawOutline(pageShape.createOutline(size, layoutDirection, this), outline,
+                    style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(primary), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(FolioShapes.PageCornerSmall).background(primary), contentAlignment = Alignment.Center) {
                 Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimary)
             }
         }

@@ -473,6 +473,7 @@
     <string name="template_category_recommended">推荐</string>
     <string name="template_category_write">书写</string>
     <string name="new_note_title">新笔记</string>
+    <string name="new_note_create_and_open">创建并打开</string>
     <string name="new_note_colour">纸张颜色</string>
     <string name="new_note_size">尺寸</string>
     <string name="new_note_vertical">纵向</string>
