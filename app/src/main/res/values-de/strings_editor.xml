@@ -24,7 +24,6 @@
     <string name="editor_sheet_erase_all_ink">Alle Tinte löschen</string>
     <string name="editor_sheet_selection">Auswahl</string>
     <string name="editor_sheet_arrange">Anordnen</string>
-    <string name="editor_sheet_note_style">Notizstil</string>
     <string name="editor_sheet_table_style">Tabellenstil</string>
     <string name="editor_sheet_selection_layer">Ebene der Auswahl</string>
     <string name="editor_sheet_delete_selection">Auswahl löschen</string>
@@ -70,7 +69,6 @@
     <string name="editor_pin_options">Optionen für %1$s</string>
     <string name="editor_rename">Umbenennen</string>
     <string name="editor_delete">Löschen</string>
-    <string name="editor_select_template">Papiervorlage auswählen</string>
     <string name="editor_current_page">Aktuelle Seite</string>
     <string name="editor_all_pages">Alle Seiten</string>
     <string name="editor_line_style">Linienstil</string>
@@ -224,7 +222,6 @@
     <string name="editor_save_backup_detail">Bearbeitbares Notizbuch inklusive lokaler Medien</string>
     <string name="editor_share_pdf">PDF teilen</string>
     <string name="editor_share_current_page">Aktuelle Seite teilen</string>
-    <string name="editor_zoom_percent">Zoom · %1$d %%</string>
     <string name="editor_zoom_out">− Verkleinern</string>
     <string name="editor_zoom_in">+ Vergrößern</string>
     <string name="editor_canvas_zoom">Leinwand-Zoom</string>
@@ -408,8 +405,6 @@
     <string name="editor_beautify_off">Verschönern ausschalten</string>
     <string name="editor_beautify_needs_language">Öffne einmal In Text umwandeln, um die Sprache zu laden.</string>
     <string name="editor_own_template">Eigene Vorlage</string>
-    <string name="editor_own_template_choose">Bild oder PDF-Seite wählen</string>
-    <string name="editor_own_template_detail">Gesperrt hinter Ihrer Schrift. Danach hinzugefügte Seiten übernehmen sie.</string>
     <string name="editor_own_template_remove">Eigene Vorlage entfernen</string>
     <string name="editor_template_pdf_page">PDF-Seite wählen</string>
     <string name="editor_template_pdf_of">von %1$d</string>
@@ -441,7 +436,6 @@
     </plurals>
     <string name="template_pdf_selected">%1$d ausgewählt</string>
     <string name="template_pdf_import_none">Importieren</string>
-    <string name="editor_applies_to">Gilt für</string>
     <string name="editor_template_selected">%1$s, ausgewählt</string>
     <string name="paper_colour_title">Papierfarbe</string>
     <string name="paper_colour_name_optional">Name (optional)</string>
@@ -490,7 +484,6 @@
     <string name="editor_code_block_detail">Festbreitenschrift mit Zeilennummern und farbigen Schlüsselwörtern</string>
     <string name="editor_convert_as_code">Als Codeblock</string>
     <string name="timer_title">Timer</string>
-    <string name="timer_detail">Crazy-8s-Runden oder eine Fokuszeit</string>
     <string name="timer_crazy_8s">Crazy 8s</string>
     <string name="timer_crazy_8s_detail">Acht Runden à einer Minute, mit Signal</string>
     <string name="timer_focus">Fokus, 25 Minuten</string>

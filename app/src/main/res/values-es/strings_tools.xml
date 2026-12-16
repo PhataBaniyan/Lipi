@@ -491,7 +491,6 @@
     </plurals>
     <string name="tools_scroll_pens_back">Más bolígrafos a la izquierda</string>
     <string name="tools_scroll_pens_forward">Más bolígrafos a la derecha</string>
-    <string name="block_text_title">Texto</string>
     <string name="block_text_color">Color del texto</string>
     <string name="block_text_color_named">Color del texto %1$s</string>
     <string name="block_text_size_value">Tamaño %1$d</string>

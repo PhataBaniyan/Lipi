@@ -471,7 +471,6 @@
     </plurals>
     <string name="tools_scroll_pens_back">左侧还有更多笔</string>
     <string name="tools_scroll_pens_forward">右侧还有更多笔</string>
-    <string name="block_text_title">文字</string>
     <string name="block_text_color">文字颜色</string>
     <string name="block_text_color_named">文字颜色 %1$s</string>
     <string name="block_text_size_value">大小 %1$d</string>

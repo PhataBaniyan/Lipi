@@ -69,7 +69,6 @@
     <string name="home_import_document">नोटबुक या दस्तावेज़ इंपोर्ट करें</string>
     <string name="home_export_library">पूरी लाइब्रेरी का बैकअप एक्सपोर्ट करें</string>
     <string name="home_search_label">नोटबुक, किताबें, टैग और टेक्स्ट खोजें</string>
-    <string name="home_close_search">खोज बंद करें</string>
     <string name="home_all_tags">सभी टैग</string>
     <string name="home_tags_hint">नोटबुक के एडिटर से टैग जोड़ें</string>
     <string name="home_close_tag_search">टैग खोज बंद करें</string>
@@ -77,7 +76,6 @@
     <string name="home_cancel_move">ले जाना रद्द करें</string>
     <string name="home_clear_tag_filter">टैग फ़िल्टर हटाएं</string>
     <string name="home_dismiss_message">मैसेज खारिज करें</string>
-    <string name="home_close_sidebar">साइडबार बंद करें</string>
     <string name="home_saving">इस डिवाइस पर सेव हो रहा है…</string>
 
     <!-- Selection -->
@@ -124,7 +122,6 @@
     <!-- Create menu -->
     <string name="home_new_notebook">नई नोटबुक</string>
     <string name="home_import_pdf_notebook">नोटबुक के रूप में इंपोर्ट करें</string>
-    <string name="home_import_notebook_formats">PDF, EPUB, Word, PowerPoint</string>
     <string name="home_new_canvas">नया अनंत कैनवास</string>
     <string name="home_new_folder">नया फ़ोल्डर</string>
     <string name="home_import_book">PDF/EPUB किताब इंपोर्ट करें</string>
@@ -233,15 +230,12 @@
 
     <!-- New notebook screen -->
     <string name="home_clear_name">नाम साफ़ करें</string>
-    <string name="home_pattern">पैटर्न</string>
     <string name="home_spacing">अंतराल %1$d</string>
     <string name="home_opens_at">%1$s पर खुलता है</string>
 
     <!-- Templates -->
-    <string name="template_page_template">पेज टेम्पलेट</string>
     <string name="template_browse">टेम्पलेट देखें</string>
     <string name="template_no_recent">अभी कोई हाल का टेम्पलेट नहीं है</string>
-    <string name="template_browse_all">सभी टेम्पलेट देखें</string>
     <string name="template_hub_title">टेम्पलेट हब</string>
     <string name="template_back_from_hub">टेम्पलेट हब से वापस जाएं</string>
     <string name="template_recent">हाल के टेम्पलेट</string>
@@ -339,8 +333,6 @@
     <string name="sidebar_notes">नोट</string>
     <string name="sidebar_folders">फ़ोल्डर</string>
     <string name="sidebar_create_folder">फ़ोल्डर बनाएं</string>
-    <string name="sidebar_collapse_folders">फ़ोल्डर समेटें</string>
-    <string name="sidebar_expand_folders">फ़ोल्डर फैलाएं</string>
     <string name="sidebar_no_folders">अभी कोई फ़ोल्डर नहीं है</string>
     <string name="sidebar_recent">हाल के</string>
     <string name="sidebar_favorites">पसंदीदा</string>
@@ -365,7 +357,6 @@
     <string name="prefs_view_detail">लाइब्रेरी के ग्रिड और सूची मेन्यू आइटम से भी यह बदलता है।</string>
     <string name="prefs_sort_title">डिफ़ॉल्ट क्रम</string>
     <string name="prefs_sort_detail">लाइब्रेरी के क्रम मेन्यू से भी यह बदलता है।</string>
-    <string name="prefs_notebooks_title">नोटबुक</string>
     <string name="prefs_fullscreen_title">नोटबुक फ़ुलस्क्रीन (फ़ोकस मोड) में खोलें</string>
     <string name="prefs_fullscreen_detail">लाइब्रेरी से खोली गई नोटबुक टूलबार छिपे हुए खुलती हैं। उन्हें फिर से दिखाने के लिए बाहर निकलने वाले बटन का इस्तेमाल करें।</string>
     <string name="prefs_privacy_title">निजता</string>
@@ -411,7 +402,7 @@
     <string name="about_made_at_allient">Allient द्वारा बनाया गया</string>
     <string name="about_privacy_title">आपके नोट इसी डिवाइस पर रहते हैं</string>
     <string name="about_privacy_body">कोई अकाउंट और कोई क्लाउड सिंक नहीं है। नोटबुक, फ़ोल्डर और रीडिंग नोट्स ऐप के निजी स्टोरेज में रहते हैं, इसलिए ऐप अनइंस्टॉल करने या उसका डेटा साफ़ करने से पहले स्मार्ट बैकअप चालू करें या .folio फ़ाइल एक्सपोर्ट करें।</string>
-    <string name="about_privacy_internet">Lipi इंटरनेट का इस्तेमाल सिर्फ़ लाइव बोर्ड, हैंडराइटिंग मॉडल डाउनलोड, कुछ भाषाओं के दस्तावेज़ों के फ़ॉन्ट, Google Play अपडेट और अनाम इस्तेमाल के आंकड़ों के लिए करता है, जिन्हें आप सेटिंग में बंद कर सकते हैं।</string>
+    <string name="about_privacy_internet">Lipi इंटरनेट का इस्तेमाल सिर्फ़ लाइव बोर्ड, हैंडराइटिंग मॉडल डाउनलोड, कुछ भाषाओं के दस्तावेज़ों के फ़ॉन्ट और अनाम इस्तेमाल के आंकड़ों के लिए करता है, जिन्हें आप सेटिंग में बंद कर सकते हैं।</string>
     <string name="about_links">लिंक</string>
     <string name="about_link_star">Lipi पसंद है? GitHub पर स्टार दें</string>
     <string name="about_link_issues">समस्या की रिपोर्ट करें</string>
@@ -440,7 +431,6 @@
     <string name="backup_files_kept">बैकअप बंद होने पर मौजूदा बैकअप फ़ाइलें बनी रहती हैं।</string>
     <string name="backup_folder">बैकअप फ़ोल्डर</string>
     <string name="backup_change_folder">फ़ोल्डर बदलें</string>
-    <string name="backup_last">पिछला बैकअप</string>
     <string name="backup_state_setting_up">सेट अप हो रहा है</string>
     <string name="backup_state_running">बैकअप हो रहा है…</string>
     <string name="backup_state_attention">ध्यान देने की ज़रूरत है</string>
@@ -502,7 +492,6 @@
     <string name="new_note_title">नया नोट</string>
     <string name="new_note_colour">कागज़ का रंग</string>
     <string name="new_note_size">आकार</string>
-    <string name="new_note_orientation">दिशा</string>
     <string name="new_note_vertical">खड़ा</string>
     <string name="new_note_horizontal">आड़ा</string>
     <string name="new_note_close">बंद करें</string>

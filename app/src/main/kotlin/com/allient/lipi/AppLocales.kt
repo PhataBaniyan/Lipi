@@ -10,12 +10,12 @@ import java.util.Locale
  * The app language (Preferences → Language).
  *
  * Android 13+ (the app's minimum) keeps it as the platform per-app language ([LocaleManager]), the same value as
- * Settings → Apps → Folio → Language. The system applies it to every activity and restarts them when it changes.
+ * Settings → Apps → Lipi → Language. The system applies it to every activity and restarts them when it changes.
  *
- * With no choice ("") Folio follows the system languages: the first one it is translated into, else English
- * ([AppLanguages.resolve]). Android `res/values*` resolve that way by themselves; Compose Multiplatform resources read the
- * JVM default locale instead, so [wrap] also sets [Locale.setDefault] to the resolved language, which keeps the shared
- * screens, date and number formatting in the same language as the rest of the app.
+ * With no choice ("") Lipi follows the system languages: the first one it is translated into, else English
+ * ([AppLanguages.resolve]). Android `res/values*` resolve that way by themselves, but Compose and date and number
+ * formatting read the JVM default locale, so [wrap] also sets [Locale.setDefault] to the resolved language, which keeps
+ * the shared screens and formatting in the same language as the rest of the app.
  */
 internal object AppLocales {
     /** The chosen language tag, or "" to follow the system. */

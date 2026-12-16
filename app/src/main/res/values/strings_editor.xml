@@ -24,7 +24,6 @@
     <string name="editor_sheet_erase_all_ink">Erase all ink</string>
     <string name="editor_sheet_selection">Selection</string>
     <string name="editor_sheet_arrange">Arrange</string>
-    <string name="editor_sheet_note_style">Note style</string>
     <string name="editor_sheet_table_style">Table style</string>
     <string name="editor_sheet_selection_layer">Selection layer</string>
     <string name="editor_sheet_delete_selection">Delete selection</string>
@@ -70,7 +69,6 @@
     <string name="editor_pin_options">Options for %1$s</string>
     <string name="editor_rename">Rename</string>
     <string name="editor_delete">Delete</string>
-    <string name="editor_select_template">Select a paper template</string>
     <string name="editor_current_page">Current page</string>
     <string name="editor_all_pages">All pages</string>
     <string name="editor_line_style">Line style</string>
@@ -224,7 +222,6 @@
     <string name="editor_save_backup_detail">Editable notebook including local media</string>
     <string name="editor_share_pdf">Share PDF</string>
     <string name="editor_share_current_page">Share current page</string>
-    <string name="editor_zoom_percent">Zoom · %1$d%%</string>
     <string name="editor_zoom_out">− Zoom out</string>
     <string name="editor_zoom_in">+ Zoom in</string>
     <string name="editor_canvas_zoom">Canvas zoom</string>
@@ -408,8 +405,6 @@
     <string name="editor_beautify_off">Turn off Beautify</string>
     <string name="editor_beautify_needs_language">Open Convert to text once to download the language.</string>
     <string name="editor_own_template">Your own template</string>
-    <string name="editor_own_template_choose">Choose an image or PDF page</string>
-    <string name="editor_own_template_detail">Locked behind your writing. New pages added after it copy it.</string>
     <string name="editor_own_template_remove">Remove your template</string>
     <string name="editor_template_pdf_page">Choose a PDF page</string>
     <string name="editor_template_pdf_of">of %1$d</string>
@@ -441,7 +436,6 @@
     </plurals>
     <string name="template_pdf_selected">%1$d selected</string>
     <string name="template_pdf_import_none">Import</string>
-    <string name="editor_applies_to">Applies to</string>
     <string name="editor_template_selected">%1$s, selected</string>
     <string name="paper_colour_title">Paper colour</string>
     <string name="paper_colour_name_optional">Name (optional)</string>
@@ -490,7 +484,6 @@
     <string name="editor_code_block_detail">Monospace with line numbers and coloured keywords</string>
     <string name="editor_convert_as_code">As a code block</string>
     <string name="timer_title">Timer</string>
-    <string name="timer_detail">Crazy 8s rounds or a focus session</string>
     <string name="timer_crazy_8s">Crazy 8s</string>
     <string name="timer_crazy_8s_detail">Eight one-minute rounds, a buzz at each</string>
     <string name="timer_focus">Focus, 25 minutes</string>

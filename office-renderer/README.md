@@ -1,6 +1,6 @@
 # Office renderer (experimental)
 
-Offline renderer that lets Folio import Word (`.docx`) and PowerPoint (`.pptx`) files as notebooks. It is not an
+Offline renderer that lets Lipi import Word (`.docx`) and PowerPoint (`.pptx`) files as notebooks. It is not an
 editor: the file is laid out once, printed to a PDF, and the PDF imports like any other PDF (one picture per page or
 slide).
 

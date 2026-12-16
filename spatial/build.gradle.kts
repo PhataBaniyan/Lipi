@@ -1,4 +1,4 @@
-// A spatial index with no dependencies and nothing Folio-specific, so it can be reused or published on its own.
+// A spatial index with no dependencies and nothing Lipi-specific, so it can be reused or published on its own.
 plugins {
     alias(libs.plugins.kotlinJvm)
 }

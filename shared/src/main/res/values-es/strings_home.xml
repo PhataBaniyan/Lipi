@@ -68,7 +68,6 @@
     <string name="home_import_document">Importar cuaderno o documento</string>
     <string name="home_export_library">Exportar copia de seguridad completa</string>
     <string name="home_search_label">Buscar cuadernos, libros, etiquetas y texto</string>
-    <string name="home_close_search">Cerrar búsqueda</string>
     <string name="home_all_tags">Todas las etiquetas</string>
     <string name="home_tags_hint">Agrega etiquetas desde el editor de un cuaderno</string>
     <string name="home_close_tag_search">Cerrar búsqueda de etiquetas</string>
@@ -76,7 +75,6 @@
     <string name="home_cancel_move">Cancelar movimiento</string>
     <string name="home_clear_tag_filter">Quitar filtro de etiqueta</string>
     <string name="home_dismiss_message">Descartar mensaje</string>
-    <string name="home_close_sidebar">Cerrar barra lateral</string>
     <string name="home_saving">Guardando en este dispositivo…</string>
 
     <!-- Selection -->
@@ -122,7 +120,6 @@
     <!-- Create menu -->
     <string name="home_new_notebook">Nuevo cuaderno</string>
     <string name="home_import_pdf_notebook">Importar como cuaderno</string>
-    <string name="home_import_notebook_formats">PDF, EPUB, Word, PowerPoint</string>
     <string name="home_new_canvas">Nuevo lienzo infinito</string>
     <string name="home_new_folder">Nueva carpeta</string>
     <string name="home_import_book">Importar libro PDF/EPUB</string>
@@ -228,15 +225,12 @@
 
     <!-- New notebook screen -->
     <string name="home_clear_name">Borrar nombre</string>
-    <string name="home_pattern">Patrón</string>
     <string name="home_spacing">Espaciado %1$d</string>
     <string name="home_opens_at">Abre al %1$s</string>
 
     <!-- Templates -->
-    <string name="template_page_template">Plantilla de página</string>
     <string name="template_browse">Ver plantillas</string>
     <string name="template_no_recent">Aún no hay plantillas recientes</string>
-    <string name="template_browse_all">Ver todas las plantillas</string>
     <string name="template_hub_title">Centro de plantillas</string>
     <string name="template_back_from_hub">Volver del centro de plantillas</string>
     <string name="template_recent">Plantillas recientes</string>
@@ -332,8 +326,6 @@
     <string name="sidebar_notes">Notas</string>
     <string name="sidebar_folders">Carpetas</string>
     <string name="sidebar_create_folder">Crear carpeta</string>
-    <string name="sidebar_collapse_folders">Contraer carpetas</string>
-    <string name="sidebar_expand_folders">Expandir carpetas</string>
     <string name="sidebar_no_folders">Aún no hay carpetas</string>
     <string name="sidebar_recent">Recientes</string>
     <string name="sidebar_favorites">Favoritos</string>
@@ -358,7 +350,6 @@
     <string name="prefs_view_detail">Las opciones Cuadrícula y Lista del menú de la biblioteca también la cambian.</string>
     <string name="prefs_sort_title">Orden predeterminado</string>
     <string name="prefs_sort_detail">El menú Ordenar por de la biblioteca también lo cambia.</string>
-    <string name="prefs_notebooks_title">Cuadernos</string>
     <string name="prefs_fullscreen_title">Abrir cuadernos en pantalla completa (modo concentración)</string>
     <string name="prefs_fullscreen_detail">Los cuadernos que abres desde la biblioteca empiezan con las barras ocultas. Usa el botón de salida para volver a mostrarlas.</string>
     <string name="prefs_privacy_title">Privacidad</string>
@@ -404,7 +395,7 @@
     <string name="about_made_at_allient">Hecho en Allient</string>
     <string name="about_privacy_title">Tus notas se quedan en este dispositivo</string>
     <string name="about_privacy_body">No hay cuentas ni sincronización en la nube. Los cuadernos, las carpetas y las notas de lectura se guardan en el almacenamiento privado de la app, así que activa las copias inteligentes o exporta un archivo .folio antes de desinstalar la app o borrar sus datos.</string>
-    <string name="about_privacy_internet">Lipi usa internet solo para las pizarras en vivo, la descarga del modelo de escritura a mano, las fuentes para documentos en algunos idiomas, las actualizaciones de Google Play y las estadísticas de uso anónimas, que puedes desactivar en Preferencias.</string>
+    <string name="about_privacy_internet">Lipi usa internet solo para las pizarras en vivo, la descarga del modelo de escritura a mano, las fuentes para documentos en algunos idiomas y las estadísticas de uso anónimas, que puedes desactivar en Preferencias.</string>
     <string name="about_links">Enlaces</string>
     <string name="about_link_star">¿Te gusta Lipi? Dale una estrella en GitHub</string>
     <string name="about_link_issues">Informar un problema</string>
@@ -433,7 +424,6 @@
     <string name="backup_files_kept">Los archivos de copia existentes se conservan cuando las copias están desactivadas.</string>
     <string name="backup_folder">Carpeta de copias</string>
     <string name="backup_change_folder">Cambiar carpeta</string>
-    <string name="backup_last">Última copia</string>
     <string name="backup_state_setting_up">Configurando</string>
     <string name="backup_state_running">Haciendo copia…</string>
     <string name="backup_state_attention">Requiere atención</string>
@@ -494,7 +484,6 @@
     <string name="new_note_title">Nueva nota</string>
     <string name="new_note_colour">Color del papel</string>
     <string name="new_note_size">Tamaño</string>
-    <string name="new_note_orientation">Orientación</string>
     <string name="new_note_vertical">Vertical</string>
     <string name="new_note_horizontal">Horizontal</string>
     <string name="new_note_close">Cerrar</string>

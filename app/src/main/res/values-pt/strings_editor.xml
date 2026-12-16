@@ -24,7 +24,6 @@
     <string name="editor_sheet_erase_all_ink">Apagar toda a tinta</string>
     <string name="editor_sheet_selection">Seleção</string>
     <string name="editor_sheet_arrange">Organizar</string>
-    <string name="editor_sheet_note_style">Estilo da nota</string>
     <string name="editor_sheet_table_style">Estilo da tabela</string>
     <string name="editor_sheet_selection_layer">Camada da seleção</string>
     <string name="editor_sheet_delete_selection">Excluir seleção</string>
@@ -70,7 +69,6 @@
     <string name="editor_pin_options">Opções de %1$s</string>
     <string name="editor_rename">Renomear</string>
     <string name="editor_delete">Excluir</string>
-    <string name="editor_select_template">Escolha um modelo de papel</string>
     <string name="editor_current_page">Página atual</string>
     <string name="editor_all_pages">Todas as páginas</string>
     <string name="editor_line_style">Estilo da linha</string>
@@ -225,7 +223,6 @@
     <string name="editor_save_backup_detail">Caderno editável com a mídia local</string>
     <string name="editor_share_pdf">Compartilhar PDF</string>
     <string name="editor_share_current_page">Compartilhar a página atual</string>
-    <string name="editor_zoom_percent">Zoom · %1$d%%</string>
     <string name="editor_zoom_out">− Reduzir</string>
     <string name="editor_zoom_in">+ Ampliar</string>
     <string name="editor_canvas_zoom">Zoom da tela</string>
@@ -414,8 +411,6 @@
     <string name="editor_beautify_off">Desativar Embelezar</string>
     <string name="editor_beautify_needs_language">Abra Converter em texto uma vez para baixar o idioma.</string>
     <string name="editor_own_template">Seu próprio modelo</string>
-    <string name="editor_own_template_choose">Escolher uma imagem ou página PDF</string>
-    <string name="editor_own_template_detail">Bloqueado atrás da sua escrita. As páginas adicionadas depois dele o copiam.</string>
     <string name="editor_own_template_remove">Remover seu modelo</string>
     <string name="editor_template_pdf_page">Escolha uma página do PDF</string>
     <string name="editor_template_pdf_of">de %1$d</string>
@@ -448,7 +443,6 @@
     </plurals>
     <string name="template_pdf_selected">%1$d selecionadas</string>
     <string name="template_pdf_import_none">Importar</string>
-    <string name="editor_applies_to">Aplica-se a</string>
     <string name="editor_template_selected">%1$s, selecionado</string>
     <string name="paper_colour_title">Cor do papel</string>
     <string name="paper_colour_name_optional">Nome (opcional)</string>
@@ -499,7 +493,6 @@
     <string name="editor_code_block_detail">Monoespaçado com números de linha e palavras-chave coloridas</string>
     <string name="editor_convert_as_code">Como bloco de código</string>
     <string name="timer_title">Timer</string>
-    <string name="timer_detail">Rodadas Crazy 8s ou uma sessão de foco</string>
     <string name="timer_crazy_8s">Crazy 8s</string>
     <string name="timer_crazy_8s_detail">Oito rodadas de um minuto, com aviso em cada uma</string>
     <string name="timer_focus">Foco, 25 minutos</string>

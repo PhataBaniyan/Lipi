@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.res.painterResource
 
 /**
- * Folio brand kit v1.0: the fixed brand colours, type and marks. The chrome colours the older code
+ * Lipi brand kit v1.0: the fixed brand colours, type and marks. The chrome colours the older code
  * reads from here follow the theme: they are [FolioColors] under their brand names, kept so existing code does not change.
  */
 object FolioBrand {

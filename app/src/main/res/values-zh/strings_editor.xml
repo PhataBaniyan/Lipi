@@ -24,7 +24,6 @@
     <string name="editor_sheet_erase_all_ink">擦除所有笔迹</string>
     <string name="editor_sheet_selection">选区</string>
     <string name="editor_sheet_arrange">排列</string>
-    <string name="editor_sheet_note_style">便签样式</string>
     <string name="editor_sheet_table_style">表格样式</string>
     <string name="editor_sheet_selection_layer">选区图层</string>
     <string name="editor_sheet_delete_selection">删除选区</string>
@@ -70,7 +69,6 @@
     <string name="editor_pin_options">%1$s 的选项</string>
     <string name="editor_rename">重命名</string>
     <string name="editor_delete">删除</string>
-    <string name="editor_select_template">选择纸张模板</string>
     <string name="editor_current_page">当前页面</string>
     <string name="editor_all_pages">所有页面</string>
     <string name="editor_line_style">线条样式</string>
@@ -223,7 +221,6 @@
     <string name="editor_save_backup_detail">可编辑的笔记本，包含本地媒体文件</string>
     <string name="editor_share_pdf">分享 PDF</string>
     <string name="editor_share_current_page">分享当前页面</string>
-    <string name="editor_zoom_percent">缩放 · %1$d%%</string>
     <string name="editor_zoom_out">− 缩小</string>
     <string name="editor_zoom_in">+ 放大</string>
     <string name="editor_canvas_zoom">画布缩放</string>
@@ -402,8 +399,6 @@
     <string name="editor_beautify_off">关闭美化</string>
     <string name="editor_beautify_needs_language">请先打开一次“转换为文字”以下载该语言。</string>
     <string name="editor_own_template">自定义模板</string>
-    <string name="editor_own_template_choose">选择图片或 PDF 页面</string>
-    <string name="editor_own_template_detail">锁定在笔迹下方。之后添加的页面会沿用它。</string>
     <string name="editor_own_template_remove">移除自定义模板</string>
     <string name="editor_template_pdf_page">选择 PDF 页面</string>
     <string name="editor_template_pdf_of">共 %1$d 页</string>
@@ -434,7 +429,6 @@
     </plurals>
     <string name="template_pdf_selected">已选 %1$d 个</string>
     <string name="template_pdf_import_none">导入</string>
-    <string name="editor_applies_to">应用于</string>
     <string name="editor_template_selected">%1$s，已选择</string>
     <string name="paper_colour_title">纸张颜色</string>
     <string name="paper_colour_name_optional">名称（可选）</string>
@@ -481,7 +475,6 @@
     <string name="editor_code_block_detail">等宽字体，带行号和彩色关键字</string>
     <string name="editor_convert_as_code">作为代码块</string>
     <string name="timer_title">计时器</string>
-    <string name="timer_detail">Crazy 8s 轮次或专注时段</string>
     <string name="timer_crazy_8s">Crazy 8s</string>
     <string name="timer_crazy_8s_detail">八轮，每轮一分钟，每轮提示</string>
     <string name="timer_focus">专注 25 分钟</string>

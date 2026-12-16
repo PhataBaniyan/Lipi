@@ -76,15 +76,13 @@ Lipi is made for people who think with a pen. It feels like paper, opens instant
 - Export pages as PDF or PNG, or a notebook as an editable `.folio` file.
 
 **In your language**
-- English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Lipi follows your device language (English if it isn't one of these), or pick one in **Preferences → Language**. See [Languages](docs/features/languages.md).
+- English, Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese. Lipi follows your device language (English if it isn't one of these), or pick one in **Preferences → Language**.
 
 ## Privacy
 
-Lipi works offline and your notes and books never leave your device. There is no account and no advertising. Lipi shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note. Read the full [privacy policy](docs/privacy-policy.md).
+Lipi works offline and your notes and books never leave your device. There is no account and no advertising. Lipi shares anonymous usage statistics (which screens and features are used, never your content) through Google Analytics; you can turn this off in Preferences, and users in the EU, UK and Switzerland are asked first. The microphone is used only when you record a voice note.
 
 ## Get Lipi
-
-<a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src=".github/assets/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
 
 Install Lipi from [Google Play](https://play.google.com/store/apps/details?id=com.allient.lipi) on your Android phone or tablet (Android 13 or later), or build it from source.
 
@@ -108,7 +106,6 @@ Run `just` to list every task. To work on the app, open the repository root in A
 | [`app`](app) | The Android app: Kotlin with Jetpack Compose, for phones and tablets. |
 | [`shared`](shared) | The Android library with the home UI, models, brand and shared helpers. |
 | [`spatial`](spatial) | The dependency-free spatial index (`RTree`) used by the ink tools. |
-| [`schemas`](schemas) | JSON schemas of the notebook, library and archive formats. |
 
 ## Contributing
 
@@ -118,7 +115,6 @@ Bug reports and ideas are welcome in [Issues](https://github.com/PhataBaniyan/Li
 
 - Dark theme and more appearance options
 - Encrypted backups and optional sync
-- An iPad version
 
 ## Credits
 
@@ -128,7 +124,7 @@ Built with [Jetpack Ink](https://developer.android.com/jetpack/androidx/releases
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0.
 
 PDF reader Format controls include scrolling or single pages, LTR/RTL navigation, zoom,
 fit modes, adjustable marquee crop with Apply/Cancel, margins and text enhancement.

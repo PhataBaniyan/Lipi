@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import java.io.File
 import java.util.UUID
 
-/** Tables, sticky notes and emoji stickers. Geometry lives in InkBlock; see docs/tables-stickers-notes.md. */
+/** Tables, sticky notes and emoji stickers. Geometry lives in InkBlock. */
 internal data class TableDraft(
     val rows: Int = 3, val columns: Int = 3, val headerRow: Boolean = true, val headerColumn: Boolean = true,
     val borderWidth: Float = 3f, val borderColor: Int = 0xFF8E8E93.toInt(), val fill: Int = 0,

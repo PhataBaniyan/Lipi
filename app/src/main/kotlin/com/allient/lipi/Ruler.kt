@@ -15,7 +15,7 @@ import kotlin.math.sin
 internal enum class RulerButton { LockPosition, LockAngle }
 
 /**
- * On-screen straightedge. Design after XNotes (MIT, github.com/shardulvs/xnotes-android, see docs/ruler-and-zoom-window.md):
+ * On-screen straightedge. Design after XNotes (MIT, github.com/shardulvs/xnotes-android):
  * an infinite band fixed in screen space, so only the perpendicular offset matters for hit-testing and snapping.
  * Pure geometry in viewport pixels and radians; drawing lives in [RulerRenderer].
  */

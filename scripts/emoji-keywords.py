@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerates app/src/main/assets/emoji-keywords/<lang>.tsv from Unicode CLDR annotations.
 
-Only the emoji Folio offers as stickers (the string literals in BlockUi.kt) are kept. Each line is
+Only the emoji Lipi offers as stickers (the string literals in BlockUi.kt) are kept. Each line is
 `emoji TAB keyword|keyword|...` (the CLDR short name first). Run with:
 
     python3 -I scripts/emoji-keywords.py <dir holding cldr-annotations-full/<lang>/annotations.json

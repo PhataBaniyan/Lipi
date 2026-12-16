@@ -481,7 +481,6 @@
     </plurals>
     <string name="tools_scroll_pens_back">Weitere Stifte links</string>
     <string name="tools_scroll_pens_forward">Weitere Stifte rechts</string>
-    <string name="block_text_title">Text</string>
     <string name="block_text_color">Textfarbe</string>
     <string name="block_text_color_named">Textfarbe %1$s</string>
     <string name="block_text_size_value">Größe %1$d</string>

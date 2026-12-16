@@ -10,11 +10,8 @@ captures
 # Local machine config (SDK path, secrets)
 local.properties
 keystore.properties
-**/play-service-account.json
-vendor/bundle/
 *.env
 .env.*
-.argent/secrets.env
 
 # IDEs
 *.iml
@@ -40,7 +37,6 @@ output-metadata.json
 artifacts/recovery/*
 !artifacts/recovery/README.md
 artifacts/release/
-artifacts/release/
 *.knotes
 *.tar
 *.tgz
@@ -55,8 +51,6 @@ dist/
 # Agent and editor settings
 .claude/settings.local.json
 
-# Screenshots of other apps stay local
-artifacts/reader-design/boox-*.png
 __pycache__/
 
 # Firebase config for the maintainer's project (not a secret, but forks must use their own)

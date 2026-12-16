@@ -675,7 +675,7 @@ internal class InkCanvasView(context: Context, onChanged: (List<InkStroke>) -> U
     val pageShape: Float get() = if (width > 0 && documentHeight > 0) documentHeight.toFloat() / width else 1.6f
     private val documentHeight: Int get() = if (infiniteCanvas) (width * 1.6f).toInt().coerceAtLeast(1) else if (documentAspect > 0f) (width * documentAspect).toInt().coerceAtLeast(1) else height
 
-    // --- Zoom window: a draggable box on the page whose contents are written in a magnified panel (see docs/ruler-and-zoom-window.md). ---
+    // --- Zoom window: a draggable box on the page whose contents are written in a magnified panel. ---
     /** Page-normalised box; its height tracks [zoomWindowRatio] (box height / width) so it matches the panel's shape. */
     var zoomWindow: RectF? = null
         set(value) { field = value; postInvalidateOnAnimation() }

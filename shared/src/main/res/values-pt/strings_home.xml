@@ -68,7 +68,6 @@
     <string name="home_import_document">Importar caderno ou documento</string>
     <string name="home_export_library">Exportar backup completo da biblioteca</string>
     <string name="home_search_label">Pesquisar cadernos, livros, tags e texto</string>
-    <string name="home_close_search">Fechar pesquisa</string>
     <string name="home_all_tags">Todas as tags</string>
     <string name="home_tags_hint">Adicione tags no editor de um caderno</string>
     <string name="home_close_tag_search">Fechar pesquisa de tags</string>
@@ -76,7 +75,6 @@
     <string name="home_cancel_move">Cancelar movimentação</string>
     <string name="home_clear_tag_filter">Limpar filtro de tag</string>
     <string name="home_dismiss_message">Dispensar mensagem</string>
-    <string name="home_close_sidebar">Fechar barra lateral</string>
     <string name="home_saving">Salvando neste dispositivo…</string>
 
     <!-- Selection -->
@@ -122,7 +120,6 @@
     <!-- Create menu -->
     <string name="home_new_notebook">Novo caderno</string>
     <string name="home_import_pdf_notebook">Importar como caderno</string>
-    <string name="home_import_notebook_formats">PDF, EPUB, Word, PowerPoint</string>
     <string name="home_new_canvas">Nova tela infinita</string>
     <string name="home_new_folder">Nova pasta</string>
     <string name="home_import_book">Importar livro PDF/EPUB</string>
@@ -228,15 +225,12 @@
 
     <!-- New notebook screen -->
     <string name="home_clear_name">Limpar nome</string>
-    <string name="home_pattern">Padrão</string>
     <string name="home_spacing">Espaçamento %1$d</string>
     <string name="home_opens_at">Abre em %1$s</string>
 
     <!-- Templates -->
-    <string name="template_page_template">Modelo de página</string>
     <string name="template_browse">Ver modelos</string>
     <string name="template_no_recent">Nenhum modelo recente ainda</string>
-    <string name="template_browse_all">Ver todos os modelos</string>
     <string name="template_hub_title">Central de modelos</string>
     <string name="template_back_from_hub">Voltar da central de modelos</string>
     <string name="template_recent">Modelos recentes</string>
@@ -332,8 +326,6 @@
     <string name="sidebar_notes">Notas</string>
     <string name="sidebar_folders">Pastas</string>
     <string name="sidebar_create_folder">Criar pasta</string>
-    <string name="sidebar_collapse_folders">Recolher pastas</string>
-    <string name="sidebar_expand_folders">Expandir pastas</string>
     <string name="sidebar_no_folders">Nenhuma pasta ainda</string>
     <string name="sidebar_recent">Recentes</string>
     <string name="sidebar_favorites">Favoritos</string>
@@ -358,7 +350,6 @@
     <string name="prefs_view_detail">As opções Grade e Lista do menu da biblioteca também mudam isso.</string>
     <string name="prefs_sort_title">Ordem padrão</string>
     <string name="prefs_sort_detail">O menu Ordenar por da biblioteca também muda isso.</string>
-    <string name="prefs_notebooks_title">Cadernos</string>
     <string name="prefs_fullscreen_title">Abrir cadernos em tela cheia (modo foco)</string>
     <string name="prefs_fullscreen_detail">Os cadernos abertos pela biblioteca começam com as barras ocultas. Use o botão de saída para mostrá-las de novo.</string>
     <string name="prefs_privacy_title">Privacidade</string>
@@ -404,7 +395,7 @@
     <string name="about_made_at_allient">Feito na Allient</string>
     <string name="about_privacy_title">Suas notas ficam neste dispositivo</string>
     <string name="about_privacy_body">Não há contas nem sincronização na nuvem. Cadernos, pastas e notas de leitura ficam no armazenamento privado do app, então ative os backups inteligentes ou exporte um arquivo .folio antes de desinstalar o app ou limpar os dados dele.</string>
-    <string name="about_privacy_internet">O Lipi usa a internet apenas para quadros ao vivo, o download do modelo de escrita à mão, as fontes para documentos em alguns idiomas, as atualizações do Google Play e as estatísticas de uso anônimas, que você pode desativar em Preferências.</string>
+    <string name="about_privacy_internet">O Lipi usa a internet apenas para quadros ao vivo, o download do modelo de escrita à mão, as fontes para documentos em alguns idiomas e as estatísticas de uso anônimas, que você pode desativar em Preferências.</string>
     <string name="about_links">Links</string>
     <string name="about_link_star">Gosta do Lipi? Dê uma estrela no GitHub</string>
     <string name="about_link_issues">Informar um problema</string>
@@ -433,7 +424,6 @@
     <string name="backup_files_kept">Os arquivos de backup existentes são mantidos quando o backup está desativado.</string>
     <string name="backup_folder">Pasta de backup</string>
     <string name="backup_change_folder">Trocar pasta</string>
-    <string name="backup_last">Último backup</string>
     <string name="backup_state_setting_up">Configurando</string>
     <string name="backup_state_running">Fazendo backup…</string>
     <string name="backup_state_attention">Precisa de atenção</string>
@@ -494,7 +484,6 @@
     <string name="new_note_title">Nova nota</string>
     <string name="new_note_colour">Cor do papel</string>
     <string name="new_note_size">Tamanho</string>
-    <string name="new_note_orientation">Orientação</string>
     <string name="new_note_vertical">Vertical</string>
     <string name="new_note_horizontal">Horizontal</string>
     <string name="new_note_close">Fechar</string>

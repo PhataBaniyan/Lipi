@@ -481,7 +481,6 @@
     </plurals>
     <string name="tools_scroll_pens_back">बाईं ओर और पेन</string>
     <string name="tools_scroll_pens_forward">दाईं ओर और पेन</string>
-    <string name="block_text_title">टेक्स्ट</string>
     <string name="block_text_color">टेक्स्ट का रंग</string>
     <string name="block_text_color_named">टेक्स्ट का रंग %1$s</string>
     <string name="block_text_size_value">आकार %1$d</string>

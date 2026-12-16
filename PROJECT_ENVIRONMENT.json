@@ -9,8 +9,8 @@
     "./gradlew :shared:test :spatial:test",
     "./gradlew :app:connectedDebugAndroidTest"
   ],
-  "argent_available": true,
+  "argent_available": false,
   "android_ready": "physical tablet (adb)",
-  "android_sdk": 34,
-  "inspected": "2026-10-16"
+  "android_sdk": 37,
+  "inspected": "2026-12-16"
 }

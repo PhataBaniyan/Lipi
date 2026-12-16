@@ -491,7 +491,6 @@
     </plurals>
     <string name="tools_scroll_pens_back">Mais canetas à esquerda</string>
     <string name="tools_scroll_pens_forward">Mais canetas à direita</string>
-    <string name="block_text_title">Texto</string>
     <string name="block_text_color">Cor do texto</string>
     <string name="block_text_color_named">Cor do texto %1$s</string>
     <string name="block_text_size_value">Tamanho %1$d</string>

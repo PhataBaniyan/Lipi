@@ -24,4 +24,4 @@ val any = tree.collides(left, top, right, bottom)
 
 Tests: `./gradlew :spatial:test` (every operation checked against a linear scan).
 
-In Folio, `app/StrokeIndex.kt` keeps a page's strokes in one; see `docs/investigations/heavy-page-anr.md`.
+In Folio, `app/StrokeIndex.kt` keeps a page's strokes in one.

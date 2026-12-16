@@ -1,4 +1,4 @@
-# Folio release rules. R8 runs on release builds only (see build.gradle.kts).
+# Lipi release rules. R8 runs on release builds only (see build.gradle.kts).
 
 # Readable stack traces in Play Console if the release is ever published (upload mapping.txt with the AAB).
 -keepattributes SourceFile,LineNumberTable

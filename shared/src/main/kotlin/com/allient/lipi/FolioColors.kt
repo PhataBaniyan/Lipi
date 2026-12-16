@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
  * (`PaperTemplates`, `PagePaper`, `BrushStyle`…), never here.
  *
  * To add a colour: add a token below with both values, use it, and never a literal `Color(0xFF…)` or `Color.White`
- * for a surface or text in a screen. See `docs/architecture/theming.md`.
+ * for a surface or text in a screen.
  */
 object FolioColors {
     /** True while the dark theme is showing. */

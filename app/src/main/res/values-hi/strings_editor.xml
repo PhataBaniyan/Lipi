@@ -24,7 +24,6 @@
     <string name="editor_sheet_erase_all_ink">सारी इंक मिटाएं</string>
     <string name="editor_sheet_selection">चयन</string>
     <string name="editor_sheet_arrange">क्रम</string>
-    <string name="editor_sheet_note_style">नोट की स्टाइल</string>
     <string name="editor_sheet_table_style">टेबल की स्टाइल</string>
     <string name="editor_sheet_selection_layer">चयन की लेयर</string>
     <string name="editor_sheet_delete_selection">चयन हटाएं</string>
@@ -70,7 +69,6 @@
     <string name="editor_pin_options">%1$s के विकल्प</string>
     <string name="editor_rename">नाम बदलें</string>
     <string name="editor_delete">मिटाएं</string>
-    <string name="editor_select_template">कागज़ का टेम्पलेट चुनें</string>
     <string name="editor_current_page">मौजूदा पेज</string>
     <string name="editor_all_pages">सभी पेज</string>
     <string name="editor_line_style">लाइन की स्टाइल</string>
@@ -224,7 +222,6 @@
     <string name="editor_save_backup_detail">लोकल मीडिया सहित बदली जा सकने वाली नोटबुक</string>
     <string name="editor_share_pdf">PDF शेयर करें</string>
     <string name="editor_share_current_page">मौजूदा पेज शेयर करें</string>
-    <string name="editor_zoom_percent">ज़ूम · %1$d%%</string>
     <string name="editor_zoom_out">− ज़ूम आउट</string>
     <string name="editor_zoom_in">+ ज़ूम इन</string>
     <string name="editor_canvas_zoom">कैनवास ज़ूम</string>
@@ -408,8 +405,6 @@
     <string name="editor_beautify_off">सुंदर बनाना बंद करें</string>
     <string name="editor_beautify_needs_language">भाषा डाउनलोड करने के लिए एक बार टेक्स्ट में बदलें खोलें.</string>
     <string name="editor_own_template">आपका अपना टेम्पलेट</string>
-    <string name="editor_own_template_choose">कोई इमेज या PDF पेज चुनें</string>
-    <string name="editor_own_template_detail">आपकी लिखावट के पीछे लॉक रहता है। इसके बाद जोड़े गए पेज इसे कॉपी करते हैं।</string>
     <string name="editor_own_template_remove">अपना टेम्पलेट हटाएँ</string>
     <string name="editor_template_pdf_page">PDF पेज चुनें</string>
     <string name="editor_template_pdf_of">कुल %1$d में से</string>
@@ -441,7 +436,6 @@
     </plurals>
     <string name="template_pdf_selected">%1$d चुने गए</string>
     <string name="template_pdf_import_none">इम्पोर्ट करें</string>
-    <string name="editor_applies_to">लागू होगा</string>
     <string name="editor_template_selected">%1$s, चुना गया</string>
     <string name="paper_colour_title">कागज़ का रंग</string>
     <string name="paper_colour_name_optional">नाम (वैकल्पिक)</string>
@@ -490,7 +484,6 @@
     <string name="editor_code_block_detail">लाइन नंबर और रंगीन कीवर्ड के साथ मोनोस्पेस</string>
     <string name="editor_convert_as_code">कोड ब्लॉक के रूप में</string>
     <string name="timer_title">टाइमर</string>
-    <string name="timer_detail">Crazy 8s राउंड या फ़ोकस सत्र</string>
     <string name="timer_crazy_8s">Crazy 8s</string>
     <string name="timer_crazy_8s_detail">एक-एक मिनट के आठ राउंड, हर राउंड पर संकेत</string>
     <string name="timer_focus">फ़ोकस, 25 मिनट</string>

@@ -50,7 +50,6 @@ dependencies {
     implementation("androidx.ink:ink-rendering:1.1.0-alpha12")
     implementation("com.github.luben:zstd-jni:1.6.0-1@aar")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
-    // Google Play in-app updates (talks to the Play Store app over IPC; no network permission).
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
@@ -118,7 +117,7 @@ android {
         }
     }
     buildTypes {
-        // Debug builds install next to the store app: own ID, name "Folio Dev" (src/debug/res).
+        // Debug builds install next to the store app: own ID, name "Lipi Dev" (src/debug/res).
         debug {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"

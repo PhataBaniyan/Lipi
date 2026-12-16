@@ -64,7 +64,6 @@
     <string name="home_import_document">导入笔记本或文档</string>
     <string name="home_export_library">导出完整资料库备份</string>
     <string name="home_search_label">搜索笔记本、书籍、标签和文字</string>
-    <string name="home_close_search">关闭搜索</string>
     <string name="home_all_tags">所有标签</string>
     <string name="home_tags_hint">在笔记本编辑器中添加标签</string>
     <string name="home_close_tag_search">关闭标签搜索</string>
@@ -72,7 +71,6 @@
     <string name="home_cancel_move">取消移动</string>
     <string name="home_clear_tag_filter">清除标签筛选</string>
     <string name="home_dismiss_message">关闭消息</string>
-    <string name="home_close_sidebar">关闭侧边栏</string>
     <string name="home_saving">正在保存到本设备…</string>
 
     <!-- Selection -->
@@ -118,7 +116,6 @@
     <!-- Create menu -->
     <string name="home_new_notebook">新建笔记本</string>
     <string name="home_import_pdf_notebook">导入为笔记本</string>
-    <string name="home_import_notebook_formats">PDF、EPUB、Word、PowerPoint</string>
     <string name="home_new_canvas">新建无限画布</string>
     <string name="home_new_folder">新建文件夹</string>
     <string name="home_import_book">导入 PDF/EPUB 书籍</string>
@@ -217,15 +214,12 @@
 
     <!-- New notebook screen -->
     <string name="home_clear_name">清除名称</string>
-    <string name="home_pattern">图案</string>
     <string name="home_spacing">间距 %1$d</string>
     <string name="home_opens_at">打开时 %1$s</string>
 
     <!-- Templates -->
-    <string name="template_page_template">页面模板</string>
     <string name="template_browse">浏览模板</string>
     <string name="template_no_recent">暂无最近使用的模板</string>
-    <string name="template_browse_all">浏览所有模板</string>
     <string name="template_hub_title">模板中心</string>
     <string name="template_back_from_hub">从模板中心返回</string>
     <string name="template_recent">最近使用的模板</string>
@@ -323,8 +317,6 @@
     <string name="sidebar_notes">笔记</string>
     <string name="sidebar_folders">文件夹</string>
     <string name="sidebar_create_folder">创建文件夹</string>
-    <string name="sidebar_collapse_folders">收起文件夹</string>
-    <string name="sidebar_expand_folders">展开文件夹</string>
     <string name="sidebar_no_folders">暂无文件夹</string>
     <string name="sidebar_recent">最近</string>
     <string name="sidebar_favorites">收藏</string>
@@ -349,7 +341,6 @@
     <string name="prefs_view_detail">资料库菜单中的“网格”和“列表”也会更改此设置。</string>
     <string name="prefs_sort_title">默认排序</string>
     <string name="prefs_sort_detail">资料库的“排序方式”菜单也会更改此设置。</string>
-    <string name="prefs_notebooks_title">笔记本</string>
     <string name="prefs_fullscreen_title">以全屏模式打开笔记本（专注模式）</string>
     <string name="prefs_fullscreen_detail">从资料库打开的笔记本会隐藏工具栏。使用退出按钮可重新显示工具栏。</string>
     <string name="prefs_privacy_title">隐私</string>
@@ -394,7 +385,7 @@
     <string name="about_made_at_allient">由 Allient 出品</string>
     <string name="about_privacy_title">你的笔记只保存在本设备上</string>
     <string name="about_privacy_body">没有账号，也没有云同步。笔记本、文件夹和阅读笔记保存在应用的私有存储空间中，因此在卸载应用或清除应用数据之前，请开启智能备份或导出 .folio 文件。</string>
-    <string name="about_privacy_internet">Lipi 仅在使用实时白板、下载手写识别模型、下载某些语言文档所需的字体、Google Play 更新和发送匿名使用统计时才会联网，你可以在偏好设置中关闭使用统计。</string>
+    <string name="about_privacy_internet">Lipi 仅在使用实时白板、下载手写识别模型、下载某些语言文档所需的字体和发送匿名使用统计时才会联网，你可以在偏好设置中关闭使用统计。</string>
     <string name="about_links">链接</string>
     <string name="about_link_star">喜欢 Lipi？在 GitHub 上为它加星</string>
     <string name="about_link_issues">报告问题</string>
@@ -423,7 +414,6 @@
     <string name="backup_files_kept">关闭备份后，现有的备份文件仍会保留。</string>
     <string name="backup_folder">备份文件夹</string>
     <string name="backup_change_folder">更改文件夹</string>
-    <string name="backup_last">上次备份</string>
     <string name="backup_state_setting_up">正在设置</string>
     <string name="backup_state_running">正在备份…</string>
     <string name="backup_state_attention">需要处理</string>
@@ -485,7 +475,6 @@
     <string name="new_note_title">新笔记</string>
     <string name="new_note_colour">纸张颜色</string>
     <string name="new_note_size">尺寸</string>
-    <string name="new_note_orientation">方向</string>
     <string name="new_note_vertical">纵向</string>
     <string name="new_note_horizontal">横向</string>
     <string name="new_note_close">关闭</string>

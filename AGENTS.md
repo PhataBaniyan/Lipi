@@ -11,21 +11,18 @@ Engineering guide for Lipi, for human contributors and coding agents. Read it be
 | Application ID / package | `com.allient.lipi` (release). Debug builds are **`com.allient.lipi.dev`**, named "Lipi Dev", and install next to the store app |
 | Privacy | Content never leaves the device. No account or ads. Anonymous usage statistics via Google Analytics (`AppAnalytics`), on by default with an off switch; consent first in EU/EEA, UK and CH. Only runtime permission: `RECORD_AUDIO` |
 | Reference devices | Android tablet emulator (API 36, 1200×1920), XPPen MagicNotePad MNP1095 (Android 14), phone-size emulator (~411 dp wide) |
-| License | Apache 2.0 |
 
 ## Repository map
 
-The Android app is built with Gradle from the repository root; `brand` holds the brand assets.
+The Android app is built with Gradle from the repository root.
 
 ```
-app/                         Android app: activities, editor, ink, storage, files, reader, OCR, updates
+app/                         Android app: activities, editor, ink, storage, files, reader, OCR
 shared/                      Android library (Compose): home UI, models, brand, pure utils, strings and fonts
 spatial/                     Kotlin JVM library, no dependencies: `RTree<T>`, a port of RBush (see its README)
 artifacts/                   Demo books and local release builds (release/ is git-ignored)
 office-renderer/             Word and PowerPoint renderer used by import (see its README)
-schemas/                     JSON schemas of the notebook, library and archive formats
 scripts/                     Helper scripts (affected tests)
-.github/workflows/release.yml Tag `vX.Y.Z`: signed AAB to Play (Internal) and stable GitHub Release
 gradlew, gradle/, *.gradle.kts, gradle.properties   Gradle build of every module
 justfile                     Common tasks (`just` lists them)
 ```
@@ -34,7 +31,7 @@ Key Android files (`app/src/main/kotlin/com/allient/lipi/`):
 
 | File | Role |
 |---|---|
-| `MainActivity.kt` | Launcher, library host, "Open with" and Share for PDF/EPUB/Word/PowerPoint (`openViewIntent`), in-app update hook |
+| `MainActivity.kt` | Launcher, library host, "Open with" and Share for PDF/EPUB/Word/PowerPoint (`openViewIntent`) |
 | `NotebookEditor.kt`, `NotebookViewModel.kt` | Editor UI, editor state and the autosave queue |
 | `InkCanvasView.kt` | Canvas input, erasers, lasso, shapes, zoom |
 | `JetpackInkEngine.kt`, `FrontBufferedInkController.kt`, `NaturalMediaRenderer.kt` | Ink geometry and rendering, low-latency wet ink, pencil/chalk/spray/paint |
@@ -51,14 +48,12 @@ Key Android files (`app/src/main/kotlin/com/allient/lipi/`):
 | Task | Command |
 |---|---|
 | Build and install debug on a device | `just install-debug [serial]` |
-| Build, sign with the debug key and install release | `just install-release <serial>` (`FOLIO_TABLET` sets the default) |
+| Build, sign with the debug key and install release | `just install-release <serial>` (`LIPI_TABLET` sets the default) |
 | Lint | `./gradlew :app:lintDebug` |
 | Library tests | `./gradlew :shared:test :spatial:test` |
 | Device tests | `just test-device [serial]` (`:app:connectedDebugAndroidTest`) |
 | Crash log | `just crashlog <serial>` |
 | Mirror a tablet | `just mirror` (scrcpy) |
-| Signed release bundle | `just aab` |
-| Play uploads | `just play-internal`, `just play-beta`, `just play-production`, `just play-promote`, `just play-metadata` |
 
 With several devices connected, pass the serial (`adb -s <serial> …`).
 
@@ -143,7 +138,7 @@ With several devices connected, pass the serial (`adb -s <serial> …`).
 - Reader Contrast offers saved PDF display adjustments (embolden, sharpen, watermark bleaching, dark color enhancement, smoothing and a **Brightness** slider, `ReaderBrightnessRow`, ±`PDF_BRIGHTNESS_RANGE`, applied by the page colour matrix and reset with the rest). **More → Export adjusted PDF (as pictures)** (`ReaderAdjustedExport`, shown only for PDFs with an adjustment active) renders the pages with the same filters (`adjustReaderImage` + `readerPageColorFilter`, shared with the live view) and saves them as JPEG images in a new PDF: one page at a time into a temp-file-backed PDFBox `PDDocument` (150 pages peaked at about 143 MB, flat), 2000 px long side, cancellable, marks included through a temporary annotated PDF, no selectable text; `ReaderExport.annotatedPdf` and the originals stay unchanged. PDFBox is fine for pictures; the out-of-memory trouble was one object per annotation number; process pixel filters on workers, preserve originals/exports, and keep the footer limited to time, battery, chapter and position.
 - **Loading screen** (`shared/.../FolioLoading.kt`): while the library opens a pen paints the Lipi mark instead of a spinner: the nib runs along the script L and leaves the stroke behind, then the dot of the i lands with a ripple and breathes; 1.3 s. It used to draw a plain round-ink F and fade the logo in over 2.3 s, which read as a letter turning into the logo (issue #16). It plays to the end even when the library is ready sooner, then fades out over it (a touch skips it; `onFinished`, issue #16). It plays only on a fresh start (`MainActivity`: `loadingPlayed` is saved state, `openingAnimationShown` is per process); when the app comes back from the background it shows the finished mark at once (`animated = false`). It draws the Lipi mark (the script L stroke and its dot), so keep it in step with `folio_symbol.xml` if the symbol changes.
 - Icons: generic actions use Lucide (`com.composables:icons-lucide-cmp`), drawn through `LucideGlyph` (shared) at a 1.5 stroke so they match Lipi's custom ones. Library icons go through `HomeSymbol`/`Symbol`, editor and reader icons through `InkSymbol`/`InkIcon.lucide`. Lipi-specific tools (pens, erasers, lasso, reader underline styles, split view, page fitting, brush glyphs) keep their custom paths.
-- The About screen (`AboutScreen` in `shared/.../home/HomeScreens.kt`; under 460 dp the "Made at Allient" badge goes on its own line under the version, issue #16) shows the version, a short privacy summary, links (website, GitHub star, issues, privacy policy, license; addresses in `FolioLinks.kt`) and the open-source libraries. Keep its privacy text in step with the privacy policy.
+- The About screen (`AboutScreen` in `shared/.../home/HomeScreens.kt`; under 460 dp the "Made at Allient" badge goes on its own line under the version, issue #16) shows the version, a short privacy summary, links (GitHub star, issues; addresses in `FolioLinks.kt`) and the open-source libraries.
 - Every icon-only control has a `contentDescription`. Keep existing test tags stable; flows and tests depend on them.
 - **Preferences and Backup settings** use grouped rows (`PreferenceGroup`, `PreferenceRow`, `PreferenceSelect`, `PreferenceSwitch` in `shared/.../home/HomeScreens.kt`): a select (dropdown) for choices, a switch for on/off, a chevron for screens of their own; no radio lists or checkboxes. Backup settings open with a status panel (state, last backup, Back up now, errors).
 - **Languages:** English (default), Spanish, Brazilian Portuguese, French, German, Hindi and Simplified Chinese (`values-zh`, used for every Chinese locale). The language picker shows each language in its own name with a flag (`AppLanguage.flag`), and a phone icon for the device language. No UI text is hard-coded: shared UI uses Android resources (`shared/src/main/res/values*/strings*.xml`, `stringResource(R.string.…)`), `app` uses its own (`res/values*/strings_<area>.xml`: `strings_editor`, `strings_tools`, `strings_reader`, `strings_errors`), with `<plurals>` for counts (es/pt also need `many`) and placeholders instead of concatenation. The app follows the device language, else English (`AppLanguages.resolve`, shared); Preferences → Language and Android's per-app setting are the same value (`AppLocales`: `LocaleManager`). `AppLocales.wrap` also sets `Locale.setDefault`, because Compose and number/date formatting read the JVM default locale. Stored values (preference values, brush names, toolbox tool ids, layer names, template and accent ids) stay English and are mapped to a label when shown. Components that build test tags from their label (`InkToolButton`, `DrawingChoice`, `ToolDialog`, reader actions, home icon buttons, sidebar items) take a separate English `tag`; in the editor use `rememberEnglishResources()`. In composables read strings with `stringResource` or `LocalResources.current` (lint fails on `LocalContext.current.getString`). Play language splits are off (`bundle.language.enableSplit = false`) so an in-app choice always has its strings. **Adding a language:** add `values-<tag>` copies of every strings file in both places, then add it to `AppLanguages.supported`; the build generates the Android locale list. User content (titles, typed text, OCR) is never translated.
@@ -154,7 +149,7 @@ With several devices connected, pass the serial (`adb -s <serial> …`).
 - A pixel-erased filled shape becomes `fill-cut-v1` polygons, painted in one colour: when its border and fill differ it is stored as two (the fill, then the border). Their contours are wound by nesting so holes stay holes.
 - Stroke engines are versioned (`jetpack-ink-v1`, `jetpack-ink-v2`, `shape-v1`, `fill-cut-v1`, …). Old ink must render unchanged; add a new version rather than changing an old one. `jetpack-ink-v5` (current) draws translucent single-coat strokes in passes split at direction reversals (`InkPassSplitter`, shared), so a marker darkens where it crosses itself, live and saved alike; v4 and earlier stay flat.
 - Notebook saves go through `NotebookWriter` → `NotebookStorage.saveChanges`: only what that model changed is written, conflicts become copies, and a row is deleted only for an item the model saw in Trash. Never call the whole-library `NotebookStorage.save` from the app (tests only), and never read a library over unsaved changes.
-- `.folio` archives: ZIP with `manifest.json` and Zstandard-compressed JSON, format ID `application/vnd.folio.archive+zip`. Legacy `.knotes` archives and `Knotes-Backup-*.knotes` files must keep importing. JSON schemas are in `schemas/`.
+- `.folio` archives: ZIP with `manifest.json` and Zstandard-compressed JSON, format ID `application/vnd.folio.archive+zip`. Legacy `.knotes` archives and `Knotes-Backup-*.knotes` files must keep importing.
 - The smart backup reads `NotebookStorage.openBackupSnapshot`, a private copy of `knotes.db` whose notebooks load each page on every access: go through `pages` as few times as possible and never keep them. Don't load the whole library or hold a transaction on the live database for a backup, and never open a connection that attaches it with Android's default error handler (it deletes the database on corruption). A new table or column must be added to `copyDatabase`.
 - Backups and restores stream notebook JSON a page at a time (`NotebookStorage.writeNotebookJson` and `readNotebook`, limits in `BackupLimits`); never build a whole notebook or library as one `JSONObject`, string or byte array. A library backup counts only after `NotebookFiles.verifyLibraryBackup` reads it back. A new element that holds a file path must be added to `assetPaths` and to the path rewriting in `NotebookFiles`. Don't change the ZIP deflate level between entries: it corrupts archives on Android. A restore check that can refuse an archive belongs in the helpers verification shares (`requireLibraryManifest`, `libraryFolderIds`, `requireReaderFolders`, `requireUniquePageIds`). Long loops call `checkActive`. Temporary files in the cache are claimed in `ScratchFiles`, which removes a killed process's leftovers. A failed manual export deletes only a document the picker made for it (`NotebookFiles.saveBackup`).
 - Imports must reject unsafe archive paths (zip-slip) and must never erase existing data.
