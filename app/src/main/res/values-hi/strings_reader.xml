@@ -32,6 +32,8 @@
     <string name="reader_page_range">1–%1$d</string>
     <string name="reader_previous_page">पिछला पेज</string>
     <string name="reader_next_page">अगला पेज</string>
+    <string name="reader_first_page">पहला पेज</string>
+    <string name="reader_last_page">आखिरी पेज</string>
     <string name="reader_previous">पिछला</string>
     <string name="reader_next">अगला</string>
     <string name="reader_percent_read">%1$s पढ़ा गया</string>

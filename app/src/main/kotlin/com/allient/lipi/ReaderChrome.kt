@@ -1,7 +1,11 @@
 package com.allient.lipi
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -11,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -23,6 +28,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.allient.lipi.reader.AnnotationKind
+import com.allient.lipi.reader.ReaderAnnotation
 import com.composables.icons.lucide.*
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.stringResource
@@ -235,51 +242,129 @@ internal fun readerBrushes(presets: List<BrushStyle>, selected: BrushStyle): Lis
     }
 }
 
+/** Width of a resting pen in the reader strip and of the selected one, which grows into a pill with its stroke preview. */
+private val ReaderPenRestWidth = 40.dp
+private val ReaderPenSelectedWidth = 74.dp
+
 /**
- * The reader pens in the top bar. Tap picks a pen and starts drawing; tapping the pen in use again (or long-pressing
- * any pen) opens its settings (width, colour, type, add or delete a preset) from the shared [brushes]. Back returns to reading.
+ * The reader pens as one connected toggle group (DESIGN.md, reader P0): the pen in use grows into a
+ * pill that previews its stroke, the others stay compact. Tap picks a pen and starts drawing; tapping
+ * the pen in use again (or long-pressing any pen) opens its settings. The strip scrolls sideways when
+ * there are more pens than fit, and follows the pen in use.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable internal fun ReaderBrushButtons(
     slots: List<ReaderBrushSlot>, brushes: BrushPresetsState, drawing: Boolean,
     onBrush: (BrushStyle) -> Unit, onBrushChange: (BrushStyle) -> Unit,
 ) {
     var settingsFor by remember { mutableStateOf<String?>(null) }
-    // The pens scroll in their own strip, so every saved pen is one tap away while the eraser, undo and the other
-    // actions stay in place (as in 1.0.5: three pens on a phone, five on a tablet).
+    // Three pens on a phone, five on a tablet, as wide as the old fixed slots.
     val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
-    val slotWidth = 52.dp
     val scroll = rememberScrollState()
-    val slotPx = with(androidx.compose.ui.platform.LocalDensity.current) { slotWidth.toPx() }
-    LaunchedEffect(brushes.selected.presetId, slots.size) {
-        val index = slots.indexOfFirst { it.brush.presetId == brushes.selected.presetId }
-        if (index >= 0) scroll.animateScrollTo((index * slotPx - slotPx).toInt().coerceAtLeast(0))
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(brushes.selected.presetId, slots.size, drawing) {
+        // Only when a pen is picked: the requester is attached to the pen in use, and none is in use while reading.
+        if (drawing) runCatching { intoView.bringIntoView() }
     }
-    Row(Modifier.widthIn(max = slotWidth * (if (compact) 3 else 5)).horizontalScroll(scroll)) {
-    slots.forEach { slot ->
-        val active = drawing && slot.brush.presetId == brushes.selected.presetId
-        Box {
-            ReaderToolAction(slot.label, "reader-brush-${stableControlSlug(slot.label)}",
-                stringResource(R.string.reader_brush_description, slot.label, slot.brush.label), Modifier.width(slotWidth), active,
-                onClick = { if (active) settingsFor = slot.brush.presetId else onBrush(slot.brush) },
-                onLongClick = { onBrush(slot.brush); settingsFor = slot.brush.presetId }) {
-                BrushGlyph(slot.brush.name, slot.brush.color, Modifier.size(width = 19.dp, height = 22.dp))
-            }
-            DropdownMenu(settingsFor == slot.brush.presetId, onDismissRequest = { settingsFor = null },
-                modifier = Modifier.penPressureFilter().width(360.dp).heightIn(max = 900.dp)) {
-                BrushSettings(brushes.selected, brushes.options, onBrushChange,
-                    onAdd = { val added = brushes.add(brushes.selected); onBrush(added); settingsFor = added.presetId },
-                    onDelete = { if (brushes.delete()) { onBrush(brushes.selected); settingsFor = null } }, editHint = stringResource(R.string.reader_pen_edit_hint))
+    Row(
+        Modifier.widthIn(max = 52.dp * (if (compact) 3 else 5)).clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(3.dp).horizontalScroll(scroll),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        slots.forEach { slot ->
+            val active = drawing && slot.brush.presetId == brushes.selected.presetId
+            val description = stringResource(R.string.reader_brush_description, slot.label, slot.brush.label)
+            val width by animateDpAsState(
+                if (active) ReaderPenSelectedWidth else ReaderPenRestWidth,
+                animationSpec = FolioMotion.defaultSpatial(), label = "reader pen",
+            )
+            Box {
+                Row(
+                    Modifier.then(if (active) Modifier.bringIntoViewRequester(intoView) else Modifier)
+                        .width(width).height(38.dp).clip(CircleShape)
+                        .background(if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = { if (active) settingsFor = slot.brush.presetId else onBrush(slot.brush) },
+                            onLongClick = { onBrush(slot.brush); settingsFor = slot.brush.presetId },
+                        )
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = description
+                            selected = active
+                        }
+                        .testTag("reader-brush-${stableControlSlug(slot.label)}")
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    BrushGlyph(slot.brush.name, slot.brush.color, Modifier.size(width = 17.dp, height = 20.dp))
+                    if (active) ReaderStrokePreview(slot.brush)
+                }
+                DropdownMenu(settingsFor == slot.brush.presetId, onDismissRequest = { settingsFor = null },
+                    modifier = Modifier.penPressureFilter().width(360.dp).heightIn(max = 900.dp)) {
+                    BrushSettings(brushes.selected, brushes.options, onBrushChange,
+                        onAdd = { val added = brushes.add(brushes.selected); onBrush(added); settingsFor = added.presetId },
+                        onDelete = { if (brushes.delete()) { onBrush(brushes.selected); settingsFor = null } }, editHint = stringResource(R.string.reader_pen_edit_hint))
+                }
             }
         }
     }
+}
+
+/** The short line of the selected pen: its ink colour, as thick as the pen writes. */
+@Composable private fun ReaderStrokePreview(brush: BrushStyle) {
+    val colour = Color(brush.color)
+    Canvas(Modifier.width(26.dp).height(14.dp)) {
+        val stroke = (brush.width * .5f).coerceIn(1.5f, 7f).dp.toPx()
+        drawLine(
+            colour.copy(alpha = colour.alpha.coerceAtLeast(.55f)),
+            Offset(0f, size.height / 2), Offset(size.width, size.height / 2),
+            strokeWidth = stroke, cap = StrokeCap.Round,
+        )
     }
 }
 
-/** The reading-mode switch before the pens: the eye is marked while no pen or eraser is active; tapping it while writing returns to reading. */
-@Composable internal fun ReaderReadAction(active: Boolean, onClick: () -> Unit) =
-    ReaderToolAction(stringResource(R.string.reader_read), "reader-read", stringResource(R.string.reader_read_mode_description), Modifier.width(48.dp), active, onClick) { tint ->
-        InkSymbol(InkIcon.Visibility, Modifier.size(22.dp), tint)
+/**
+ * Read or Annotate as one connected pair (DESIGN.md, reader P0): the eye puts the pen down, the pen
+ * in use starts drawing. The segment of the current mode grows wider on the group's shared track.
+ */
+@Composable internal fun ReaderModeGroup(
+    reading: Boolean, annotating: Boolean, brush: BrushStyle,
+    onRead: () -> Unit, onAnnotate: () -> Unit,
+) {
+    Row(
+        Modifier.height(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ReaderModeSegment(reading, stringResource(R.string.reader_read_mode_description), "reader-read", onRead) { tint ->
+            InkSymbol(InkIcon.Visibility, Modifier.size(20.dp), tint)
+        }
+        ReaderModeSegment(annotating, brush.label, "reader-annotate", onAnnotate) {
+            BrushGlyph(brush.name, brush.color, Modifier.size(width = 18.dp, height = 20.dp))
+        }
     }
+}
+
+/** One segment of [ReaderModeGroup]: a pill on the shared track, wider while it is the current mode. */
+@Composable private fun ReaderModeSegment(
+    selected: Boolean, description: String, tag: String, onClick: () -> Unit, glyph: @Composable (Color) -> Unit,
+) {
+    val width by animateDpAsState(if (selected) 52.dp else 40.dp, animationSpec = FolioMotion.defaultSpatial(), label = "reader mode")
+    Box(
+        Modifier.width(width).height(36.dp).clip(CircleShape)
+            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                this.selected = selected
+            }
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) { glyph(if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface) }
+}
+
 
 /** A thin vertical line that sets the pens section apart from the other buttons of the bar. */
 @Composable internal fun ReaderBarDivider() {
@@ -308,6 +393,74 @@ internal fun readerBrushes(presets: List<BrushStyle>, selected: BrushStyle): Lis
 
 /** A share (0.0–1.0) as a percentage in the app language ("45%", "45 %"). */
 internal fun readerPercent(fraction: Double): String = java.text.NumberFormat.getPercentInstance().format(fraction)
+
+/** The shown name of a saved mark's kind ("Highlight", "Underline", …). */
+@Composable internal fun readerKindLabel(kind: AnnotationKind): String = stringResource(when (kind) {
+    AnnotationKind.HIGHLIGHT -> R.string.reader_kind_highlight
+    AnnotationKind.UNDERLINE -> R.string.reader_kind_underline
+    AnnotationKind.INK -> R.string.reader_kind_ink
+    AnnotationKind.NOTE -> R.string.reader_kind_note
+    AnnotationKind.BOOKMARK -> R.string.reader_kind_bookmark
+})
+
+private fun annotationIcon(kind: AnnotationKind): InkIcon = when (kind) {
+    AnnotationKind.HIGHLIGHT -> InkIcon.ReaderHighlight
+    AnnotationKind.UNDERLINE -> InkIcon.ReaderUnderline
+    AnnotationKind.INK -> InkIcon.ReaderHandwriting
+    AnnotationKind.NOTE -> InkIcon.Rename
+    AnnotationKind.BOOKMARK -> InkIcon.ReaderBookmark
+}
+
+/**
+ * One saved mark in the contents or annotations list: an expressive segment of the list, with the
+ * kind as a round badge, the passage that was marked, its note and page, and a menu for the rest.
+ * The whole row opens the mark's page; [onEdit] adds the note editor to the menu.
+ */
+@Composable internal fun ReaderAnnotationRow(
+    mark: ReaderAnnotation, kindLabel: String, pageLabel: String?,
+    onOpen: () -> Unit, onDelete: () -> Unit, onEdit: (() -> Unit)? = null,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val tint = when (mark.kind) {
+        AnnotationKind.HIGHLIGHT, AnnotationKind.UNDERLINE -> Color(mark.color)
+        else -> MaterialTheme.colorScheme.secondary
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            Modifier.padding(top = 2.dp).size(34.dp).clip(CircleShape).background(tint.copy(alpha = .25f)),
+            contentAlignment = Alignment.Center,
+        ) { InkSymbol(annotationIcon(mark.kind), Modifier.size(18.dp), MaterialTheme.colorScheme.onSurface) }
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(kindLabel, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                if (pageLabel != null) Text(pageLabel, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+            val passage = mark.quote.ifBlank { mark.note }
+            if (passage.isNotBlank()) Text(passage, Modifier.padding(top = 2.dp), maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+            if (mark.note.isNotBlank() && mark.note != passage) Text(
+                mark.note, Modifier.padding(top = 2.dp), maxLines = 3, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Box {
+            val moreLabel = stringResource(R.string.reader_more)
+            IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp).semantics { contentDescription = moreLabel }) {
+                LucideGlyph(Lucide.EllipsisVertical, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            DropdownMenu(menu, { menu = false }) {
+                if (onEdit != null) DropdownMenuItem(text = { Text(stringResource(R.string.reader_edit_note)) }, onClick = { menu = false; onEdit() })
+                DropdownMenuItem(text = { Text(stringResource(R.string.reader_delete)) }, onClick = { menu = false; onDelete() })
+            }
+        }
+    }
+}
+
 
 /** The translated name of a bottom tab; the English [name] stays the state key and test tag. */
 @Composable internal fun readerTabLabel(name: String): String = when (name) {

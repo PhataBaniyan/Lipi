@@ -846,9 +846,11 @@ class ReaderActivity : AppCompatActivity() {
                     val drawing = drawingToolbar && pdf != null && (tool == "Pen" || tool == "Eraser")
                     val pens: @Composable () -> Unit = {
                         if (pdf != null) {
-                            // Always there, so nothing shifts when a pen is picked: marked while reading, it puts the pen down.
-                            // Thin lines set the pens section (read mode switch + saved pens) apart from the other buttons.
-                            ReaderReadAction(active = !drawing && !laser.on) { laser.on = false; if (drawing) stopDrawing() }
+                            // Read or Annotate: the eye puts the pen down, the pen in use starts drawing. Always
+                            // there, so nothing shifts when a pen is picked. Thin lines set the pens section apart.
+                            ReaderModeGroup(reading = !drawing && !laser.on, annotating = drawing, brush = penBrush,
+                                onRead = { laser.on = false; if (drawing) stopDrawing() },
+                                onAnnotate = { startDrawing(penBrush) })
                             ReaderBarDivider()
                             ReaderBrushButtons(readerSlots, brushState, drawing = tool == "Pen",
                                 onBrush = ::startDrawing, onBrushChange = { brush -> brushState.update(brush); tool = "Pen" })
@@ -1059,28 +1061,48 @@ class ReaderActivity : AppCompatActivity() {
             HorizontalDivider()
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             if (readerTab == "Progress") {
-            val previousPage = stringResource(R.string.reader_previous_page)
-            val nextPage = stringResource(R.string.reader_next_page)
             Text(doc?.title.orEmpty(), Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (pdf != null) stringResource(R.string.reader_page_of, page + 1, pdf!!.pageCount) else currentLocator?.title.orEmpty(), Modifier.padding(horizontal = 24.dp, vertical = 4.dp), fontSize = 13.sp)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp).heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton(onClick = { selected = null; if (pdf != null) page = (page - if (pdfSpread) 2 else 1).coerceAtLeast(0) else nav?.goBackward(true) },
-                    enabled = if (pdf != null) page > 0 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = previousPage }) { InkSymbol(InkIcon.Previous, Modifier.size(20.dp), MaterialTheme.colorScheme.onSecondaryContainer) }
-                Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (pdf != null) {
-                        val lastPage = (pdf!!.pageCount - 1).coerceAtLeast(1)
-                        Slider(value = scrubPage.coerceIn(0f, lastPage.toFloat()), onValueChange = { scrubPage = it },
-                            onValueChangeFinished = { page = scrubPage.roundToInt().coerceIn(0, pdf!!.pageCount - 1) },
-                            valueRange = 0f..lastPage.toFloat(), enabled = pdf!!.pageCount > 1, modifier = Modifier.fillMaxWidth().height(34.dp))
-                        Text(stringResource(R.string.reader_page_of, page + 1, pdf!!.pageCount), Modifier.clickable { pageDraft = (page + 1).toString(); jumpDialog = true },
-                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        LinearProgressIndicator(progress = { epubProgress.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-                        Text(stringResource(R.string.reader_percent_read, readerPercent(epubProgress)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+            val session = pdf
+            if (session != null) {
+                // Page navigation as a connected group (previous, next) beside the page indicator, which opens
+                // the page jump and offers the book's ends in its menu (DESIGN.md, reader P0).
+                val lastPage = (session.pageCount - 1).coerceAtLeast(1)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp)) {
+                    Slider(value = scrubPage.coerceIn(0f, lastPage.toFloat()), onValueChange = { scrubPage = it },
+                        onValueChangeFinished = { page = scrubPage.roundToInt().coerceIn(0, session.pageCount - 1) },
+                        valueRange = 0f..lastPage.toFloat(), enabled = session.pageCount > 1, modifier = Modifier.fillMaxWidth().height(34.dp))
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FolioButtonGroup(listOf(
+                            FolioButtonGroupItem(stringResource(R.string.reader_previous), {
+                                selected = null; page = (page - if (pdfSpread) 2 else 1).coerceAtLeast(0)
+                            }, icon = InkIcon.Previous.lucide, enabled = page > 0, tag = "reader-page-previous"),
+                            FolioButtonGroupItem(stringResource(R.string.reader_next), {
+                                selected = null; page = (page + if (pdfSpread) 2 else 1).coerceAtMost(session.pageCount - 1)
+                            }, icon = InkIcon.Next.lucide, enabled = page < session.pageCount - 1, tag = "reader-page-next"),
+                        ), Modifier.weight(1f))
+                        FolioSplitButton(
+                            text = "${page + 1} / ${session.pageCount}",
+                            onClick = { pageDraft = (page + 1).toString(); jumpDialog = true },
+                            actions = listOf(
+                                FolioSplitAction(stringResource(R.string.reader_first_page), { selected = null; page = 0 }),
+                                FolioSplitAction(stringResource(R.string.reader_last_page), { selected = null; page = session.pageCount - 1 }),
+                            ),
+                            leadingModifier = Modifier.testTag("reader-page-indicator"),
+                        )
                     }
                 }
-                FilledTonalIconButton(onClick = { selected = null; if (pdf != null) page = (page + if (pdfSpread) 2 else 1).coerceAtMost(pdf!!.pageCount - 1) else nav?.goForward(true) },
-                    enabled = if (pdf != null) page < pdf!!.pageCount - 1 else nav != null, modifier = Modifier.widthIn(min = 48.dp).semantics { contentDescription = nextPage }) { InkSymbol(InkIcon.Next, Modifier.size(20.dp), MaterialTheme.colorScheme.onSecondaryContainer) }
+            } else {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp)) {
+                    LinearProgressIndicator(progress = { epubProgress.toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    Text(stringResource(R.string.reader_percent_read, readerPercent(epubProgress)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FolioButtonGroup(listOf(
+                            FolioButtonGroupItem(stringResource(R.string.reader_previous), { nav?.goBackward(true) }, icon = InkIcon.Previous.lucide, enabled = nav != null, tag = "reader-page-previous"),
+                            FolioButtonGroupItem(stringResource(R.string.reader_next), { nav?.goForward(true) }, icon = InkIcon.Next.lucide, enabled = nav != null, tag = "reader-page-next"),
+                        ), Modifier.weight(1f))
+                    }
+                }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 // Search sits first in this row; Contents is one tap away in the tab bar below.
@@ -1259,24 +1281,21 @@ class ReaderActivity : AppCompatActivity() {
                                 val marks = model.annotations.filter { when (contentsTab) { "Bookmarks" -> it.kind == AnnotationKind.BOOKMARK; "Handwriting" -> it.kind == AnnotationKind.INK; else -> it.kind != AnnotationKind.BOOKMARK && it.kind != AnnotationKind.INK } }
                                 if (marks.isEmpty()) item { Text(stringResource(when (contentsTab) { "Bookmarks" -> R.string.reader_empty_bookmarks; "Handwriting" -> R.string.reader_empty_handwriting; else -> R.string.reader_empty_annotations }), Modifier.padding(24.dp), fontSize = 14.sp) }
                                 items(marks, key = { it.id }) { mark ->
+                                    val pageLabel = mark.page.takeIf { it >= 0 }?.let { stringResource(R.string.reader_page_number, it + 1) }
                                     if (mark.kind == AnnotationKind.BOOKMARK) {
                                         val session = pdf
-                                        val index = if (session != null) JSONObject(mark.anchor).optInt("page") else null
-                                        val number = index?.let { stringResource(R.string.reader_page_number, it + 1) }
+                                        val index = mark.page.takeIf { session != null && it in 0 until (session?.pageCount ?: 0) }
                                         // Pdfium waits its turn behind rendering, so the page's words are read off the main thread.
                                         val preview by produceState<String?>(null, session, index) {
                                             if (session != null && index != null) value = withContext(Dispatchers.IO) { runCatching { bookmarkPreview(session.pageText(index)) }.getOrNull() }
                                         }
-                                        val title = if (session != null) preview ?: number.orEmpty()
+                                        val title = if (session != null) preview ?: pageLabel.orEmpty()
                                             else mark.note.ifBlank { mark.quote.ifBlank { stringResource(R.string.reader_saved_location) } }
-                                        BookmarkRow(title, mark.createdAt, number, onOpen = { jump(mark.anchor); chromeVisible = false }, onDelete = { model.remove(mark) })
-                                        HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+                                        BookmarkRow(title, mark.createdAt, pageLabel, onOpen = { jump(mark.anchor); chromeVisible = false }, onDelete = { model.remove(mark) })
                                         return@items
                                     }
-                                    Column(Modifier.fillMaxWidth().clickable { jump(mark.anchor); chromeVisible = false }.padding(20.dp)) {
-                                        Text(mark.note.ifBlank { mark.quote.ifBlank { if (pdf != null) stringResource(R.string.reader_page_number, JSONObject(mark.anchor).optInt("page") + 1) else stringResource(R.string.reader_saved_location) } }, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                                        TextButton(onClick = { model.remove(mark) }) { Text(stringResource(R.string.reader_delete)) }
-                                    }; HorizontalDivider(Modifier.padding(horizontal = 20.dp))
+                                    ReaderAnnotationRow(mark, readerKindLabel(mark.kind), pageLabel,
+                                        onOpen = { jump(mark.anchor); chromeVisible = false }, onDelete = { model.remove(mark) })
                                 }
                             }
                         }
@@ -1430,12 +1449,9 @@ class ReaderActivity : AppCompatActivity() {
                     "Annotations" -> {
                         if(model.annotations.isEmpty()) Text(stringResource(R.string.reader_annotations_empty))
                         LazyColumn { items(model.annotations,key={it.id}) { a ->
-                            Column(Modifier.fillMaxWidth().clickable { jump(a.anchor); panel=null }.padding(vertical=12.dp)) {
-                                Text(readerKindLabel(a.kind),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary)
-                                if(a.quote.isNotBlank()) Text(a.quote,maxLines=3,overflow=TextOverflow.Ellipsis)
-                                if(a.note.isNotBlank()) Text(a.note,style=MaterialTheme.typography.bodyMedium)
-                                Row { TextButton(onClick={editNote(a.anchor,a.quote,a)}) { Text(stringResource(R.string.reader_edit_note)) }; TextButton(onClick={model.remove(a)}) { Text(stringResource(R.string.reader_delete)) } }
-                            }; HorizontalDivider()
+                            ReaderAnnotationRow(a, readerKindLabel(a.kind), a.page.takeIf { it >= 0 }?.let { stringResource(R.string.reader_page_number, it + 1) },
+                                onOpen = { jump(a.anchor); panel=null }, onDelete = { model.remove(a) },
+                                onEdit = { editNote(a.anchor,a.quote,a) })
                         } }
                     }
                     "Contents" -> {
@@ -1481,7 +1497,7 @@ class ReaderActivity : AppCompatActivity() {
                             keyboardActions=androidx.compose.foundation.text.KeyboardActions(onSearch={ runSearch() }),
                             modifier=Modifier.fillMaxWidth())
                         FolioButton(stringResource(if(searching) R.string.reader_restart_search else R.string.reader_find), onClick={ runSearch() }, enabled=search.trim().length>=2)
-                        if(searching) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if(searching) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { FolioLoading(Modifier.size(28.dp)) }
                         Text(if(results.size>=300) stringResource(R.string.reader_search_matches_capped, results.size, 300) else pluralStringResource(R.plurals.reader_search_matches, results.size, results.size),style=MaterialTheme.typography.labelSmall)
                         LazyColumn { items(results.size) { index -> val result=results[index]; Text(result.label,Modifier.fillMaxWidth().clickable { jump(result.anchor,result.quote);searchJob?.cancel();panel=null }.padding(vertical=14.dp));HorizontalDivider() } }
                     }
@@ -1593,11 +1609,3 @@ class ReaderActivity : AppCompatActivity() {
     "Search" -> stringResource(R.string.reader_search)
     else -> panel
 }
-
-@Composable private fun readerKindLabel(kind: AnnotationKind): String = stringResource(when (kind) {
-    AnnotationKind.HIGHLIGHT -> R.string.reader_kind_highlight
-    AnnotationKind.UNDERLINE -> R.string.reader_kind_underline
-    AnnotationKind.INK -> R.string.reader_kind_ink
-    AnnotationKind.NOTE -> R.string.reader_kind_note
-    AnnotationKind.BOOKMARK -> R.string.reader_kind_bookmark
-})

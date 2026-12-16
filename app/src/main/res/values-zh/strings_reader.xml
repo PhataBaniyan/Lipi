@@ -32,6 +32,8 @@
     <string name="reader_page_range">1–%1$d</string>
     <string name="reader_previous_page">上一页</string>
     <string name="reader_next_page">下一页</string>
+    <string name="reader_first_page">第一页</string>
+    <string name="reader_last_page">最后一页</string>
     <string name="reader_previous">上一个</string>
     <string name="reader_next">下一个</string>
     <string name="reader_percent_read">已读 %1$s</string>

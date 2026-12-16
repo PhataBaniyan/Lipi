@@ -32,6 +32,8 @@
     <string name="reader_page_range">1–%1$d</string>
     <string name="reader_previous_page">Vorherige Seite</string>
     <string name="reader_next_page">Nächste Seite</string>
+    <string name="reader_first_page">Erste Seite</string>
+    <string name="reader_last_page">Letzte Seite</string>
     <string name="reader_previous">Zurück</string>
     <string name="reader_next">Weiter</string>
     <string name="reader_percent_read">%1$s gelesen</string>

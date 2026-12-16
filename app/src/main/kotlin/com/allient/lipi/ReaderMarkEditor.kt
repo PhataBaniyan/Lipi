@@ -89,10 +89,10 @@ internal fun ReaderMarkEditor(
         FolioDialogSurface(Modifier.padding(16.dp).widthIn(max = 380.dp).fillMaxWidth().testTag("reader-mark-editor")) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Text(stringResource(if (kind == AnnotationKind.UNDERLINE) R.string.reader_edit_underline else R.string.reader_edit_highlight), style = MaterialTheme.typography.titleLarge, color = ink)
-                // Type
+                // Type: the two mark modes as connected toggles, the chosen one growing into its segment.
                 val highlightLabel = stringResource(R.string.reader_kind_highlight)
                 val underlineLabel = stringResource(R.string.reader_kind_underline)
-                FolioSegmentedRow(
+                FolioToggleGroup(
                     options = listOf(AnnotationKind.HIGHLIGHT, AnnotationKind.UNDERLINE),
                     selected = kind,
                     onSelected = onKind,
