@@ -44,7 +44,7 @@ import kotlin.math.sin
 
 /**
  * The Lipi mark painted by a pen while the library opens: the nib runs along the script L and leaves it behind, then the
- * dot of the i lands with a ripple and breathes until the library is ready. About 1.3 s end to end; [onFinished] runs when
+ * dot of the i lands with a ripple and breathes until the library is ready. About 0.9 s end to end; [onFinished] runs when
  * the sequence has played (at once when not [animated]), so the host can keep it on screen until then. With [animated]
  * false (the app coming back after being in the background) the finished mark is shown at once.
  */
@@ -110,7 +110,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.ripple(p: Float) {
     }
 }
 
-private const val DURATION_MS = 1300
+private const val DURATION_MS = 900
 private const val STROKE_WIDTH = 64f
 
 // The Lipi mark, shared with the library's empty-state art (HomeSections.kt): one viewport, one path.

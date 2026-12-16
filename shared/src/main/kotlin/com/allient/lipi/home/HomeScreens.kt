@@ -3,7 +3,10 @@ package com.allient.lipi.home
 import com.allient.lipi.shared.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,9 +25,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,10 +52,25 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.selection.toggleable
+import com.allient.lipi.FolioButtonGroupItem
+import com.allient.lipi.FolioDialog
 import com.allient.lipi.FolioListRow
+import com.allient.lipi.FolioMotion
+import com.allient.lipi.FolioPageSurface
 import com.allient.lipi.FolioSegmentedRow
+import com.allient.lipi.FolioShapes
+import com.allient.lipi.FolioToggleGroup
 import com.allient.lipi.FolioTopAppBar
+import com.allient.lipi.LIPI_MARK_DOT_R
+import com.allient.lipi.LIPI_MARK_DOT_X
+import com.allient.lipi.LIPI_MARK_DOT_Y
+import com.allient.lipi.LIPI_MARK_STROKE
+import com.allient.lipi.LIPI_MARK_VIEWPORT
 import com.allient.lipi.LucideGlyph
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.Bug
 import com.composables.icons.lucide.Compass
@@ -125,27 +155,58 @@ internal fun TrashScreen(
           }
         }
     }
-    confirmDelete?.let { item -> AlertDialog(onDismissRequest = { confirmDelete = null }, title = { Text(stringResource(R.string.home_delete_permanently_title)) },
-        text = { Text(stringResource(when (item.kind) {
-            "folder" -> R.string.home_delete_folder_forever
-            "book" -> R.string.home_delete_book_forever
-            else -> R.string.home_delete_note_forever
-        }, item.title)) },
-        confirmButton = { TextButton(onClick = { onDelete(item); confirmDelete = null }, modifier = Modifier.testTag("trash-confirm-delete")) { Text(stringResource(R.string.home_delete_permanently), color = HomeDanger) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.home_cancel)) } }) }
-    if (confirmEmpty) AlertDialog(onDismissRequest = { confirmEmpty = false }, title = { Text(stringResource(R.string.home_empty_trash_title)) },
-        text = { Text(pluralStringResource(R.plurals.home_empty_trash_text, items.size, items.size)) },
-        confirmButton = { TextButton(onClick = { onEmpty(); confirmEmpty = false }, modifier = Modifier.testTag("trash-confirm-empty")) { Text(stringResource(R.string.home_trash_empty_action), color = HomeDanger) } },
-        dismissButton = { TextButton(onClick = { confirmEmpty = false }) { Text(stringResource(R.string.home_cancel)) } })
+    confirmDelete?.let { item ->
+        FolioDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = stringResource(R.string.home_delete_permanently_title),
+            text = stringResource(when (item.kind) {
+                "folder" -> R.string.home_delete_folder_forever
+                "book" -> R.string.home_delete_book_forever
+                else -> R.string.home_delete_note_forever
+            }, item.title),
+            footerGroup = listOf(
+                FolioButtonGroupItem(stringResource(R.string.home_cancel), { confirmDelete = null }),
+                FolioButtonGroupItem(stringResource(R.string.home_delete_permanently), { onDelete(item); confirmDelete = null }, tag = "trash-confirm-delete", danger = true),
+            ),
+        )
+    }
+    if (confirmEmpty) FolioDialog(
+        onDismissRequest = { confirmEmpty = false },
+        title = stringResource(R.string.home_empty_trash_title),
+        text = pluralStringResource(R.plurals.home_empty_trash_text, items.size, items.size),
+        footerGroup = listOf(
+            FolioButtonGroupItem(stringResource(R.string.home_cancel), { confirmEmpty = false }),
+            FolioButtonGroupItem(stringResource(R.string.home_trash_empty_action), { onEmpty(); confirmEmpty = false }, tag = "trash-confirm-empty", danger = true),
+        ),
+    )
 }
 
-/** A titled group of settings rows on one tonal card, rows separated by hairlines. */
+/**
+ * A titled group of settings rows on one paper sheet, rows separated by hairlines. The sheet wears
+ * the folded page corner and has a second sheet peeking out under it, so a group reads as a stack of
+ * paper rather than a card; its label is the emphasized title role.
+ */
 @Composable
 internal fun PreferenceGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(top = 26.dp)) {
-        Text(title, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp), style = MaterialTheme.typography.titleSmall,
+    val underSheet = MaterialTheme.colorScheme.surfaceContainerHigh
+    Column(Modifier.fillMaxWidth().padding(top = 26.dp, bottom = 6.dp)) {
+        Text(title, Modifier.padding(start = 12.dp, end = 8.dp, bottom = 10.dp), style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.primary)
-        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+        FolioPageSurface(
+            Modifier.fillMaxWidth().drawBehind {
+                val inset = 8.dp.toPx()
+                val drop = 5.dp.toPx()
+                drawRoundRect(
+                    color = underSheet,
+                    topLeft = Offset(inset, drop),
+                    size = Size(size.width - inset * 2, size.height),
+                    cornerRadius = CornerRadius(14.dp.toPx()),
+                )
+            },
+            shape = FolioShapes.PageCorner,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
             Column(content = content)
         }
     }
@@ -231,23 +292,79 @@ internal fun PreferenceSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
         uncheckedBorderColor = MaterialTheme.colorScheme.outline, uncheckedThumbColor = MaterialTheme.colorScheme.outline))
 }
 
-/** The accent colours as round swatches; the chosen one has a ring in its own colour and a check. */
+/**
+ * The accent colours as ink blots; the chosen one morphs and a hand-drawn ring settles around it.
+ * Each keeps its tag and its "selected" semantics.
+ */
 @Composable
 private fun AccentSwatches(selected: String, onSelect: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        AccentPresets.forEach { preset ->
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AccentPresets.forEachIndexed { index, preset ->
             val chosen = preset.id == selected
             val name = accentName(preset)
-            Box(Modifier.size(48.dp).clip(CircleShape)
-                .border(if (chosen) 2.dp else 1.dp, if (chosen) preset.primary else MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                .selectable(chosen, role = Role.RadioButton) { onSelect(preset.id) }.padding(5.dp).testTag("accent-${preset.id}")
-                .semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(preset.primary), contentAlignment = Alignment.Center) {
-                    if (chosen) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = Color.White)
+            val ring = remember { Animatable(0f) }
+            val spec = FolioMotion.defaultSpatial<Float>()
+            LaunchedEffect(chosen) { ring.animateTo(if (chosen) 1f else 0f, spec) }
+            val morph by animateFloatAsState(if (chosen) 1f else 0f)
+            Box(
+                Modifier.size(52.dp).selectable(chosen, role = Role.RadioButton) { onSelect(preset.id) }
+                    .testTag("accent-${preset.id}").semantics { contentDescription = name },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(44.dp)) {
+                    val centre = Offset(size.width / 2f, size.height / 2f)
+                    val radius = size.minDimension * .28f
+                    drawInkBlot(centre, radius, index, morph, preset.primary)
+                    if (ring.value > 0f) drawHandDrawnRing(centre, radius * 1.65f, ring.value, preset.primary)
                 }
             }
         }
     }
+}
+
+/** A wobbly ink blot: lobes around [centre], the shape growing and wobbling with [morph] (0..1). */
+private fun DrawScope.drawInkBlot(centre: Offset, radius: Float, seed: Int, morph: Float, colour: Color) {
+    val lobes = 9
+    val wobble = .10f + .10f * morph
+    val grow = 1f + .14f * morph
+    fun r(i: Int): Float {
+        val angle = i * 2f * PI.toFloat() / lobes + seed * 1.7f
+        return radius * grow * (1f + wobble * sin(angle * 3f + seed))
+    }
+    fun point(i: Int): Offset {
+        val angle = i * 2f * PI.toFloat() / lobes + seed * 1.7f
+        return centre + Offset(cos(angle) * r(i), sin(angle) * r(i))
+    }
+    val path = Path()
+    for (i in 0 until lobes) {
+        val from = point(i)
+        val to = point(i + 1)
+        val mid = (i + .5f) * 2f * PI.toFloat() / lobes + seed * 1.7f
+        val bulge = radius * grow * (1.22f + wobble)
+        val control = centre + Offset(cos(mid) * bulge, sin(mid) * bulge)
+        if (i == 0) path.moveTo(from.x, from.y)
+        path.quadraticTo(control.x, control.y, to.x, to.y)
+    }
+    path.close()
+    drawPath(path, colour)
+}
+
+/** A hand-drawn ring: an open, slightly wobbly ellipse with crossing ends, drawn to [progress]. */
+private fun DrawScope.drawHandDrawnRing(centre: Offset, radius: Float, progress: Float, colour: Color) {
+    val path = Path()
+    val steps = 48
+    // A little over a full turn, so the ends cross like a pen lifted late.
+    for (i in 0..steps) {
+        val t = i / steps.toFloat()
+        val angle = -PI.toFloat() / 2f + t * 1.04f * 2f * PI.toFloat()
+        val r = radius * (1f + .045f * sin(t * 7f * PI.toFloat() + 1.3f))
+        val p = centre + Offset(cos(angle) * r, sin(angle) * r * .97f)
+        if (i == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+    }
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val piece = Path()
+    measure.getSegment(0f, measure.length * progress, piece, true)
+    drawPath(piece, colour, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
 @Composable
@@ -256,6 +373,8 @@ internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreference
     // Resolved here, in a composable body: the segmented rows take plain label lambdas.
     val themeLabels = HashMap<String, String>()
     for (mode in ThemeModes) themeLabels[mode] = themeName(mode)
+    val gridLabel = stringResource(R.string.home_view_grid)
+    val listLabel = stringResource(R.string.home_view_list)
     val cornerLabels = HashMap<String, String>()
     for ((id, _) in CornerStyles) cornerLabels[id] = cornerStyleName(id)
     Column(Modifier.fillMaxSize().background(HomeBackground).testTag("preferences-screen")) {
@@ -282,10 +401,17 @@ internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreference
                     }
                 }
                 PreferenceGroup(stringResource(R.string.prefs_group_library)) {
-                    PreferenceRow(stringResource(R.string.prefs_view_title), stringResource(R.string.prefs_view_detail), leading = { PreferenceIcon(Lucide.LayoutGrid) }) {
-                        PreferenceSelect(listOf("grid" to stringResource(R.string.home_view_grid), "list" to stringResource(R.string.home_view_list)),
-                            value.viewMode, "pref-view", "view") { onChange(value.copy(viewMode = it)) }
-                    }
+                    PreferenceRow(stringResource(R.string.prefs_view_title), stringResource(R.string.prefs_view_detail),
+                        leading = { PreferenceIcon(Lucide.LayoutGrid) }, below = {
+                            FolioToggleGroup(
+                                options = listOf("grid", "list"),
+                                selected = value.viewMode,
+                                onSelected = { onChange(value.copy(viewMode = it)) },
+                                label = { if (it == "list") listLabel else gridLabel },
+                                modifier = Modifier.fillMaxWidth().testTag("pref-view"),
+                                tag = { "view-$it" },
+                            )
+                        })
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_sort_title), stringResource(R.string.prefs_sort_detail), leading = { PreferenceIcon(Lucide.SlidersHorizontal) }) {
                         PreferenceSelect(HomeSort.all.map { (id, _) -> id to sortName(id) }, value.sort, "pref-sort", "sort") { onChange(value.copy(sort = it)) }
@@ -307,9 +433,15 @@ internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreference
                     PreferenceRow(stringResource(R.string.prefs_theme_title), stringResource(R.string.prefs_theme_detail),
                         leading = { PreferenceIcon(Lucide.Palette) }, below = {
                             // The phone stands for "Device setting", as in the language list.
-                            FolioSegmentedRow(options = ThemeModes, selected = value.theme, onSelected = { if (it != value.theme) onChange(value.copy(theme = it)) },
-                                label = { themeLabels[it] ?: it }, icon = { id -> when (id) { "light" -> Lucide.Sun; "dark" -> Lucide.Moon; else -> Lucide.Smartphone } },
-                                tag = { "theme-$it" }, modifier = Modifier.fillMaxWidth().testTag("pref-theme"))
+                            FolioToggleGroup(
+                                options = ThemeModes,
+                                selected = value.theme,
+                                onSelected = { if (it != value.theme) onChange(value.copy(theme = it)) },
+                                label = { themeLabels[it] ?: it },
+                                icon = { id -> when (id) { "light" -> Lucide.Sun; "dark" -> Lucide.Moon; else -> Lucide.Smartphone } },
+                                modifier = Modifier.fillMaxWidth().testTag("pref-theme"),
+                                tag = { "theme-$it" },
+                            )
                         })
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_accent_title), stringResource(R.string.prefs_accent_detail),
@@ -317,8 +449,14 @@ internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreference
                     PreferenceDivider()
                     PreferenceRow(stringResource(R.string.prefs_corners_title), stringResource(R.string.prefs_corners_detail),
                         leading = { PreferenceIcon(Lucide.Shapes) }, below = {
-                            FolioSegmentedRow(options = CornerStyles.map { it.first }, selected = value.corners, onSelected = { if (it != value.corners) onChange(value.copy(corners = it)) },
-                                label = { cornerLabels[it] ?: it }, tag = { "corners-$it" }, modifier = Modifier.fillMaxWidth().testTag("pref-corners"))
+                            FolioToggleGroup(
+                                options = CornerStyles.map { it.first },
+                                selected = value.corners,
+                                onSelected = { if (it != value.corners) onChange(value.copy(corners = it)) },
+                                label = { cornerLabels[it] ?: it },
+                                modifier = Modifier.fillMaxWidth().testTag("pref-corners"),
+                                tag = { "corners-$it" },
+                            )
                         })
                 }
                 if (onOpenPen != null) PreferenceGroup(stringResource(R.string.prefs_pen_title)) {
@@ -346,10 +484,52 @@ internal fun PreferencesScreen(value: HomePreferences, onChange: (HomePreference
             }
         }
     }
-    if (confirmReset) AlertDialog(onDismissRequest = { confirmReset = false }, title = { Text(stringResource(R.string.prefs_reset_title)) },
-        text = { Text(stringResource(R.string.prefs_reset_text)) },
-        confirmButton = { TextButton(onClick = { onChange(HomePreferences(shareUsageStats = value.shareUsageStats, language = value.language, profession = value.profession)); confirmReset = false }, modifier = Modifier.testTag("pref-confirm-reset")) { Text(stringResource(R.string.prefs_reset_confirm)) } },
-        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.home_cancel)) } })
+    if (confirmReset) FolioDialog(
+        onDismissRequest = { confirmReset = false },
+        title = stringResource(R.string.prefs_reset_title),
+        footerGroup = listOf(
+            FolioButtonGroupItem(stringResource(R.string.home_cancel), { confirmReset = false }),
+            FolioButtonGroupItem(stringResource(R.string.prefs_reset_confirm), {
+                onChange(HomePreferences(shareUsageStats = value.shareUsageStats, language = value.language, profession = value.profession)); confirmReset = false
+            }, tag = "pref-confirm-reset", danger = true),
+        ),
+    ) {
+        // A separated danger sheet: its own paper note in the error tone, apart from the rest of the dialog.
+        Surface(Modifier.fillMaxWidth().padding(top = 16.dp), shape = FolioShapes.PageCorner, color = MaterialTheme.colorScheme.errorContainer) {
+            Text(stringResource(R.string.prefs_reset_text), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer)
+        }
+    }
+}
+
+/** The Lipi mark drawn once on entry: the script L by the pen, then the i's dot landing. */
+@Composable
+private fun AboutMark(modifier: Modifier, color: Color) {
+    val stroke = remember { PathParser().parsePathString(LIPI_MARK_STROKE).toPath() }
+    val measure = remember { PathMeasure().apply { setPath(stroke, false) } }
+    val length = remember { measure.length }
+    val piece = remember { Path() }
+    val progress = remember { Animatable(0f) }
+    val spec = FolioMotion.slowSpatial<Float>()
+    LaunchedEffect(Unit) { progress.animateTo(1f, spec) }
+    Canvas(modifier) {
+        // The mark's own bounds (the stroke plus the dot), so it fills the canvas whatever its size.
+        val markWidth = LIPI_MARK_DOT_X + LIPI_MARK_DOT_R - 180f
+        val markHeight = 390f - 105f
+        val box = min(size.width / markWidth, size.height / markHeight) * .94f
+        val offsetX = (size.width - markWidth * box) / 2f - 180f * box
+        val offsetY = (size.height - markHeight * box) / 2f - 105f * box
+        withTransform({
+            translate(offsetX, offsetY)
+            scale(box, box, Offset.Zero)
+        }) {
+            piece.reset()
+            measure.getSegment(0f, length * progress.value, piece, true)
+            drawPath(piece, color, style = Stroke(26f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            val land = ((progress.value - .7f) / .3f).coerceIn(0f, 1f)
+            if (land > 0f) drawCircle(color, LIPI_MARK_DOT_R * land, Offset(LIPI_MARK_DOT_X, LIPI_MARK_DOT_Y))
+        }
+    }
 }
 
 private data class AboutLink(val tag: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val subtitle: String, val url: String)
@@ -395,9 +575,9 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val compact = maxWidth < 460.dp
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 18.dp)) {
-                        Box(Modifier.size(if (compact) 64.dp else 84.dp).clip(MaterialTheme.shapes.extraLarge)
+                        Box(Modifier.size(if (compact) 64.dp else 84.dp).clip(FolioShapes.PageCornerLarge)
                             .background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                            com.allient.lipi.FolioSymbol(Modifier.size(if (compact) 36.dp else 48.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            AboutMark(Modifier.size(if (compact) 44.dp else 60.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
                         }
                         Column(Modifier.weight(1f)) {
                             Text("Lipi", style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
@@ -413,16 +593,18 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
                         if (!compact) MadeAtAllient(Modifier.align(Alignment.Top).padding(top = 6.dp))
                     }
                 }
-                Surface(Modifier.padding(top = 24.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer) {
+                // Privacy as a paper note: the same words, on a sheet of the library's paper.
+                FolioPageSurface(Modifier.padding(top = 24.dp).fillMaxWidth(), shape = FolioShapes.PageCornerLarge,
+                    color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            LucideGlyph(Lucide.Shield, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Text(stringResource(R.string.about_privacy_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            LucideGlyph(Lucide.Shield, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.about_privacy_title), style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onSurface)
                         }
                         Text(stringResource(R.string.about_privacy_body), style = MaterialTheme.typography.bodyMedium, lineHeight = 21.sp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(R.string.about_privacy_internet), style = MaterialTheme.typography.bodySmall, lineHeight = 18.sp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .82f))
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .82f))
                     }
                 }
                 PreferenceGroup(stringResource(R.string.about_links)) {

@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.allient.lipi.FolioListRow
-import com.allient.lipi.FolioTopAppBar
+import com.allient.lipi.FolioMediumTopAppBar
 import com.allient.lipi.shared.R
 import com.composables.icons.lucide.ArchiveRestore
 import com.composables.icons.lucide.Info
@@ -39,7 +39,7 @@ internal fun SettingsHub(
     onOpenAbout: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(HomeBackground).testTag("settings-screen")) {
-        FolioTopAppBar(title = stringResource(R.string.nav_settings), large = true)
+        FolioMediumTopAppBar(title = stringResource(R.string.nav_settings))
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

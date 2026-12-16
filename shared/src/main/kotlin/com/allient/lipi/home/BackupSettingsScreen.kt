@@ -24,7 +24,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.allient.lipi.FolioButton
+import com.allient.lipi.FolioButtonGroupItem
+import com.allient.lipi.FolioDialog
 import com.allient.lipi.FolioListRow
+import com.allient.lipi.FolioPageSurface
+import com.allient.lipi.FolioShapes
 import com.allient.lipi.FolioTopAppBar
 import com.allient.lipi.LucideGlyph
 import com.allient.lipi.shared.R
@@ -72,23 +76,37 @@ fun BackupSettingsScreen(state: BackupSettingsUi, onBack: () -> Unit, onEnabled:
     // Deleting asks twice: the backup file is gone for good.
     var finalDelete by remember { mutableStateOf<BackupVersionUi?>(null) }
     confirmDelete?.let { version ->
-        AlertDialog(onDismissRequest = { confirmDelete = null }, title = { Text(stringResource(R.string.backup_delete_title)) },
-            text = { Text(stringResource(R.string.backup_delete_text, version.date, version.size)) },
-            confirmButton = { TextButton(onClick = { confirmDelete = null; finalDelete = version }, modifier = Modifier.testTag("backup-delete-confirm")) { Text(stringResource(R.string.home_delete)) } },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.home_cancel)) } })
+        FolioDialog(
+            onDismissRequest = { confirmDelete = null },
+            title = stringResource(R.string.backup_delete_title),
+            text = stringResource(R.string.backup_delete_text, version.date, version.size),
+            footerGroup = listOf(
+                FolioButtonGroupItem(stringResource(R.string.home_cancel), { confirmDelete = null }),
+                FolioButtonGroupItem(stringResource(R.string.home_delete), { confirmDelete = null; finalDelete = version }, tag = "backup-delete-confirm", danger = true),
+            ),
+        )
     }
     finalDelete?.let { version ->
-        AlertDialog(onDismissRequest = { finalDelete = null }, title = { Text(stringResource(R.string.backup_delete_final_title)) },
-            text = { Text(stringResource(R.string.backup_delete_final_text)) },
-            confirmButton = { TextButton(onClick = { finalDelete = null; onDeleteVersion(version.id) }, modifier = Modifier.testTag("backup-delete-final")) {
-                Text(stringResource(R.string.backup_delete_forever), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { finalDelete = null }) { Text(stringResource(R.string.home_cancel)) } })
+        FolioDialog(
+            onDismissRequest = { finalDelete = null },
+            title = stringResource(R.string.backup_delete_final_title),
+            text = stringResource(R.string.backup_delete_final_text),
+            footerGroup = listOf(
+                FolioButtonGroupItem(stringResource(R.string.home_cancel), { finalDelete = null }),
+                FolioButtonGroupItem(stringResource(R.string.backup_delete_forever), { finalDelete = null; onDeleteVersion(version.id) }, tag = "backup-delete-final", danger = true),
+            ),
+        )
     }
     confirmRestore?.let { version ->
-        AlertDialog(onDismissRequest = { confirmRestore = null }, title = { Text(stringResource(R.string.backup_restore_version_title)) },
-            text = { Text(stringResource(R.string.backup_restore_version_text, version.date)) },
-            confirmButton = { TextButton(onClick = { confirmRestore = null; onRestoreVersion(version.id) }, modifier = Modifier.testTag("backup-restore-confirm")) { Text(stringResource(R.string.home_restore)) } },
-            dismissButton = { TextButton(onClick = { confirmRestore = null }) { Text(stringResource(R.string.home_cancel)) } })
+        FolioDialog(
+            onDismissRequest = { confirmRestore = null },
+            title = stringResource(R.string.backup_restore_version_title),
+            text = stringResource(R.string.backup_restore_version_text, version.date),
+            footerGroup = listOf(
+                FolioButtonGroupItem(stringResource(R.string.home_cancel), { confirmRestore = null }),
+                FolioButtonGroupItem(stringResource(R.string.home_restore), { confirmRestore = null; onRestoreVersion(version.id) }, tag = "backup-restore-confirm"),
+            ),
+        )
     }
     Column(Modifier.fillMaxSize().testTag("backup-settings-screen").background(HomeBackground)) {
         FolioTopAppBar(
@@ -203,7 +221,8 @@ private fun BackupStatusPanel(state: BackupSettingsUi, busy: Boolean, onBackUpNo
         active -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.outline
     }
-    Surface(Modifier.padding(top = 20.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
+    FolioPageSurface(Modifier.padding(top = 20.dp).fillMaxWidth(), shape = FolioShapes.PageCornerLarge,
+        color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val wide = maxWidth >= 520.dp

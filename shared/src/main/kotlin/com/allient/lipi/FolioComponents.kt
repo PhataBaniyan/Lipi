@@ -283,7 +283,8 @@ fun <T> FolioSegmentedRow(
 
 /**
  * One action of a [FolioButtonGroup]. [icon] is drawn before the label and is decorative;
- * [tag] is the item's test tag (kept English whatever the app language).
+ * [tag] is the item's test tag (kept English whatever the app language); [danger] paints a
+ * destructive action in the error colours.
  */
 data class FolioButtonGroupItem(
     val label: String,
@@ -291,6 +292,7 @@ data class FolioButtonGroupItem(
     val icon: ImageVector? = null,
     val enabled: Boolean = true,
     val tag: String? = null,
+    val danger: Boolean = false,
 )
 
 /**
@@ -326,6 +328,10 @@ fun FolioButtonGroup(
                             topStart = if (index == 0) outer else inner, bottomStart = if (index == 0) outer else inner,
                             topEnd = if (index == items.lastIndex) outer else inner, bottomEnd = if (index == items.lastIndex) outer else inner,
                         ),
+                        colors = if (item.danger) ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ) else ButtonDefaults.buttonColors(),
                         contentPadding = PaddingValues(horizontal = 10.dp),
                     ) {
                         if (leadingIcon != null) {
