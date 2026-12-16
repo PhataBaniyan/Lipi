@@ -610,4 +610,5 @@
     <string name="paper_colour_cancel">Annuler</string>
     <string name="paper_colour_delete_title">Supprimer « %1$s » ?</string>
     <string name="paper_colour_delete_detail">Les notes, pages et canevas qui utilisent cette couleur la gardent. Seuls la couleur enregistrée et son nom sont retirés de la liste.</string>
+    <string name="folio_more_actions">Plus d’actions</string>
 </resources>

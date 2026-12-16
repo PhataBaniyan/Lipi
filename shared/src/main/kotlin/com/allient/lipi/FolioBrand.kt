@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.allient.lipi.shared.R
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
 
 /**
  * Lipi brand kit v1.0: the fixed brand colours, type and marks. The chrome colours the older code
@@ -41,10 +42,16 @@ fun folioFontFamily(): FontFamily = FontFamily(
     Font(R.font.geist_bold, FontWeight.Bold),
 )
 
+/** Tabular figures, for page counts, percentages and dates that must not jump as they change. */
+fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
+
 /**
- * Geist on Material 3's type scale, with an expressive hierarchy: display and headlines bold, titles
- * semibold, labels medium and body regular. Sizes come from the Material defaults; the family and the
- * weights are Folio's.
+ * Geist on Material 3 Expressive's type scale, with a strong hierarchy: display and headlines bold,
+ * titles semibold, labels medium, body regular. Every one of the thirty roles (the fifteen classic ones
+ * and the fifteen emphasized ones) is filled in: the emphasized roles are the ones screens use for the
+ * hero of a screen, a section header or a selected segment. Display sizes keep their expressive jump
+ * from the metadata sizes and tighten their letter spacing (-0.5 to -1 sp), and the small labels use
+ * tabular figures.
  */
 @Composable
 fun folioTypography(): Typography {
@@ -52,12 +59,40 @@ fun folioTypography(): Typography {
     return remember(family) {
         val base = Typography()
         fun TextStyle.geist(weight: FontWeight) = copy(fontFamily = family, fontWeight = weight)
+        fun TextStyle.tight(spacing: Float) = copy(letterSpacing = spacing.sp)
         Typography(
-            displayLarge = base.displayLarge.geist(FontWeight.Bold), displayMedium = base.displayMedium.geist(FontWeight.Bold), displaySmall = base.displaySmall.geist(FontWeight.Bold),
-            headlineLarge = base.headlineLarge.geist(FontWeight.Bold), headlineMedium = base.headlineMedium.geist(FontWeight.Bold), headlineSmall = base.headlineSmall.geist(FontWeight.Bold),
-            titleLarge = base.titleLarge.geist(FontWeight.SemiBold), titleMedium = base.titleMedium.geist(FontWeight.SemiBold), titleSmall = base.titleSmall.geist(FontWeight.SemiBold),
-            bodyLarge = base.bodyLarge.geist(FontWeight.Normal), bodyMedium = base.bodyMedium.geist(FontWeight.Normal), bodySmall = base.bodySmall.geist(FontWeight.Normal),
-            labelLarge = base.labelLarge.geist(FontWeight.Medium), labelMedium = base.labelMedium.geist(FontWeight.Medium), labelSmall = base.labelSmall.geist(FontWeight.Medium),
+            // ---- The classic roles
+            displayLarge = base.displayLarge.geist(FontWeight.Bold).tight(-1f),
+            displayMedium = base.displayMedium.geist(FontWeight.Bold).tight(-0.75f),
+            displaySmall = base.displaySmall.geist(FontWeight.Bold).tight(-0.5f),
+            headlineLarge = base.headlineLarge.geist(FontWeight.Bold).tight(-0.25f),
+            headlineMedium = base.headlineMedium.geist(FontWeight.Bold),
+            headlineSmall = base.headlineSmall.geist(FontWeight.Bold),
+            titleLarge = base.titleLarge.geist(FontWeight.SemiBold),
+            titleMedium = base.titleMedium.geist(FontWeight.SemiBold),
+            titleSmall = base.titleSmall.geist(FontWeight.SemiBold),
+            bodyLarge = base.bodyLarge.geist(FontWeight.Normal),
+            bodyMedium = base.bodyMedium.geist(FontWeight.Normal),
+            bodySmall = base.bodySmall.geist(FontWeight.Normal).tabular(),
+            labelLarge = base.labelLarge.geist(FontWeight.Medium),
+            labelMedium = base.labelMedium.geist(FontWeight.Medium).tabular(),
+            labelSmall = base.labelSmall.geist(FontWeight.Medium).tabular(),
+            // ---- The emphasized roles (Material 3 1.5): for the hero of a screen, section headers and segments
+            displayLargeEmphasized = base.displayLargeEmphasized.geist(FontWeight.Bold).tight(-1f),
+            displayMediumEmphasized = base.displayMediumEmphasized.geist(FontWeight.Bold).tight(-0.75f),
+            displaySmallEmphasized = base.displaySmallEmphasized.geist(FontWeight.Bold).tight(-0.5f),
+            headlineLargeEmphasized = base.headlineLargeEmphasized.geist(FontWeight.Bold).tight(-0.25f),
+            headlineMediumEmphasized = base.headlineMediumEmphasized.geist(FontWeight.Bold),
+            headlineSmallEmphasized = base.headlineSmallEmphasized.geist(FontWeight.Bold),
+            titleLargeEmphasized = base.titleLargeEmphasized.geist(FontWeight.SemiBold),
+            titleMediumEmphasized = base.titleMediumEmphasized.geist(FontWeight.SemiBold),
+            titleSmallEmphasized = base.titleSmallEmphasized.geist(FontWeight.SemiBold),
+            bodyLargeEmphasized = base.bodyLargeEmphasized.geist(FontWeight.Medium),
+            bodyMediumEmphasized = base.bodyMediumEmphasized.geist(FontWeight.Medium),
+            bodySmallEmphasized = base.bodySmallEmphasized.geist(FontWeight.Medium).tabular(),
+            labelLargeEmphasized = base.labelLargeEmphasized.geist(FontWeight.SemiBold),
+            labelMediumEmphasized = base.labelMediumEmphasized.geist(FontWeight.SemiBold).tabular(),
+            labelSmallEmphasized = base.labelSmallEmphasized.geist(FontWeight.SemiBold).tabular(),
         )
     }
 }

@@ -2,7 +2,9 @@
 
 package com.allient.lipi
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -22,13 +24,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -38,6 +47,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -45,23 +55,35 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.VerticalFloatingToolbar
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.allient.lipi.shared.R
+import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.X
@@ -112,6 +134,36 @@ fun FolioTopAppBar(
             scrollBehavior = scrollBehavior,
         )
     }
+}
+
+/**
+ * The collapsing medium bar of the design language (Material 3's [MediumFlexibleTopAppBar],
+ * ExperimentalMaterial3Api): a one-row bar at rest that opens to a taller title area and collapses as
+ * the content scrolls when a [scrollBehavior] is given. The library's title uses it.
+ *
+ * @param subtitle an optional second line under the title.
+ * @param navigationIcon the leading control (a back or menu button).
+ * @param actions the controls at the end of the row.
+ */
+@Composable
+fun FolioMediumTopAppBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    MediumFlexibleTopAppBar(
+        title = { Text(title) },
+        modifier = modifier,
+        subtitle = if (subtitle != null) {
+            { Text(subtitle) }
+        } else null,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        scrollBehavior = scrollBehavior,
+    )
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -256,6 +308,200 @@ fun FolioButtonGroup(
     }
 }
 
+/**
+ * One choice out of [options] as a connected [ButtonGroup] of toggle buttons: the selected segment is
+ * a filled pill and grows wider than the others, the rest stay tonal. Generic over the option type;
+ * [label] names each one for people and for accessibility, [icon] optionally draws a leading glyph.
+ *
+ * The group takes the caller's [modifier] (and test tag); the segments themselves are labelled, which
+ * is what screen readers read.
+ */
+@Composable
+fun <T> FolioToggleGroup(
+    options: List<T>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    label: (T) -> String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ((T) -> ImageVector)? = null,
+) {
+    ButtonGroup(
+        overflowIndicator = {},
+        modifier = modifier,
+    ) {
+        options.forEach { option ->
+            val optionIcon: (@Composable () -> Unit)? = icon?.let { glyph ->
+                { Icon(glyph(option), contentDescription = null) }
+            }
+            toggleableItem(
+                checked = option == selected,
+                label = label(option),
+                onCheckedChange = { checked -> if (checked) onSelected(option) },
+                icon = optionIcon,
+                enabled = enabled,
+            )
+        }
+    }
+}
+
+/** One action in a [FolioSplitButton]'s menu. [icon] is decorative; [label] names the action. */
+data class FolioSplitAction(
+    val label: String,
+    val onClick: () -> Unit,
+    val icon: ImageVector? = null,
+    val enabled: Boolean = true,
+)
+
+/**
+ * A primary action with its own menu ([actions]) beside it: Material 3 Expressive's
+ * [SplitButtonLayout] with a [SplitButtonDefaults.LeadingButton] and a
+ * [SplitButtonDefaults.TrailingButton] that opens a [DropdownMenu]. The two halves share one
+ * connected silhouette. [menuContentDescription] describes the menu button for screen readers.
+ */
+@Composable
+fun FolioSplitButton(
+    text: String,
+    onClick: () -> Unit,
+    actions: List<FolioSplitAction>,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    menuContentDescription: String = stringResource(R.string.folio_more_actions),
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        SplitButtonLayout(
+            leadingButton = {
+                SplitButtonDefaults.LeadingButton(onClick = onClick, enabled = enabled) {
+                    if (leadingIcon != null) {
+                        Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    }
+                    Text(text)
+                }
+            },
+            trailingButton = {
+                SplitButtonDefaults.TrailingButton(
+                    checked = expanded,
+                    onCheckedChange = { expanded = it },
+                    enabled = enabled && actions.isNotEmpty(),
+                ) {
+                    Icon(Lucide.EllipsisVertical, contentDescription = menuContentDescription)
+                }
+            },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            actions.forEach { action ->
+                val actionIcon: (@Composable () -> Unit)? = action.icon?.let { glyph ->
+                    { Icon(glyph, contentDescription = null) }
+                }
+                DropdownMenuItem(
+                    text = { Text(action.label) },
+                    onClick = {
+                        expanded = false
+                        action.onClick()
+                    },
+                    enabled = action.enabled,
+                    leadingIcon = actionIcon,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A floating toolbar (Material 3 Expressive's [HorizontalFloatingToolbar] or
+ * [VerticalFloatingToolbar]): a rounded control cluster that floats over the content instead of a
+ * docked row, and collapses when [expanded] is false. Use the horizontal one on a wide layout and
+ * the vertical one in a rail; the scoped variants hand their row or column scope to [content].
+ */
+@Composable
+fun FolioFloatingToolbar(
+    modifier: Modifier = Modifier,
+    vertical: Boolean = false,
+    expanded: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    if (vertical) {
+        VerticalFloatingToolbar(expanded = expanded, modifier = modifier) { content() }
+    } else {
+        HorizontalFloatingToolbar(expanded = expanded, modifier = modifier) { content() }
+    }
+}
+
+/** The horizontal floating toolbar with its [RowScope] for the content. */
+@Composable
+fun FolioHorizontalFloatingToolbar(
+    modifier: Modifier = Modifier,
+    expanded: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    HorizontalFloatingToolbar(expanded = expanded, modifier = modifier, content = content)
+}
+
+/** The vertical floating toolbar with its [ColumnScope] for the content. */
+@Composable
+fun FolioVerticalFloatingToolbar(
+    modifier: Modifier = Modifier,
+    expanded: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    VerticalFloatingToolbar(expanded = expanded, modifier = modifier, content = content)
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Paper surfaces
+
+/**
+ * A paper surface in the folded page corner shape ([FolioShapes.PageCorner]): the container for a
+ * card, a panel or a dialog body. It reads the theme's surface colour unless [color] says otherwise,
+ * and derives its content colour from it.
+ */
+@Composable
+fun FolioPageSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = FolioShapes.PageCorner,
+    color: Color = MaterialTheme.colorScheme.surface,
+    contentColor: Color = contentColorFor(color),
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 0.dp,
+    border: BorderStroke? = null,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = shape,
+        color = color,
+        contentColor = contentColor,
+        tonalElevation = tonalElevation,
+        shadowElevation = shadowElevation,
+        border = border,
+        content = content,
+    )
+}
+
+/**
+ * A card of paper: [FolioShapes.PageCorner] and the theme's card colours, clickable when [onClick] is
+ * given. Its content is a column, like Material's [Card].
+ */
+@Composable
+fun FolioPaperCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    shape: Shape = FolioShapes.PageCorner,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, elevation = elevation, content = content)
+    } else {
+        Card(modifier = modifier, shape = shape, colors = colors, elevation = elevation, content = content)
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // Sheets and dialogs
 
@@ -285,6 +531,10 @@ fun FolioBottomSheet(
  * A themed dialog on [FolioDialogSurface] (Material 3's [BasicAlertDialog], ExperimentalMaterial3Api):
  * an optional icon, title and text, any [content] of your own, and the confirm and dismiss controls
  * at the end of the surface. Like Material dialogs it follows the theme.
+ *
+ * [footerGroup] is the expressive footer variant: a connected [FolioButtonGroup] of actions (for
+ * example Cancel / Save) instead of separate buttons. It is placed before [content] so existing calls
+ * with a trailing content lambda keep working.
  */
 @Composable
 fun FolioDialog(
@@ -295,13 +545,14 @@ fun FolioDialog(
     icon: ImageVector? = null,
     confirmButton: (@Composable () -> Unit)? = null,
     dismissButton: (@Composable () -> Unit)? = null,
+    footerGroup: List<FolioButtonGroupItem>? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest, modifier = modifier) {
         FolioDialogSurface {
             Column(Modifier.padding(24.dp)) {
                 if (icon != null) Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(bottom = 16.dp))
-                if (title != null) Text(title, style = MaterialTheme.typography.headlineSmall)
+                if (title != null) Text(title, style = MaterialTheme.typography.headlineSmallEmphasized)
                 if (text != null) {
                     Text(
                         text,
@@ -316,6 +567,9 @@ fun FolioDialog(
                         dismissButton?.invoke()
                         confirmButton?.invoke()
                     }
+                }
+                if (footerGroup != null) {
+                    FolioButtonGroup(footerGroup, Modifier.fillMaxWidth().padding(top = 24.dp))
                 }
             }
         }

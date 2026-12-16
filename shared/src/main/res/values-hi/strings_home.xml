@@ -593,4 +593,5 @@
     <string name="paper_colour_cancel">रद्द करें</string>
     <string name="paper_colour_delete_title">“%1$s” हटाएँ?</string>
     <string name="paper_colour_delete_detail">इस रंग वाले नोट, पन्ने और कैनवस इसे रखते हैं। सिर्फ़ सहेजा गया रंग और उसका नाम सूची से हटता है।</string>
+    <string name="folio_more_actions">और क्रियाएँ</string>
 </resources>
