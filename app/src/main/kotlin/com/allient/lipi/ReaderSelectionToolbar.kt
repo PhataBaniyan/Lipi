@@ -49,9 +49,10 @@ internal fun ReaderSelectionToolbar(
             InkSymbol(icon, Modifier.size(20.dp), if (enabled) ink else ink.copy(alpha = .3f))
         }
     }
-    @Composable fun menuItem(icon: InkIcon, label: String, tag: String, enabled: Boolean = true, action: () -> Unit) {
-        DropdownMenuItem(text = { Text(label) }, enabled = enabled, onClick = action, modifier = Modifier.testTag("reader-selection-${stableControlSlug(tag)}"),
-            leadingIcon = { InkSymbol(icon, Modifier.size(20.dp), if (enabled) ink else ink.copy(alpha = .3f)) })
+    @Composable fun menuItem(icon: InkIcon, label: String, tag: String, enabled: Boolean = true, destructive: Boolean = false, action: () -> Unit) {
+        FolioMenuItem(label, action, enabled = enabled, destructive = destructive,
+            modifier = Modifier.testTag("reader-selection-${stableControlSlug(tag)}"),
+            leadingContent = { InkSymbol(icon, Modifier.size(20.dp), if (enabled) ink else ink.copy(alpha = .3f)) })
     }
     val moveToolbar = stringResource(R.string.reader_move_toolbar)
     val annotationColor = stringResource(R.string.reader_annotation_color)
@@ -78,7 +79,7 @@ internal fun ReaderSelectionToolbar(
         action(InkIcon.ReaderHighlight, stringResource(R.string.reader_highlight), "Highlight", action = onHighlight)
         Box {
             action(InkIcon.ReaderUnderline, stringResource(R.string.reader_underline), "Underline") { if (supportsLineStyles) underlineMenu = true else onUnderline("solid") }
-            DropdownMenu(underlineMenu, { underlineMenu = false }) {
+            FolioMenu(underlineMenu, { underlineMenu = false }) {
                 menuItem(InkIcon.ReaderUnderline, stringResource(R.string.reader_solid_underline), "Solid underline") { underlineMenu = false; onUnderline("solid") }
                 menuItem(InkIcon.ReaderWavy, stringResource(R.string.reader_wavy_underline), "Wavy underline") { underlineMenu = false; onUnderline("wavy") }
                 menuItem(InkIcon.ReaderDashed, stringResource(R.string.reader_dashed_underline), "Dashed underline") { underlineMenu = false; onUnderline("dashed") }
@@ -102,10 +103,11 @@ internal fun ReaderSelectionToolbar(
         action(InkIcon.Rename, stringResource(R.string.reader_add_note), "Add note", action = onNote)
         Box {
             action(InkIcon.More, stringResource(R.string.reader_more_selection_actions), "More selection actions") { moreMenu = true }
-            DropdownMenu(moreMenu, { moreMenu = false }) {
+            FolioMenu(moreMenu, { moreMenu = false }) {
                 menuItem(InkIcon.Search, stringResource(R.string.reader_search_in_book), "Search in book") { moreMenu = false; onSearch() }
                 menuItem(InkIcon.Share, stringResource(R.string.reader_share), "Share") { moreMenu = false; onShare() }
-                menuItem(InkIcon.Trash, stringResource(R.string.reader_remove_marks), "Remove marks", canRemove) { moreMenu = false; onRemove() }
+                FolioMenuDivider()
+                menuItem(InkIcon.Trash, stringResource(R.string.reader_remove_marks), "Remove marks", canRemove, destructive = true) { moreMenu = false; onRemove() }
             }
         }
         action(InkIcon.Close, stringResource(R.string.reader_dismiss_selection), "Dismiss selection", action = onDismiss)

@@ -1321,24 +1321,24 @@ internal fun NotebookEditor(
                             }, icon = InkIcon.Hand.lucide, tag = "selection-move"),
                             FolioButtonGroupItem(stringResource(R.string.editor_more), { selectionMenu = true }, icon = Lucide.Ellipsis, tag = "selection-overflow"),
                         ), Modifier.fillMaxWidth())
-                        DropdownMenu(selectionMenu, { selectionMenu = false }, modifier = Modifier.penPressureFilter()) {
+                        FolioMenu(selectionMenu, { selectionMenu = false }, modifier = Modifier.penPressureFilter()) {
                             // Resizing keeps the menu open, so it can be tapped until the size is right.
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_larger)) }, leadingIcon = { InkSymbol(InkIcon.Add, Modifier.size(18.dp)) }, onClick = { transformSelection(scale = 1.1f) })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_smaller)) }, leadingIcon = { InkSymbol(InkIcon.Minus, Modifier.size(18.dp)) }, onClick = { transformSelection(scale = 1f / 1.1f) })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_bring_to_front)) }, leadingIcon = { InkSymbol(InkIcon.BringFront, Modifier.size(18.dp)) }, onClick = {
+                            FolioMenuItem(stringResource(R.string.editor_larger), { transformSelection(scale = 1.1f) }, leadingContent = { InkSymbol(InkIcon.Add, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_smaller), { transformSelection(scale = 1f / 1.1f) }, leadingContent = { InkSymbol(InkIcon.Minus, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_bring_to_front), {
                                 selectionMenu = false; canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filterNot { it.id in selectedIds } + page.strokes.filter { it.id in selectedIds }))
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_send_to_back)) }, leadingIcon = { InkSymbol(InkIcon.SendBack, Modifier.size(18.dp)) }, onClick = {
+                            }, leadingContent = { InkSymbol(InkIcon.BringFront, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_send_to_back), {
                                 selectionMenu = false; canvas?.flushInput(); applyPage(page.copy(strokes = page.strokes.filter { it.id in selectedIds } + page.strokes.filterNot { it.id in selectedIds }))
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_move_to_layer)) }, leadingIcon = { InkSymbol(InkIcon.Layers, Modifier.size(18.dp)) }, onClick = { selectionMenu = false; sheet = "selection layer" })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_tag_selection)) }, leadingIcon = { InkSymbol(InkIcon.Tag, Modifier.size(18.dp)) }, onClick = { selectionMenu = false; draft = ""; sheet = "tags" })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_make_flashcard), maxLines = 1, overflow = TextOverflow.Ellipsis) }, leadingIcon = { InkSymbol(InkIcon.Cards, Modifier.size(18.dp)) }, onClick = {
+                            }, leadingContent = { InkSymbol(InkIcon.SendBack, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_move_to_layer), { selectionMenu = false; sheet = "selection layer" }, leadingContent = { InkSymbol(InkIcon.Layers, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_tag_selection), { selectionMenu = false; draft = ""; sheet = "tags" }, leadingContent = { InkSymbol(InkIcon.Tag, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_make_flashcard), {
                                 selectionMenu = false; canvas?.flushInput(); if (canvas?.coverSelection() == true) selectedIds = emptySet()
-                            })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_deselect)) }, leadingIcon = { InkSymbol(InkIcon.Close, Modifier.size(18.dp)) }, onClick = {
+                            }, leadingContent = { InkSymbol(InkIcon.Cards, Modifier.size(18.dp)) })
+                            FolioMenuItem(stringResource(R.string.editor_deselect), {
                                 selectionMenu = false; selectedIds = emptySet(); if (mode == CanvasMode.MoveSelection) mode = CanvasMode.Lasso
-                            })
+                            }, leadingContent = { InkSymbol(InkIcon.Close, Modifier.size(18.dp)) })
                         }
                     }
                 }

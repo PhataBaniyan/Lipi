@@ -453,9 +453,12 @@ private fun annotationIcon(kind: AnnotationKind): InkIcon = when (kind) {
             IconButton(onClick = { menu = true }, modifier = Modifier.size(40.dp).semantics { contentDescription = moreLabel }) {
                 LucideGlyph(Lucide.EllipsisVertical, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            DropdownMenu(menu, { menu = false }) {
-                if (onEdit != null) DropdownMenuItem(text = { Text(stringResource(R.string.reader_edit_note)) }, onClick = { menu = false; onEdit() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.reader_delete)) }, onClick = { menu = false; onDelete() })
+            FolioMenu(menu, { menu = false }) {
+                if (onEdit != null) {
+                    FolioMenuItem(stringResource(R.string.reader_edit_note), { menu = false; onEdit() }, leadingIcon = Lucide.PencilLine)
+                    FolioMenuDivider()
+                }
+                FolioMenuItem(stringResource(R.string.reader_delete), { menu = false; onDelete() }, leadingIcon = Lucide.Trash2, destructive = true)
             }
         }
     }

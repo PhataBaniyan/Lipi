@@ -281,10 +281,11 @@ private fun PageManagerCard(page: NotebookPage, index: Int, selected: Boolean, o
                 Text(stringResource(if (selected) R.string.panel_page_current else R.string.panel_page_number, index + 1), Modifier.weight(1f), fontSize = 11.sp, color = ChromeInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (checked == null) Box {
                     InkToolButton(InkIcon.More, stringResource(R.string.panel_page_actions, index + 1), { menu = true }, buttonSize = 26.dp, tag = "Page ${index + 1} actions")
-                    DropdownMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
+                    FolioMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
                         pageActions.forEach { (action, label) ->
-                            DropdownMenuItem(text = { Text(stringResource(label)) }, enabled = pageActionEnabled(action, index, pageCount),
-                                onClick = { menu = false; onPageAction(page.id, action) })
+                            if (action == "delete") FolioMenuDivider()
+                            FolioMenuItem(stringResource(label), { menu = false; onPageAction(page.id, action) },
+                                enabled = pageActionEnabled(action, index, pageCount), destructive = action == "delete")
                         }
                     }
                 }
@@ -315,9 +316,11 @@ private fun PageActions(index: Int, pageCount: Int, onAction: (String) -> Unit) 
     var menu by remember(index) { mutableStateOf(false) }
     Box {
         InkToolButton(InkIcon.More, stringResource(R.string.panel_page_actions, index + 1), { menu = true }, buttonSize = 32.dp, tag = "Page ${index + 1} actions")
-        DropdownMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
+        FolioMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
             pageActions.forEach { (action, label) ->
-                DropdownMenuItem(text = { Text(stringResource(label)) }, enabled = pageActionEnabled(action, index, pageCount), onClick = { menu = false; onAction(action) })
+                if (action == "delete") FolioMenuDivider()
+                FolioMenuItem(stringResource(label), { menu = false; onAction(action) },
+                    enabled = pageActionEnabled(action, index, pageCount), destructive = action == "delete")
             }
         }
     }
@@ -434,11 +437,12 @@ internal fun LayerControls(
                     tag = if (layer.locked) "Unlock ${layer.name}" else "Lock ${layer.name}")
                 Box {
                     InkToolButton(InkIcon.More, stringResource(R.string.panel_layer_actions, name), { menu = true }, buttonSize = 36.dp, tag = "${layer.name} actions")
-                    DropdownMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.tools_rename)) }, onClick = { menu = false; renaming = layer.id; layerName = name })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.panel_move_up)) }, enabled = page.layers.indexOf(layer) < page.layers.lastIndex, onClick = { menu = false; moveLayer(layer, 1) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.panel_move_down)) }, enabled = page.layers.indexOf(layer) > 0, onClick = { menu = false; moveLayer(layer, -1) })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.panel_delete_layer)) }, enabled = page.layers.size > 1, onClick = { menu = false; deleting = layer })
+                    FolioMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
+                        FolioMenuItem(stringResource(R.string.tools_rename), { menu = false; renaming = layer.id; layerName = name })
+                        FolioMenuItem(stringResource(R.string.panel_move_up), { menu = false; moveLayer(layer, 1) }, enabled = page.layers.indexOf(layer) < page.layers.lastIndex)
+                        FolioMenuItem(stringResource(R.string.panel_move_down), { menu = false; moveLayer(layer, -1) }, enabled = page.layers.indexOf(layer) > 0)
+                        FolioMenuDivider()
+                        FolioMenuItem(stringResource(R.string.panel_delete_layer), { menu = false; deleting = layer }, enabled = page.layers.size > 1, destructive = true)
                     }
                 }
             }

@@ -9,6 +9,9 @@ import com.allient.lipi.FolioFabMenu
 import com.allient.lipi.FolioFabMenuItem
 import com.allient.lipi.FolioHorizontalFloatingToolbar
 import com.allient.lipi.FolioMediumTopAppBar
+import com.allient.lipi.FolioMenu
+import com.allient.lipi.FolioMenuDivider
+import com.allient.lipi.FolioMenuItem
 import com.allient.lipi.FolioSearchField
 import com.allient.lipi.FolioSplitAction
 import com.allient.lipi.FolioSplitButton
@@ -444,25 +447,23 @@ fun NotebookHome(
                                             }, tag = "search-notebooks")
                                             Box {
                                                 HomeIconButton(Symbol.Dots, stringResource(R.string.home_library_menu), menu || sortMenu, { menu = !menu }, tag = "library-menu")
-                                                val check: @Composable (Boolean) -> Unit = { on -> if (on) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = style.accent) }
-                                                DropdownMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_select)) }, modifier = Modifier.testTag("home-select"), onClick = { menu = false; selecting = true; selected = emptySet() })
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_sort_by_current, sortName(preferences.sort))) }, modifier = Modifier.testTag("home-sort"),
-                                                        trailingIcon = { HomeSymbol(Symbol.ChevronRight, Modifier.size(14.dp)) }, onClick = { menu = false; sortMenu = true })
-                                                    HorizontalDivider(color = HomeHairline)
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_view_grid)) }, modifier = Modifier.testTag("home-view-grid"), trailingIcon = { check(preferences.viewMode != "list") }, onClick = { menu = false; onPreferencesChange(preferences.copy(viewMode = "grid")) })
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_view_list)) }, modifier = Modifier.testTag("home-view-list"), trailingIcon = { check(preferences.viewMode == "list") }, onClick = { menu = false; onPreferencesChange(preferences.copy(viewMode = "list")) })
-                                                    HorizontalDivider(color = HomeHairline)
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_search_tags)) }, modifier = Modifier.testTag("home-search-tags"), onClick = { menu = false; screen = "home"; folderId = null; searchMode = if (searchMode == "tags") "" else "tags" })
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.template_hub_title)) }, modifier = Modifier.testTag("home-template-hub"), onClick = { menu = false; changeScreen("hub") })
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_import_document)) }, onClick = { menu = false; onImport() })
-                                                    DropdownMenuItem(text = { Text(stringResource(R.string.home_export_library)) }, modifier = Modifier.testTag("home-export-library-backup"), onClick = { menu = false; onExportLibraryBackup() })
+                                                FolioMenu(menu, { menu = false }, modifier = Modifier.penPressureFilter()) {
+                                                    FolioMenuItem(stringResource(R.string.home_select), { menu = false; selecting = true; selected = emptySet() }, modifier = Modifier.testTag("home-select"), leadingIcon = Symbol.Select.icon)
+                                                    FolioMenuItem(stringResource(R.string.home_sort_by_current, sortName(preferences.sort)), { menu = false; sortMenu = true }, modifier = Modifier.testTag("home-sort"),
+                                                        leadingIcon = Symbol.Clock.icon, trailingContent = { HomeSymbol(Symbol.ChevronRight, Modifier.size(14.dp)) })
+                                                    FolioMenuDivider()
+                                                    FolioMenuItem(stringResource(R.string.home_view_grid), { menu = false; onPreferencesChange(preferences.copy(viewMode = "grid")) }, modifier = Modifier.testTag("home-view-grid"), leadingIcon = Symbol.All.icon, selected = preferences.viewMode != "list")
+                                                    FolioMenuItem(stringResource(R.string.home_view_list), { menu = false; onPreferencesChange(preferences.copy(viewMode = "list")) }, modifier = Modifier.testTag("home-view-list"), leadingIcon = Symbol.Notes.icon, selected = preferences.viewMode == "list")
+                                                    FolioMenuDivider()
+                                                    FolioMenuItem(stringResource(R.string.home_search_tags), { menu = false; screen = "home"; folderId = null; searchMode = if (searchMode == "tags") "" else "tags" }, modifier = Modifier.testTag("home-search-tags"), leadingIcon = Symbol.Tag.icon)
+                                                    FolioMenuItem(stringResource(R.string.template_hub_title), { menu = false; changeScreen("hub") }, modifier = Modifier.testTag("home-template-hub"), leadingIcon = Symbol.NewNotebook.icon)
+                                                    FolioMenuItem(stringResource(R.string.home_import_document), { menu = false; onImport() }, leadingIcon = Symbol.Download.icon)
+                                                    FolioMenuItem(stringResource(R.string.home_export_library), { menu = false; onExportLibraryBackup() }, modifier = Modifier.testTag("home-export-library-backup"), leadingIcon = Symbol.Share.icon)
                                                 }
-                                                DropdownMenu(sortMenu, { sortMenu = false }, modifier = Modifier.penPressureFilter()) {
+                                                FolioMenu(sortMenu, { sortMenu = false }, modifier = Modifier.penPressureFilter()) {
                                                     Text(stringResource(R.string.home_sort_by), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), fontSize = 12.sp, color = Muted)
                                                     HomeSort.all.forEach { (id, _) ->
-                                                        DropdownMenuItem(text = { Text(sortName(id)) }, modifier = Modifier.testTag("home-sort-$id"), trailingIcon = { check(preferences.sort == id) },
-                                                            onClick = { sortMenu = false; onPreferencesChange(preferences.copy(sort = id)) })
+                                                        FolioMenuItem(sortName(id), { sortMenu = false; onPreferencesChange(preferences.copy(sort = id)) }, modifier = Modifier.testTag("home-sort-$id"), selected = preferences.sort == id)
                                                     }
                                                 }
                                             }

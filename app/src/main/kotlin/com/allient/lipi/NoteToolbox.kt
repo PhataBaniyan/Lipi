@@ -309,26 +309,26 @@ internal fun NoteToolbox(
                     enabled = when(tool) { "Undo" -> canUndo; "Redo" -> canRedo; else -> true }, tag = tool) }
                 Box {
                     InkToolButton(InkIcon.More, stringResource(R.string.tools_more_toolbar_options), { panel = "more" }, tag = "More toolbar options")
-                    DropdownMenu(panel == "more", { panel = null }, modifier = Modifier.penPressureFilter()) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.tools_brush_options)) }, onClick = { panel = "brush" })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.tools_customize_toolbar)) }, onClick = { panel = "customize" })
-                        DropdownMenuItem(text = { Text(stringResource(if (vertical) R.string.tools_horizontal_toolbar else R.string.tools_vertical_toolbar)) }, onClick = {
+                    FolioMenu(panel == "more", { panel = null }, modifier = Modifier.penPressureFilter()) {
+                        FolioMenuItem(stringResource(R.string.tools_brush_options), { panel = "brush" })
+                        FolioMenuItem(stringResource(R.string.tools_customize_toolbar), { panel = "customize" })
+                        FolioMenuItem(stringResource(if (vertical) R.string.tools_horizontal_toolbar else R.string.tools_vertical_toolbar), {
                             position = placed(); floatingVertical = !vertical; dock = null
                             prefs.edit().putBoolean("vertical", floatingVertical).remove("dock").apply(); panel = null
                         })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.tools_reset_toolbar_position)) }, onClick = { position = Offset(12f, 12f); floatingVertical = vertical; dock = null; prefs.edit().putFloat("x", 12f).putFloat("y", 12f).putBoolean("vertical", floatingVertical).remove("dock").apply(); panel = null })
+                        FolioMenuItem(stringResource(R.string.tools_reset_toolbar_position), { position = Offset(12f, 12f); floatingVertical = vertical; dock = null; prefs.edit().putFloat("x", 12f).putFloat("y", 12f).putBoolean("vertical", floatingVertical).remove("dock").apply(); panel = null })
                     }
                 }
                 Box {
                     InkToolButton(InkIcon.Tools, stringResource(R.string.tools_toolbox_named, toolboxName(scenario)), { panel = "toolbox" }, tag = "ToolBox: $scenario")
-                    DropdownMenu(panel == "toolbox", { panel = null }, modifier = Modifier.penPressureFilter()) {
-                        names.forEach { name -> DropdownMenuItem(text = { Text(if (name == scenario) "✓ ${toolboxName(name)}" else toolboxName(name)) }, onClick = {
+                    FolioMenu(panel == "toolbox", { panel = null }, modifier = Modifier.penPressureFilter()) {
+                        names.forEach { name -> FolioMenuItem(toolboxName(name), onClick = {
                             saveBrushes(scenario); val restored = restoreBrushes(name)
                             scenario = name; tools = toolsFor(name)
                             brushNames = prefs.getString("brushes-$name", null)?.split('|')?.filter { n -> brushes.any { it.presetId == n } } ?: brushes.map { it.presetId }
                             persist(); onRestoreBrushes(restored); panel = null
-                        }) }
-                        DropdownMenuItem(text = { Text(stringResource(R.string.tools_save_new_toolbox)) }, onClick = { newName = ""; panel = "new" })
+                        }, selected = name == scenario) }
+                        FolioMenuItem(stringResource(R.string.tools_save_new_toolbox), { newName = ""; panel = "new" })
                     }
                 }
                 InkToolButton(InkIcon.Minus, stringResource(R.string.tools_collapse_toolbar), { setCollapsed(true) }, tag = "Collapse toolbar")

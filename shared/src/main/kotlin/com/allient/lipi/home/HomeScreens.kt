@@ -55,6 +55,8 @@ import androidx.compose.foundation.selection.toggleable
 import com.allient.lipi.FolioButtonGroupItem
 import com.allient.lipi.FolioDialog
 import com.allient.lipi.FolioListRow
+import com.allient.lipi.FolioMenu
+import com.allient.lipi.FolioMenuItem
 import com.allient.lipi.FolioMotion
 import com.allient.lipi.FolioPageSurface
 import com.allient.lipi.FolioSegmentedRow
@@ -264,13 +266,13 @@ internal fun <T> PreferenceSelect(options: List<Pair<T, String>>, selected: T, t
                 color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             HomeSymbol(Symbol.ChevronDown, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        DropdownMenu(open, { open = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        FolioMenu(open, { open = false }) {
             options.forEach { (id, label) ->
                 val chosen = id == selected
-                DropdownMenuItem(text = { Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal) },
-                    onClick = { open = false; if (!chosen) onSelect(id) },
-                    leadingIcon = leading?.let { { it(id) } },
-                    trailingIcon = { if (chosen) HomeSymbol(Symbol.Check, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) else Spacer(Modifier.size(18.dp)) },
+                val leadingMark: (@Composable () -> Unit)? = leading?.let { lead -> { lead(id) } }
+                FolioMenuItem(label, { open = false; if (!chosen) onSelect(id) },
+                    leadingContent = leadingMark,
+                    selected = chosen,
                     modifier = Modifier.testTag("$optionTag-$id").semantics { this.selected = chosen })
             }
         }

@@ -2,7 +2,14 @@
 
 package com.allient.lipi
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +49,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +89,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -91,6 +100,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.allient.lipi.shared.R
+import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Search
@@ -869,5 +879,97 @@ fun FolioFabMenu(
                 modifier = if (item.tag != null) Modifier.testTag(item.tag) else Modifier,
             )
         }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Menus
+
+/**
+ * A menu in the expressive container: Material 3's [DropdownMenu] wearing the folded page corner and
+ * the warm surface colour, holding [FolioMenuItem]s and [FolioMenuDivider]s.
+ */
+@Composable
+fun FolioMenu(expanded: Boolean, onDismissRequest: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        shape = FolioShapes.PageCorner,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        content = content,
+    )
+}
+
+/**
+ * One entry of an expressive menu: the label in the emphasized body role, an optional 40 dp tonal
+ * icon tile, an animated check for a selected choice ([selected], null when the entry is not a
+ * choice), and a destructive variant painted in the error colours. Put destructive entries behind
+ * a [FolioMenuDivider], the way menus group them.
+ */
+@Composable
+fun FolioMenuItem(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: ImageVector? = null,
+    leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
+    selected: Boolean? = null,
+    destructive: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val contentColor = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
+        destructive -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    val icon = leadingIcon
+    DropdownMenuItem(
+        text = { Text(text, style = MaterialTheme.typography.bodyLargeEmphasized, color = contentColor, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = when {
+            icon != null -> { { MenuIconTile(icon, destructive) } }
+            leadingContent != null -> leadingContent
+            else -> null
+        },
+        trailingIcon = when {
+            selected != null -> { { CheckMorph(selected == true) } }
+            trailingContent != null -> trailingContent
+            else -> null
+        },
+    )
+}
+
+/** The hairline that sets a group of menu entries apart, before the destructive ones. */
+@Composable
+fun FolioMenuDivider() {
+    HorizontalDivider(Modifier.padding(vertical = 6.dp, horizontal = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/** The 40 dp tonal tile in front of a menu entry's label (the error container for a destructive one). */
+@Composable
+private fun MenuIconTile(icon: ImageVector, destructive: Boolean) {
+    Box(
+        Modifier.size(40.dp).clip(FolioShapes.PageCornerSmall)
+            .background(if (destructive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
+            tint = if (destructive) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSecondaryContainer)
+    }
+}
+
+/** The check of a selected entry, morphing in and out as the choice changes. */
+@Composable
+private fun CheckMorph(selected: Boolean) {
+    AnimatedContent(
+        targetState = selected,
+        transitionSpec = { (scaleIn(initialScale = .6f) + fadeIn()) togetherWith (scaleOut(targetScale = .6f) + fadeOut()) },
+    ) { on ->
+        if (on) Icon(Lucide.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        else Spacer(Modifier.size(20.dp))
     }
 }
