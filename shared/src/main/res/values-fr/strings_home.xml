@@ -430,12 +430,9 @@
     <string name="about_privacy_body">Pas de compte ni de synchronisation cloud. Les carnets, dossiers et notes de lecture sont stockés dans l\'espace privé de l\'application : activez les sauvegardes intelligentes ou exportez un fichier .folio avant de désinstaller l\'application ou d\'effacer ses données.</string>
     <string name="about_privacy_internet">Lipi utilise Internet uniquement pour les tableaux en direct, le téléchargement du modèle d\'écriture manuscrite, les polices des documents dans certaines langues, les mises à jour Google Play et les statistiques d\'utilisation anonymes, que vous pouvez désactiver dans les préférences.</string>
     <string name="about_links">Liens</string>
-    <string name="about_link_docs">Documentation et plus d\'infos</string>
     <string name="about_link_star">Vous aimez Lipi ? Ajoutez une étoile sur GitHub</string>
     <string name="about_link_issues">Signaler un problème</string>
     <string name="about_link_issues_detail">Ouvrir un ticket sur GitHub</string>
-    <string name="about_link_privacy">Politique de confidentialité</string>
-    <string name="about_link_license">Licence</string>
     <string name="about_libraries">Bibliothèques open source</string>
     <string name="about_lib_ink">Traits et rendu de l\'écriture manuscrite</string>
     <string name="about_lib_pdfium">Rendu PDF</string>

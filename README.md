@@ -13,23 +13,6 @@
   No account and no ads. Your notes stay on your device.
 </p>
 
-<p align="center">
-  <a href="https://play.google.com/store/apps/details?id=com.allient.lipi"><img src=".github/assets/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
-</p>
-
-<table>
-  <tr>
-    <td width="33%"><img src=".github/assets/screenshots/library.png" alt="The Lipi library"></td>
-    <td width="33%"><img src=".github/assets/screenshots/editor.png" alt="A notebook page"></td>
-    <td width="33%"><img src=".github/assets/screenshots/reader.png" alt="The PDF reader"></td>
-  </tr>
-  <tr>
-    <td align="center">Library</td>
-    <td align="center">Notebook</td>
-    <td align="center">Reader</td>
-  </tr>
-</table>
-
 ## Why Lipi
 
 Lipi is made for people who think with a pen. It feels like paper, opens instantly and keeps everything on your tablet or phone. You don't sign up, nothing syncs behind your back, and your notes are saved in an open format you can always take with you.
@@ -62,10 +45,6 @@ Lipi is made for people who think with a pen. It feels like paper, opens instant
 - Play a voice note and watch your writing appear in step with it.
 - Search your handwriting from the library (turn it on in Preferences; read on the device).
 - Drag images straight from another app in split screen (for example Chrome) onto a page, then move, resize or rotate them. Pages keep their shape in split screen and scroll instead of shrinking.
-
-<p align="center">
-  <img src=".github/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
-</p>
 
 **Handwriting to text**
 - Select handwriting with the lasso → **Convert to text** to turn it into a typed text box, in 300+ languages, on your device. Line breaks are kept and the language is detected.

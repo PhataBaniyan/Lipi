@@ -359,9 +359,6 @@
     <string name="main_size_kb">%1$d KB</string>
     <string name="main_not_backed_up">Noch nicht gesichert</string>
     <string name="main_last_backup">Letzte Sicherung %1$s</string>
-    <string name="main_update_ready">Eine neue Version von Lipi ist bereit.</string>
-    <string name="main_update_later">Später</string>
-    <string name="main_update_restart">Neu starten</string>
     <string name="main_usage_title">Hilf mit, Lipi zu verbessern</string>
     <string name="main_usage_message">Lipi kann anonyme Nutzungsstatistiken (welche Bildschirme und Funktionen verwendet werden) und Absturzberichte über Google Analytics und Crashlytics teilen. Deine Notizen, Bücher, Titel und Dateinamen werden nie geteilt. Du kannst das jederzeit unter Einstellungen › Datenschutz ändern.</string>
     <string name="main_usage_allow">Zulassen</string>

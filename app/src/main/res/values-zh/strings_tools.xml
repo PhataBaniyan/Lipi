@@ -359,9 +359,6 @@
     <string name="main_size_kb">%1$d KB</string>
     <string name="main_not_backed_up">尚未备份</string>
     <string name="main_last_backup">上次备份：%1$s</string>
-    <string name="main_update_ready">Lipi 新版本已准备就绪。</string>
-    <string name="main_update_later">稍后</string>
-    <string name="main_update_restart">重新启动</string>
     <string name="main_usage_title">帮助改进 Lipi</string>
     <string name="main_usage_message">Lipi 可以通过 Google Analytics 和 Crashlytics 分享匿名使用统计（使用了哪些界面和功能）以及崩溃报告。你的笔记、书籍、标题和文件名绝不会被分享。你可以随时在“偏好设置 › 隐私”中更改此设置。</string>
     <string name="main_usage_allow">允许</string>

@@ -362,11 +362,8 @@ internal fun AboutScreen(version: String, onBack: () -> Unit) {
     var librariesOpen by rememberSaveable { mutableStateOf(false) }
     fun openAllient() { inAppBrowser?.invoke(com.allient.lipi.FolioLinks.ALLIENT) ?: uriHandler.openUri(com.allient.lipi.FolioLinks.ALLIENT) }
     val links = listOf(
-        AboutLink("website", Lucide.Globe, stringResource(R.string.about_link_docs), "folio.allient.io", com.allient.lipi.FolioLinks.SITE),
         AboutLink("github", Lucide.Github, stringResource(R.string.about_link_star), "github.com/PhataBaniyan/Lipi", com.allient.lipi.FolioLinks.GITHUB),
         AboutLink("issues", Lucide.Bug, stringResource(R.string.about_link_issues), stringResource(R.string.about_link_issues_detail), com.allient.lipi.FolioLinks.ISSUES),
-        AboutLink("privacy", Lucide.Shield, stringResource(R.string.about_link_privacy), "folio.allient.io/privacy", com.allient.lipi.FolioLinks.PRIVACY),
-        AboutLink("license", Lucide.Scale, stringResource(R.string.about_link_license), "Apache License 2.0", com.allient.lipi.FolioLinks.LICENSE),
     )
     val libraries = listOf("Jetpack Ink" to stringResource(R.string.about_lib_ink), "PDFium" to stringResource(R.string.about_lib_pdfium), "PdfBox-Android" to stringResource(R.string.about_lib_pdfbox),
         "Readium" to stringResource(R.string.about_lib_readium), "ML Kit Text Recognition" to stringResource(R.string.about_lib_mlkit), "ML Kit Digital Ink and Language ID" to stringResource(R.string.about_lib_mlkit_ink), "Zstandard (zstd-jni)" to stringResource(R.string.about_lib_zstd),

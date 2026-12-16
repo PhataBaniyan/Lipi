@@ -49,7 +49,6 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLocales.wrap(newBase))
     private val penFilter = PenPressureFilter()
-    private lateinit var updates: PlayUpdates
 
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean = penFilter.dispatch(event) { super.dispatchTouchEvent(it) }
 
@@ -87,14 +86,11 @@ class MainActivity : ComponentActivity() {
         val backup = ViewModelProvider(this)[LocalBackupViewModel::class.java]
         val reader = ViewModelProvider(this)[ReaderViewModel::class.java]
         LocalBackupScheduler.observeProcess(this)
-        updates = PlayUpdates(this)
-        if (savedInstanceState == null) updates.check()
         setContent {
             androidx.compose.runtime.CompositionLocalProvider(LocalPenThreshold provides PenSettings.thresholdState.floatValue, LocalInAppBrowser provides { url -> openInAppBrowser(url) },
                 LocalPenButtonTest provides { startActivity(android.content.Intent(this, PenButtonTestActivity::class.java)) }) {
                 Box(Modifier.fillMaxSize()) {
                     FolioApp(repository, backup, reader)
-                    UpdateReadyBar(updates)
                     UsageStatsPrompt()
                 }
             }
@@ -141,16 +137,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         openViewIntent(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updates.resume()
-    }
-
-    override fun onDestroy() {
-        updates.dispose()
-        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

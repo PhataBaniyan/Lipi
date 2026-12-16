@@ -1,1 +1,0 @@
-{"project":"Lipi","is_react_native":false,"is_native_android":true,"is_native_ios":false,"mobile_root":".","debug_application_id":"com.allient.lipi.dev","metro_required":false,"build":"./gradlew :app:assembleDebug","lint":"./gradlew :app:lintDebug","preferred_device":"emulator-5554"}

@@ -25,7 +25,6 @@ artifacts/                   Demo books and local release builds (release/ is gi
 office-renderer/             Word and PowerPoint renderer used by import (see its README)
 schemas/                     JSON schemas of the notebook, library and archive formats
 scripts/                     Helper scripts (affected tests)
-.argent/flows/               Recorded UI automation flows
 .github/workflows/release.yml Tag `vX.Y.Z`: signed AAB to Play (Internal) and stable GitHub Release
 gradlew, gradle/, *.gradle.kts, gradle.properties   Gradle build of every module
 justfile                     Common tasks (`just` lists them)
@@ -42,7 +41,6 @@ Key Android files (`app/src/main/kotlin/com/allient/lipi/`):
 | `NotebookStorage.kt` | SQLite storage and the notebook JSON format |
 | `NotebookFiles.kt`, `LocalBackup.kt` | Export, import, `.folio` archives, smart backups |
 | `ReaderActivity.kt`, `PdfReaderEngine.kt`, `EpubReaderEngine.kt`, `ReaderStore.kt`, `ReaderExport.kt` | PDF/EPUB reader, annotations, OCR, export |
-| `AppUpdates.kt` | Google Play in-app updates |
 | `HandwritingRecognizer.kt` | ML Kit Digital Ink: lasso → Convert to text, recent-language chips and searchable language list, model download on first use |
 | `LiveBoardActivity.kt`, `PressureFilteringWebView.kt`, `PenPressureMapper.kt`, `LiveBoardStore.kt` | Live boards: Excalidraw in a WebView with Lipi's pen filter, boards on disk |
 | `ViewUtils.kt` | Android view helpers (`dp()`, `ReaderChromeBands`, window and page-shape helpers, `rememberEnglishResources`) |

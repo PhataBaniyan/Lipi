@@ -359,9 +359,6 @@
     <string name="main_size_kb">%1$d KB</string>
     <string name="main_not_backed_up">Aún sin copia de seguridad</string>
     <string name="main_last_backup">Última copia %1$s</string>
-    <string name="main_update_ready">Hay una nueva versión de Lipi lista.</string>
-    <string name="main_update_later">Más tarde</string>
-    <string name="main_update_restart">Reiniciar</string>
     <string name="main_usage_title">Ayuda a mejorar Lipi</string>
     <string name="main_usage_message">Lipi puede compartir estadísticas de uso anónimas (qué pantallas y funciones se usan) e informes de fallos mediante Google Analytics y Crashlytics. Tus notas, libros, títulos y nombres de archivo nunca se comparten. Puedes cambiarlo cuando quieras en Preferencias › Privacidad.</string>
     <string name="main_usage_allow">Permitir</string>

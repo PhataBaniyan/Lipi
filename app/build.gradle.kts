@@ -51,7 +51,6 @@ dependencies {
     implementation("com.github.luben:zstd-jni:1.6.0-1@aar")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Google Play in-app updates (talks to the Play Store app over IPC; no network permission).
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)

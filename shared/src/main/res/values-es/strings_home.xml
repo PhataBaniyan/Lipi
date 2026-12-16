@@ -406,12 +406,9 @@
     <string name="about_privacy_body">No hay cuentas ni sincronización en la nube. Los cuadernos, las carpetas y las notas de lectura se guardan en el almacenamiento privado de la app, así que activa las copias inteligentes o exporta un archivo .folio antes de desinstalar la app o borrar sus datos.</string>
     <string name="about_privacy_internet">Lipi usa internet solo para las pizarras en vivo, la descarga del modelo de escritura a mano, las fuentes para documentos en algunos idiomas, las actualizaciones de Google Play y las estadísticas de uso anónimas, que puedes desactivar en Preferencias.</string>
     <string name="about_links">Enlaces</string>
-    <string name="about_link_docs">Documentación y más información</string>
     <string name="about_link_star">¿Te gusta Lipi? Dale una estrella en GitHub</string>
     <string name="about_link_issues">Informar un problema</string>
     <string name="about_link_issues_detail">Abre un issue en GitHub</string>
-    <string name="about_link_privacy">Política de privacidad</string>
-    <string name="about_link_license">Licencia</string>
     <string name="about_libraries">Bibliotecas de código abierto</string>
     <string name="about_lib_ink">Trazos de escritura a mano y renderizado</string>
     <string name="about_lib_pdfium">Renderizado de PDF</string>

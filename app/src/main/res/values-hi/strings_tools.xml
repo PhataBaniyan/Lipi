@@ -359,9 +359,6 @@
     <string name="main_size_kb">%1$d KB</string>
     <string name="main_not_backed_up">अभी तक बैकअप नहीं हुआ</string>
     <string name="main_last_backup">पिछला बैकअप %1$s</string>
-    <string name="main_update_ready">Lipi का नया वर्शन तैयार है।</string>
-    <string name="main_update_later">बाद में</string>
-    <string name="main_update_restart">रीस्टार्ट करें</string>
     <string name="main_usage_title">Lipi को बेहतर बनाने में मदद करें</string>
     <string name="main_usage_message">Lipi, Google Analytics और Crashlytics के ज़रिए अनाम इस्तेमाल के आंकड़े (कौन-सी स्क्रीन और सुविधाएं इस्तेमाल होती हैं) और क्रैश रिपोर्ट शेयर कर सकता है। आपके नोट, किताबें, शीर्षक और फ़ाइलों के नाम कभी शेयर नहीं किए जाते। आप इसे कभी भी सेटिंग › निजता में बदल सकते हैं।</string>
     <string name="main_usage_allow">अनुमति दें</string>
