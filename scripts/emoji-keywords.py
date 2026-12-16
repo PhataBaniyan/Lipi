@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates apps/mobile/androidApp/src/main/assets/emoji-keywords/<lang>.tsv from Unicode CLDR annotations.
+"""Regenerates app/src/main/assets/emoji-keywords/<lang>.tsv from Unicode CLDR annotations.
 
 Only the emoji Folio offers as stickers (the string literals in BlockUi.kt) are kept. Each line is
 `emoji TAB keyword|keyword|...` (the CLDR short name first). Run with:
@@ -16,8 +16,8 @@ from pathlib import Path
 
 LANGS = ["en", "es", "pt", "fr", "de", "hi", "zh"]
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "apps/mobile/androidApp/src/main/kotlin/com/allient/lipi/BlockUi.kt"
-OUT = ROOT / "apps/mobile/androidApp/src/main/assets/emoji-keywords"
+SOURCE = ROOT / "app/src/main/kotlin/com/allient/lipi/BlockUi.kt"
+OUT = ROOT / "app/src/main/assets/emoji-keywords"
 FE0F = "️"
 
 

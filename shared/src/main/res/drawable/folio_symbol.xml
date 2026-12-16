@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="25dp" android:height="28dp" android:viewportWidth="256" android:viewportHeight="294">
+    <!-- Lipi mark: script L with the dot, from brand/candidates/lipi-logo.svg, cropped to the mark. -->
+    <group android:translateX="-148" android:translateY="-118">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF2F7A68"
+            android:strokeWidth="64"
+            android:strokeLineCap="round"
+            android:pathData="M180,150 C230,105 320,120 320,175 C320,215 260,235 240,290 C225,330 235,370 280,380 C320,390 355,370 380,340"/>
+        <path
+            android:fillColor="#FF2F7A68"
+            android:pathData="M360,188 A22,22 0 1,0 404,188 A22,22 0 1,0 360,188 Z"/>
+    </group>
+</vector>

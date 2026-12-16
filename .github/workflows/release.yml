@@ -80,7 +80,7 @@ jobs:
         with:
           ruby-version: '3.4'
           bundler-cache: true
-          working-directory: apps/mobile
+          working-directory: .
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
@@ -99,12 +99,12 @@ jobs:
           # The Firebase config is git-ignored. Without it Analytics and Crashlytics would be inactive in the release,
           # so a release without it must not be built.
           [ -n "$GOOGLE_SERVICES" ] || { echo "Missing the GOOGLE_SERVICES_JSON secret: refusing to build a release without Firebase"; exit 1; }
-          printf '%s' "$GOOGLE_SERVICES" > apps/mobile/androidApp/google-services.json
+          printf '%s' "$GOOGLE_SERVICES" > app/google-services.json
           # Only the paths go to later steps; the passwords come from secrets in the fastlane step.
           echo "FOLIO_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
           echo "PLAY_JSON_KEY=$RUNNER_TEMP/play.json" >> "$GITHUB_ENV"
       - name: Build, sign and upload to Google Play (Internal testing)
-        working-directory: apps/mobile
+        working-directory: .
         env:
           FOLIO_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.FOLIO_UPLOAD_KEYSTORE_PASSWORD }}
           FOLIO_UPLOAD_KEY_ALIAS: ${{ secrets.FOLIO_UPLOAD_KEY_ALIAS }}
@@ -117,11 +117,11 @@ jobs:
         run: |
           set -euo pipefail
           # shellcheck disable=SC1091
-          source apps/mobile/androidApp/build/outputs/release-info.env
+          source app/build/outputs/release-info.env
           out=release-out
           mkdir "$out"
           name="Folio-${FOLIO_VERSION_NAME}.apk"
-          cp apps/mobile/androidApp/build/outputs/apk/release/androidApp-release.apk "$out/$name"
+          cp app/build/outputs/apk/release/app-release.apk "$out/$name"
           (cd "$out" && sha256sum "$name" | tee SHA256SUMS.txt)
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "version=$FOLIO_VERSION_NAME" >> "$GITHUB_OUTPUT"
@@ -139,7 +139,7 @@ jobs:
         run: |
           set -euo pipefail
           {
-            cat apps/mobile/fastlane/metadata/android/en-US/changelogs/default.txt
+            cat fastlane/metadata/android/en-US/changelogs/default.txt
             printf '\n\n---\n\n'
             printf '%s\n' "This APK is signed with Folio's upload key. Installing from Google Play is recommended: Play re-signs the app with its own key, so this APK may not update over a Play installation (uninstall first, which deletes local data). The SHA-256 of the APK is in SHA256SUMS.txt and its build provenance is attested."
           } > release-notes.md
@@ -148,4 +148,4 @@ jobs:
           gh release edit "$TAG" --draft=false --latest
       - name: Remove signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json" apps/mobile/androidApp/google-services.json
+        run: rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json" app/google-services.json

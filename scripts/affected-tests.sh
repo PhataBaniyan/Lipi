@@ -14,8 +14,8 @@ MODE=list; BASE=origin/development; FULL=0
 for arg in "$@"; do case "$arg" in
   --run) MODE=run ;; --full) FULL=1; MODE=run ;; *) BASE="$arg" ;;
 esac; done
-MOBILE=apps/mobile
-TESTS=$MOBILE/androidApp/src/androidTest/kotlin/com/allient/lipi
+MOBILE=.
+TESTS=$MOBILE/app/src/androidTest/kotlin/com/allient/lipi
 CHANGED=()
 while IFS= read -r line; do [ -n "$line" ] && CHANGED+=("$line"); done < <({ git diff --name-only "$BASE"..."${TIP:-HEAD}" 2>/dev/null; git diff --name-only; git ls-files --others --exclude-standard; } | sort -u)
 RISKY='NotebookStorage|NotebookFiles|NotebookViewModel|PageJson|LocalBackup|ReaderStore|ReaderExport|libs\.versions|build\.gradle|AndroidManifest|proguard|Migration|InkCanvasView|JetpackInkEngine'
@@ -39,7 +39,7 @@ if [ -z "$reason" ]; then
   for f in "${CHANGED[@]}"; do case "$f" in "$TESTS"/*Test.kt) classes+=("com.allient.lipi.$(basename "$f" .kt)") ;; esac; done
   if [ "${#classes[@]}" -eq 0 ]; then
     # Look-only changes (shared UI, strings, drawables) with no device test of their own: build, lint, host tests and a smoke test.
-    if ! printf '%s\n' "${CHANGED[@]}" | grep -Ev "^$MOBILE/(shared/src/|androidApp/src/main/res/)|^docs/|\.md$|^scripts/|^justfile$" | grep -q .; then
+    if ! printf '%s\n' "${CHANGED[@]}" | grep -Ev "^$MOBILE/(shared/src/|app/src/main/res/)|^docs/|\.md$|^scripts/|^justfile$" | grep -q .; then
       classes+=("com.allient.lipi.PagesToolTest"); smoke=1
     else reason="no matching test class found"; fi
   fi
@@ -48,9 +48,9 @@ if [ -n "$reason" ]; then echo "FULL SUITE ($reason)"; SEL=""; else
   SEL=$(printf '%s\n' "${classes[@]}" | sort -u | paste -sd, -); if [ "$smoke" = 1 ]; then echo "LOOK-ONLY: build, lint, host tests and smoke test $SEL"; else echo "FOCUSED: $SEL"; fi; fi
 if [ "$MODE" = list ]; then exit 0; fi
 cd $MOBILE
-./gradlew :androidApp:assembleDebug :androidApp:lintDebug :shared:test -q
+./gradlew :app:assembleDebug :app:lintDebug :shared:test -q
 ARGS=(-PversionCode=99)
 if [ -n "$SEL" ]; then ARGS+=("-Pandroid.testInstrumentationRunnerArguments.class=$SEL"); fi
 # The gesture tests (scroll, pen, reader) are written for the tablet emulator held in portrait; its landscape default makes them fail.
 adb -s "${ANDROID_SERIAL:-emulator-5554}" shell "settings put system accelerometer_rotation 0; settings put system user_rotation 1" >/dev/null 2>&1 || true
-ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" ./gradlew :androidApp:connectedDebugAndroidTest "${ARGS[@]}"
+ANDROID_SERIAL="${ANDROID_SERIAL:-emulator-5554}" ./gradlew :app:connectedDebugAndroidTest "${ARGS[@]}"

@@ -1,7 +1,7 @@
 <p align="right"><a href="https://allient.io"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/made-at-allient-dark.svg"><img src=".github/assets/made-at-allient.svg" alt="Made at Allient"></picture></a></p>
 
 <p align="center">
-  <img src="packages/brand/png/folio-icon-primary-192.png" width="96" height="96" alt="Lipi icon">
+  <img src="brand/png/folio-icon-primary-192.png" width="96" height="96" alt="Lipi icon">
 </p>
 
 <h1 align="center">Lipi</h1>
@@ -19,9 +19,9 @@
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/screenshots/library.png" alt="The Lipi library"></td>
-    <td width="33%"><img src="docs/assets/screenshots/editor.png" alt="A notebook page"></td>
-    <td width="33%"><img src="docs/assets/screenshots/reader.png" alt="The PDF reader"></td>
+    <td width="33%"><img src=".github/assets/screenshots/library.png" alt="The Lipi library"></td>
+    <td width="33%"><img src=".github/assets/screenshots/editor.png" alt="A notebook page"></td>
+    <td width="33%"><img src=".github/assets/screenshots/reader.png" alt="The PDF reader"></td>
   </tr>
   <tr>
     <td align="center">Library</td>
@@ -64,7 +64,7 @@ Lipi is made for people who think with a pen. It feels like paper, opens instant
 - Drag images straight from another app in split screen (for example Chrome) onto a page, then move, resize or rotate them. Pages keep their shape in split screen and scroll instead of shrinking.
 
 <p align="center">
-  <img src="docs/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
+  <img src=".github/assets/screenshots/drag-and-drop.png" width="360" alt="Chrome and Lipi in split screen: a cat photo dragged from Google Images onto a notebook page">
 </p>
 
 **Handwriting to text**
@@ -115,23 +115,26 @@ You need JDK 21 and the Android SDK (or Android Studio).
 
 ```bash
 git clone https://github.com/PhataBaniyan/Lipi.git
-cd folio
+cd Lipi
 
 just install-debug      # build and install on a connected device or emulator
 ```
 
-Run `just` to list every task. To work on the app, open `apps/mobile` in Android Studio.
+Run `just` to list every task. To work on the app, open the repository root in Android Studio.
 
 ## Project layout
 
 | Folder | What's inside |
 |---|---|
-| [`apps/mobile`](apps/mobile) | The app: Kotlin with Jetpack Compose, for Android phones and tablets. |
-| [`packages/brand`](packages/brand) | The Lipi brand kit: logo, icons, colours and guide. |
+| [`app`](app) | The Android app: Kotlin with Jetpack Compose, for phones and tablets. |
+| [`shared`](shared) | The Android library with the home UI, models, brand and shared helpers. |
+| [`spatial`](spatial) | The dependency-free spatial index (`RTree`) used by the ink tools. |
+| [`brand`](brand) | The Lipi brand kit: logo, icons, colours and guide. |
+| [`fastlane`](fastlane) | Google Play release lanes and the store listing. |
 
 ## Contributing
 
-Bug reports and ideas are welcome in [Issues](https://github.com/PhataBaniyan/Lipi/issues). Before you send code, read [AGENTS.md](AGENTS.md). It has the architecture, coding standards, test commands and release process. The developer documentation is in [`docs/`](docs), including the [Google Play publishing guide](docs/publishing/google-play.md).
+Bug reports and ideas are welcome in [Issues](https://github.com/PhataBaniyan/Lipi/issues). Before you send code, read [AGENTS.md](AGENTS.md). It has the architecture, coding standards, test commands and release process.
 
 ## Roadmap
 

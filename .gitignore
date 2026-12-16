@@ -39,9 +39,9 @@ release/
 output-metadata.json
 
 # Private device backups and local release builds (user notebooks; never commit)
-apps/mobile/artifacts/recovery/*
-!apps/mobile/artifacts/recovery/README.md
-apps/mobile/artifacts/release/
+artifacts/recovery/*
+!artifacts/recovery/README.md
+artifacts/release/
 artifacts/release/
 *.knotes
 *.tar
@@ -58,11 +58,11 @@ dist/
 .claude/settings.local.json
 
 # Screenshots of other apps stay local
-apps/mobile/artifacts/reader-design/boox-*.png
+artifacts/reader-design/boox-*.png
 __pycache__/
 
 # Firebase config for the maintainer's project (not a secret, but forks must use their own)
-apps/mobile/androidApp/google-services.json
+app/google-services.json
 
 
 # Local agent skill registry (regenerated on every session)

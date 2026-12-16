@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="512dp" android:height="512dp" android:viewportWidth="512" android:viewportHeight="512">
+    <!-- Lipi primary icon: sage mark on cream, from brand/candidates/lipi-logo.svg. -->
+    <path
+        android:fillColor="#FFF6F1E6"
+        android:pathData="M112,0 H400 A112,112 0 0 1 512,112 V400 A112,112 0 0 1 400,512 H112 A112,112 0 0 1 0,400 V112 A112,112 0 0 1 112,0 Z"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2F7A68"
+        android:strokeWidth="64"
+        android:strokeLineCap="round"
+        android:pathData="M180,150 C230,105 320,120 320,175 C320,215 260,235 240,290 C225,330 235,370 280,380 C320,390 355,370 380,340"/>
+    <path
+        android:fillColor="#FF2F7A68"
+        android:pathData="M360,188 A22,22 0 1,0 404,188 A22,22 0 1,0 360,188 Z"/>
+</vector>

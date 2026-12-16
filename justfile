@@ -1,10 +1,10 @@
 SESSION_NAME := `basename "$PWD"`
-MOBILE := "apps/mobile"
-APK_DEBUG := MOBILE + "/androidApp/build/outputs/apk/debug/androidApp-debug.apk"
-APK_UNSIGNED := MOBILE + "/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk"
+MOBILE := "."
+APK_DEBUG := MOBILE + "/app/build/outputs/apk/debug/app-debug.apk"
+APK_UNSIGNED := MOBILE + "/app/build/outputs/apk/release/app-release-unsigned.apk"
 RELEASE_DIR := MOBILE + "/artifacts/release"
 # Physical tablet serial, e.g. in your shell profile: export FOLIO_TABLET=<adb serial>
-TABLET := env("FOLIO_TABLET", "emulator-5554")
+TABLET := env("LIPI_TABLET", env("FOLIO_TABLET", "emulator-5554"))
 
 # List recipes
 default:
@@ -25,9 +25,9 @@ test-affected *args:
 build: build-android
 
 build-android:
-    cd {{ MOBILE }} && ./gradlew :androidApp:assembleDebug
+    cd {{ MOBILE }} && ./gradlew :app:assembleDebug
 
-# Rebuild the offline Word/PowerPoint renderer into androidApp/src/main/assets/office (built files are committed)
+# Rebuild the offline Word/PowerPoint renderer into app/src/main/assets/office (built files are committed)
 build-office-renderer:
     cd {{ MOBILE }}/office-renderer && bun install && bun run build
 
@@ -37,7 +37,7 @@ test:
 
 # Instrumented tests on a device or emulator (serial optional)
 test-device serial="":
-    cd {{ MOBILE }} && {{ if serial != "" { "ANDROID_SERIAL=" + serial + " " } else { "" } }}./gradlew :androidApp:connectedDebugAndroidTest
+    cd {{ MOBILE }} && {{ if serial != "" { "ANDROID_SERIAL=" + serial + " " } else { "" } }}./gradlew :app:connectedDebugAndroidTest
 
 # Connected devices
 devices:
@@ -47,33 +47,33 @@ devices:
 install-debug serial="emulator-5554": build-android
     adb -s {{ serial }} install -r {{ APK_DEBUG }}
 
-# Build a release APK: signed with the upload key when apps/mobile/keystore.properties exists,
+# Build a release APK: signed with the upload key when keystore.properties exists,
 # otherwise signed here with the local debug key
 release:
     #!/usr/bin/env bash
     set -euo pipefail
-    cd {{ MOBILE }} && ./gradlew :androidApp:assembleRelease -q && cd - >/dev/null
+    cd {{ MOBILE }} && ./gradlew :app:assembleRelease -q && cd - >/dev/null
     mkdir -p {{ RELEASE_DIR }}
-    OUT={{ MOBILE }}/androidApp/build/outputs/apk/release
-    if [ -f "$OUT/androidApp-release.apk" ]; then
-        cp "$OUT/androidApp-release.apk" {{ RELEASE_DIR }}/Folio-release.apk
+    OUT={{ MOBILE }}/app/build/outputs/apk/release
+    if [ -f "$OUT/app-release.apk" ]; then
+        cp "$OUT/app-release.apk" {{ RELEASE_DIR }}/Lipi-release.apk
     else
         BT=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/* | sort -V | tail -1)
         "$BT/zipalign" -f -p 4 {{ APK_UNSIGNED }} {{ RELEASE_DIR }}/aligned.apk
         "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android \
-            --ks-key-alias androiddebugkey --out {{ RELEASE_DIR }}/Folio-release.apk {{ RELEASE_DIR }}/aligned.apk
+            --ks-key-alias androiddebugkey --out {{ RELEASE_DIR }}/Lipi-release.apk {{ RELEASE_DIR }}/aligned.apk
     fi
-    echo "{{ RELEASE_DIR }}/Folio-release.apk"
+    echo "{{ RELEASE_DIR }}/Lipi-release.apk"
 
 # Build and install the signed release APK on one device (default: $FOLIO_TABLET)
 install-release serial=TABLET: release
-    adb -s {{ serial }} install --no-incremental -r {{ RELEASE_DIR }}/Folio-release.apk
+    adb -s {{ serial }} install --no-incremental -r {{ RELEASE_DIR }}/Lipi-release.apk
 
 # Mirror and control the connected physical tablet (needs scrcpy)
 mirror:
     scrcpy -d
 
-# Launch Folio Dev (debug build) on one device
+# Launch Lipi Dev (debug build) on one device
 launch serial="emulator-5554":
     adb -s {{ serial }} shell monkey -p com.allient.lipi.dev -c android.intent.category.LAUNCHER 1
 
@@ -81,11 +81,11 @@ launch serial="emulator-5554":
 crashlog serial=TABLET:
     adb -s {{ serial }} logcat -d -b crash,main -v time '*:E' | tail -200
 
-# Signed release bundle (.aab) for Google Play; needs apps/mobile/keystore.properties
+# Signed release bundle (.aab) for Google Play; needs keystore.properties
 aab:
     cd {{ MOBILE }} && fastlane aab
 
-# Google Play uploads with fastlane (see docs: Publishing › Publish on Google Play)
+# Google Play uploads with fastlane (see fastlane/ and AGENTS.md)
 play-internal:
     cd {{ MOBILE }} && fastlane internal
 
